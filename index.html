@@ -49,7 +49,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sheet>header{display:flex;align-items:center;gap:10px;padding:12px 12px 10px;background:var(--bezel);border-bottom:3px solid var(--ink)}
 .sheet>header h2{flex:1;margin:0;font-size:18px;font-weight:800}
 .x{width:40px;height:40px;flex:none;display:grid;place-items:center;border:2px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--ink)}
-#face,#nm{cursor:pointer;pointer-events:auto}.cdtabs{display:flex;gap:6px;margin:6px 0 10px}.cdtabs button{flex:1;padding:10px 0;border-radius:14px;border:2.5px solid #16243c;background:#fff;font:800 15px/1 inherit;color:#16243c}.cdtabs button.on{background:#16243c;color:#fff}.cdcv{display:block;width:100%;max-width:420px;margin:0 auto;aspect-ratio:400/584}.cdnav{align-items:center;justify-content:space-between}.cdnav span{font-size:13px;font-weight:700;color:#5c6c82}
+#face,#nm{cursor:pointer;}.dexhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px;font-size:14px}.dexhead span{color:#5c6c82;font-weight:700}.dexhead button{margin-left:auto;padding:6px 12px;font-size:13px}.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.dexcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;border:2px solid var(--ink);border-radius:12px;background:#fff;font:700 11px/1.2 inherit;color:var(--ink)}.dexcell canvas{width:64px;height:64px;image-rendering:pixelated}.dexcell span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;text-align:center;padding:0 3px;min-height:2.4em}.dexcell.no{background:#eef3f7;color:#8a9aac;border-color:#b9c6d2}.dexcell.own{background:#fff4d6;border-color:#c98a10}.trbar{flex-wrap:wrap}.trbox{overflow:auto;border:2px solid var(--ink);border-radius:12px;background:#f7fbfe;max-height:62vh}.trbox canvas{display:block}.evlog ol{list-style:none;margin:4px 0 8px;padding-left:4px;font-size:14px;line-height:1.6}
+#face,#nm{cursor:pointer;pointer-events:auto}.cdtabs{display:flex;gap:6px;margin:6px 0 10px}.cdtabs button{flex:1;min-width:0;padding:10px 0;font-size:14px!important;border-radius:14px;border:2.5px solid #16243c;background:#fff;font:800 15px/1 inherit;color:#16243c}.cdtabs button.on{background:#16243c;color:#fff}.cdcv{display:block;width:100%;max-width:420px;margin:0 auto;aspect-ratio:400/584}.cdnav{align-items:center;justify-content:space-between}.cdnav span{font-size:13px;font-weight:700;color:#5c6c82}
 #pc{flex:1;overflow-y:auto;padding:4px 12px 22px;-webkit-overflow-scrolling:touch}
 #pc h3{margin:18px 0 8px;font-size:16px;font-weight:800}
 #pc p{margin:6px 0 10px;font-size:13.5px;color:var(--soft)}
@@ -4134,6 +4135,7 @@ const EV_S={wide:['망치머리','head'],horn:['뿔머리','head'],crest:['볏�
 const EV_PART={head:'머리',snout:'주둥이',back:'등',side:'옆지느러미',tail:'꼬리',body:'몸',claw:'집게'};
 // 무리마다 자랄 수 있는 모양. 어류에게는 다리(주먹, 집게)가 자라지 않는다
 const evAllowed=id=>{const g=groupOf(id);return g=='어류'?['wide','horn','crest','lamp','long','saw','spikes','sail','wing','whisker','whip','fan','tlamp','spines','glowdots']:g=='절지'?['horn','lamp','spikes','whip','tlamp','spines','glowdots','hammer','giant']:['horn','crest','lamp','spikes','sail','whip','fan','spines','glowdots']};
+const evRo=w=>{const c=w.charCodeAt(w.length-1)-0xac00,j=c>=0&&c<11172?c%28:0;return w+(j&&j!=8?'으로':'로')};
 const evName=e=>e&&EV_S[e.s]?EV_S[e.s][0]:'';
 const evParse=k=>{const m=/^([a-z]+)(\d)\.(\d+)$/.exec(k||'');return m?{s:m[1],lv:+m[2],z:+m[3]}:null};
 // 몸의 머리 끝(hz), 꼬리 쪽 끝(tz), 등 꼭대기(ty), 가운데 높이(my). 옆에서 본 몸통 덩어리로 잰다
@@ -4163,7 +4165,7 @@ function evDraw(b,k){const e=evParse(k.ev);if(!e||!EV_S[e.s])return;const s=[0,.
     case'hammer':b.two(q=>{b.tube(C,[[q*4,hy+2,hz-4,1.6],[q*5,hy+1-3*s,hz+2+3*s*f,1.4],[q*5,hy+3,hz+3+6*s*f,1.2]],3,1);b.ball(A,q*5,hy+3,hz+3+6*s*f,1.5+2.4*s,1.5+2.4*s,1.5+2.4*s,{bias:4})});break;
     case'giant':{const z1=hz+2+7*s*f;b.tube(C,[[-5,hy+2,hz-4,2],[-7,hy+2,z1-2,1.8]],3,1);b.ball(A,-7,hy+1,z1,2.2+3.2*s,1.8+2.4*s,2.2+3.2*s,{bias:4});b.tube(A,[[-7,hy-1-2*s,z1+1,1.2],[-7,hy-2-3*s,z1+4+5*s*f,.6]],5,1);b.tube(A,[[-7,hy+3+1.5*s,z1+1,1],[-7,hy+3+2*s,z1+3+4*s*f,.6]],5,1);break}}}// 겉으로 차이가 보이는 특징만 남긴다
 function evShows(i,e){const a=drawPx(kindOf(OB(i,{ev:null})),1,PI*.375,2,''),c=drawPx(kindOf(OB(i,{ev:e})),1,PI*.375,2,'');let n=0;for(let j=0;j<a.length;j++)if(a[j]!=c[j])n++;return n>12}
-function evNew(i){const L=evAllowed(i.id);for(let t=0;t<8;t++){const e={s:pick(L),lv:1,z:Math.floor(R()*1000)};if(evShows(i,e))return e}return null}
+function evNew(i){const L=evAllowed(i.id);for(let t=0;t<8;t++){const e={s:pick(L),lv:1,z:Math.floor(R()*1000)};e.h=[[e.s,1,'처음 생김']];if(evShows(i,e))return e}return null}
 // 물려주기: 몸을 준 부모의 특징이 한 단계 자란다. 짝도 같은 특징이면 두 단계, 가끔은 멈추거나 다른 모양으로 갈라진다
 // 이번 대에 무슨 일이 있었는지는 저장하지 않는 evm에 담아 알릴 때 쓴다
 function evPass(c,x,y){const tell=t=>Object.defineProperty(c,'evm',{value:t,writable:true,configurable:true,enumerable:false});
@@ -4174,14 +4176,16 @@ function evPass(c,x,y){const tell=t=>Object.defineProperty(c,'evm',{value:t,writ
   if(mate&&mate.s==e.s){step=2;why='엄마 아빠가 같은 특징이라 두 단계 자랐어요'}
   else if(mate&&EV_S[mate.s]&&EV_S[mate.s][1]==EV_S[e.s][1]&&L.indexOf(mate.s)>=0&&R()<.4){e.s=mate.s;why='짝의 '+evName(mate)+' 쪽으로 바뀌었어요'}
   const r=R();if(step==1&&r<EV.stall){step=0;why='이번 대에는 그대로예요'}
-  else if(r>1-EV.jump){const l=L.filter(q=>q!=e.s);if(l.length){e.s=pick(l);e.lv=Math.max(1,e.lv-1);why='갑자기 '+evName(e)+'(으)로 갈라졌어요!'}}
-  else if(r>1-EV.jump-EV.twist){const l=L.filter(q=>q!=e.s&&EV_S[q][1]==EV_S[e.s][1]);if(l.length){e.s=pick(l);why=EV_PART[EV_S[was][1]]+' 모양이 '+evName(e)+'(으)로 바뀌었어요'}}
-  e.lv=Math.min(EV.fix,e.lv+step);if(!evShows(c,e))return c;c.ev=e;tell(evName(e)+' '+e.lv+'단계'+(e.lv>=EV.fix?' — 새 종으로 굳어요!':'')+(why?' · '+why:''));return c}
+  else if(r>1-EV.jump){const l=L.filter(q=>q!=e.s);if(l.length){e.s=pick(l);e.lv=Math.max(1,e.lv-1);why='갑자기 '+evRo(evName(e))+' 갈라졌어요!'}}
+  else if(r>1-EV.jump-EV.twist){const l=L.filter(q=>q!=e.s&&EV_S[q][1]==EV_S[e.s][1]);if(l.length){e.s=pick(l);why=EV_PART[EV_S[was][1]]+' 모양이 '+evRo(evName(e))+' 바뀌었어요'}}
+  e.lv=Math.min(EV.fix,e.lv+step);e.h=(src.h||[[src.s,src.lv,'']]).concat([[e.s,e.lv,why||(step?'한 단계 자람':'')]]).slice(-8);if(!evShows(c,e))return c;c.ev=e;tell(evName(e)+' '+e.lv+'단계'+(e.lv>=EV.fix?' — 새 종으로 굳어요!':'')+(why?' · '+why:''));return c}
+// 진화 일지: 대마다 어떤 모양, 몇 단계였는지
+const evLog=e=>!e||!e.h?[]:e.h.map((q,j)=>(j+1)+'대: '+(EV_S[q[0]]?EV_S[q[0]][0]:q[0])+' '+q[1]+'단계'+(q[2]?' · '+q[2]:'')+(q[1]>=EV.fix&&(j==e.h.length-1||e.h[j+1][1]<EV.fix)?' → 새 종':''));
 const evText=i=>!i.ev?'':evName(i.ev)+' '+i.ev.lv+'단계'+(i.ev.lv>=EV.fix?' (굳어짐)':', 새 종까지 '+(EV.fix-i.ev.lv)+'대');
 // 새로 태어난 아이의 특징 소식
 const found28=World.prototype.found,genesOf28=World.prototype.genesOf;
 Object.assign(World.prototype,{found(i,...r){if(i&&i.evm){this.note(i.evm);i.evm=null}return found28.call(this,i,...r)},
-  genesOf(a){const L=genesOf28.call(this,a),i=a.ind;L.push({k:'G',n:i.ev?(i.ev.lv>=EV.fix?2:1):0,c:'o',t:'자라는 특징: '+(i.ev?evText(i):'없음 (새끼에게 가끔 새로 생겨요)')});return L}});
+  genesOf(a){const L=genesOf28.call(this,a),i=a.ind;L.push({k:'G',n:i.ev?(i.ev.lv>=EV.fix?2:1):0,c:'o',t:'자라는 특징: '+(i.ev?evText(i):'없음 (새끼에게 가끔 새로 생겨요)')});const g=evLog(i.ev);if(g.length>1)L.push({k:'T',t:'진화 일지 — '+g.join(' → ')});return L}});
 
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
@@ -4383,12 +4387,12 @@ cv.onpointermove=e=>{const[x,y]=pos(e);env.mouse=env.mouse*.8+Math.hypot(x-env.c
 cv.onpointerup=cv.onpointercancel=()=>{if(drag&&drag.m<=4)world.click(drag.w);world.drop();drag=null};
 // ---- 알림 ----
 // 컴퓨터판 문구를 휴대폰에 맞게
-const fix=t=>String(t).replace(/바탕화면의 아이를 여기로 끌어다 넣어 보세요\.?/,'‘아이와 알’에서 수족관으로 보낼 수 있어요.').replace(/끌어서 넣고 꺼낼 수 있어요\.?/,'눌러서 고를 수 있어요.').replace(/바탕화면/g,'바다 화면').replace(/더블클릭|두 번 누르면/g,'누르면');
+const fix=t=>String(t).replace(/바탕화면의 아이를 여기로 끌어다 넣어 보세요\.?/,'‘아이와 알’에서 수족관으로 보낼 수 있어요.').replace(/끌어서 넣고 꺼낼 수 있어요\.?/,'눌러서 고를 수 있어요.').replace(/바탕화면/g,'바다 화면').replace(/마우스를 올리면|마우스를 올려/g,'누르면').replace(/더블클릭|두 번 누르면/g,'누르면');
 let toastT=0;function say(t){if(!t)return;const d=$('toast');d.textContent=fix(t);d.classList.add('on');toastT=now+3.2}
 let ac=null;function chime(k){if(world.G.mute)return;try{ac=ac||new AudioContext();for(const[f,s,d]of SFX[k]||[]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+s;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}}catch(e){}}
 // ---- 메뉴: 그때그때 쓸 수 있는 것만 보인다 ----
 // 도트 아이콘. 앞의 것은 컴퓨터판 메모 창과 같은 그림이다
-const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk......","kwwwwk.....","kwwwwwk....","kwwwkkkk...","kwkwk......","kk.kwk.....","...kkk....."],flow:["...........","..bbb...bb.",".bmmmb.bmmb","bmmwmmbmmwm","mmb.bmmmb.b","...........","..bbb...bb.",".bmmmb.bmmb","bmmwmmbmmwm","mmb.bmmmb.b","..........."],basket:["....kkk....","...kwwwk...","..kwwwwwk..",".kwwpwwwwk.",".kwpppwwwk.","kwwwpwwwpwk","kwwwwwwpppk","kgwwwwwwpwk",".kgwwwwwgk.","..kgggggk..","...kkkkk..."],aqua:["kkkkkkkkkkk","kwwwwwwwwwk","kmmmmmmmmmk","kmommooommk","kmooooowomk","kmommooommk","kmmmmmmmemk","kbmmbmmeebk","kbbbbbbbebk","kyyyyyyyyyk","kkkkkkkkkkk"],book:["...........",".kkkk.kkkk.","kwwwwkwwwwk","kwbbwkwbbwk","kwwwwkwwwwk","kwbbwkwbbwk","kwwwwkwwwwk","kwbbwkwbbwk","kwwwwkwwwwk","krrrrkrrrrk",".kkkkkkkkk."],tree:["kkkk...kkkk","kook...kbbk","kook...kbbk","kkkk...kkkk","..k.....k..","..kkkkkkk..",".....k.....","...kkkkk...","...kyyyk...","...kyyyk...","...kkkkk..."],dna:["rr.......bb",".rr.....bb.","..rgggggb..","...rr.bb...","....rbb....","...bb.rr...","..bgggggr..",".bb.....rr.","..bgggggr..","...bb.rr...","....bbr...."],crispr:["k.........k","kk.......kk","kgk.....kgk",".kgk...kgk.","..kgk.kgk..","...kgkgk...","....kyk....","..kkrkrkk..",".krrk.krrk.",".kr.k.k.rk.","..kkk.kkk.."],lab:["...kkkkk...","....kwk....","....kwk....","....kwk....","...kwwwk...","..kwwwwwk..","..kmmmmmk..",".kmmwmmmmk.","kmmmmmwmmmk","kmmmmmmmmmk",".kkkkkkkkk."],
+const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk......","kwwwwk.....","kwwwwwk....","kwwwkkkk...","kwkwk......","kk.kwk.....","...kkk....."],flow:["...........","..bbb...bb.",".bmmmb.bmmb","bmmwmmbmmwm","mmb.bmmmb.b","...........","..bbb...bb.",".bmmmb.bmmb","bmmwmmbmmwm","mmb.bmmmb.b","..........."],basket:["....kkk....","...kwwwk...","..kwwwwwk..",".kwwpwwwwk.",".kwpppwwwk.","kwwwpwwwpwk","kwwwwwwpppk","kgwwwwwwpwk",".kgwwwwwgk.","..kgggggk..","...kkkkk..."],aqua:["kkkkkkkkkkk","kwwwwwwwwwk","kmmmmmmmmmk","kmommooommk","kmooooowomk","kmommooommk","kmmmmmmmemk","kbmmbmmeebk","kbbbbbbbebk","kyyyyyyyyyk","kkkkkkkkkkk"],book:["...........",".kkkk.kkkk.","kwwwwkwwwwk","kwbbwkwbbwk","kwwwwkwwwwk","kwbbwkwbbwk","kwwwwkwwwwk","kwbbwkwbbwk","kwwwwkwwwwk","krrrrkrrrrk",".kkkkkkkkk."],tree:["kkkk...kkkk","kook...kbbk","kook...kbbk","kkkk...kkkk","..k.....k..","..kkkkkkk..",".....k.....","...kkkkk...","...kyyyk...","...kyyyk...","...kkkkk..."],tree:["....kkk....","...kgggk...","....kkk....",".....k.....","..kkkkkkk..","..k.....k..",".kkk...kkk.","krrrk.kbbbk",".kkk...kkk."],dna:["rr.......bb",".rr.....bb.","..rgggggb..","...rr.bb...","....rbb....","...bb.rr...","..bgggggr..",".bb.....rr.","..bgggggr..","...bb.rr...","....bbr...."],crispr:["k.........k","kk.......kk","kgk.....kgk",".kgk...kgk.","..kgk.kgk..","...kgkgk...","....kyk....","..kkrkrkk..",".krrk.krrk.",".kr.k.k.rk.","..kkk.kkk.."],lab:["...kkkkk...","....kwk....","....kwk....","....kwk....","...kwwwk...","..kwwwwwk..","..kmmmmmk..",".kmmwmmmmk.","kmmmmmwmmmk","kmmmmmmmmmk",".kkkkkkkkk."],
  shop:['...kkkkk...','..kk...kk..','..k.....k..','kkkkkkkkkkk','koooooooook','koowwwwwook','koooooooook','koooooooook','koooooooook','kkkkkkkkkkk'],
  badges:['kkk.....kkk','krrk...kbbk','.krrk.kbbk.','..krrkbbk..','...kkkkk...','..kyyyyyk..','.kyywwyyyk.','.kyywyyyyk.','.kyyyyyyyk.','..kyyyyyk..','...kkkkk...'],
  map:['kkkkkkkkkkk','kmmmmmmeeek','kmmmmmeeeek','kmmmmeeerek','kmmmeeeeemk','kmmeeeemmmk','kmeeeemmmmk','keeeemmmmmk','keeemmmmmmk','kkkkkkkkkkk'],
@@ -4396,12 +4400,12 @@ const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk.
 function pixIcon(rows,k){const c=document.createElement('canvas'),w=Math.max(...rows.map(r=>r.length));c.width=w*k;c.height=rows.length*k;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i*k,j*k,k,k)}}));c.className='px';return c}
 // 도크에는 자주 쓰는 것만. 여행과 연구실은 누르면 그 안에서 고른다
 const TRIP=[['map1',PIX.map,()=>world.mapText(0)],['map2',PIX.map,()=>world.mapText(1)],['map3',PIX.map,()=>world.mapText(2)],['friend',ICON.mail,()=>world.friendText()]],
- STUDY=[['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기']];
+ STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기']];
 const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['basket',PIX.basket,()=>'아이와 알'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
 const ICONS={};MENU.concat(TRIP,STUDY).forEach(q=>ICONS[q[0]]=q[1]);
-const TITLE={card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',dna:'유전자',crispr:'크리스퍼 가위'};
+const TITLE={dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',dna:'유전자',crispr:'크리스퍼 가위'};
 const MB={};MENU.forEach(([w,ic])=>{const b=el('button',$('menu'),'mb');b.append(pixIcon(ic,Math.max(3,Math.floor(30/Math.max(ic.length,ic[0].length)))));el('span',b);b.onclick=()=>run(w);MB[w]=b});
 function menuText(){MENU.forEach(([w,ic,f])=>{let t=txt(f);const b=MB[w];t=t.replace(/\s*\(.*\)$/,'');if(b.lastChild.textContent!=t)b.lastChild.textContent=t;b.hidden=!t;b.classList.toggle('hot',w=='care'&&!!t)})}
 function run(w){if(w=='pet'){world.click('me');return}if(w=='aqua'){aqua(true);return}if(TITLE[w]){panel(w);return}say(act(w))}
@@ -4411,7 +4415,7 @@ let open_=null;function panel(w){open_=w;$('panel').hidden=!w;foc=-1;menuShow();
  if(w=='play'){const why=world.mgCan(),L=world.mgList();el('p',c).textContent=why||'오늘 놀이로 받을 수 있는 코인: '+world.mgLeft()+'개';const h=el('div',c,'hub');L.forEach(g=>{const b=el('button',h);b.append(pixIcon(g.icon,Math.max(3,Math.floor(30/Math.max(g.icon.length,g.icon[0].length)))));const s=el('span',b);s.textContent=g.name;el('small',s).textContent=g.best.some(v=>v!=null)?'최고 점수 '+g.best.map((v,i)=>v==null?'':MG_LV[i]+' '+v).filter(x=>x).join(', '):'아직 안 해 봤어요';b.onclick=()=>{const e=world.mgCan();if(e){say(e);return}panel('lv:'+g.id)}});return}
  if(lk){const g=world.mgList().find(q=>q.id==lk);el('p',c).textContent=g.d;const v=el('div',c,'lvs');MG_LV.forEach((n,i)=>{const b=el('button',v);el('span',b).textContent=n;el('small',b).textContent=g.best[i]!=null?'최고 '+g.best[i]+'점':'';b.onclick=()=>gameStart(lk,i)});const r=el('div',c,'btns');const bk=el('button',r,'sub');bk.textContent='다른 놀이 고르기';bk.onclick=()=>panel('play');return}
  // 여행과 연구실: 갈 수 있는 곳, 쓸 수 있는 것을 큰 단추로
- if(w=='card'){cdShow(c);return}if(w=='dna')cdTabs(c,'dna');
+ if(w=='card'){cdShow(c);return}if(w=='dex'){dexShow(c);return}if(w=='tree'){treeShow(c);return}if(w=='dna')cdTabs(c,'dna');
  if(w=='trip'||w=='study'){const h=el('div',c,'hub');(w=='trip'?TRIP:STUDY).forEach(([k,ic,f])=>{const t=txt(f);if(!t)return;const b=el('button',h);b.append(pixIcon(ic,3));el('span',b).textContent=t;b.onclick=()=>{if(TITLE[k]){panel(k);return}const r=act(k);if(k!='sound')panel(null);else panel(w);say(r)}});return}
  for(const q of world[w]()){if(q.k=='S')el('h3',c).textContent=q.t;else if(q.k=='T'){const p=el('p',c);p.textContent=fix(q.t);if(p.textContent.length>44){p.className='long';p.onclick=()=>p.classList.toggle('open')}}else if(q.k=='N')acts(el('div',c,'row'),q.b,w);
   else if(q.k=='G'){const d=el('div',c,'gene'),v=el('canvas',d),x=v.getContext('2d'),r=helix(q.n,q.c);v.width=7;v.height=16;r.forEach((s,j)=>[...s].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i,j,1,1)}}));el('span',d).textContent=q.t;acts(d,q.b||[],w)}
@@ -4424,7 +4428,7 @@ const CD={w:400,h:584},CD_FOIL=[['#b0c2d2','#788ea4'],['#78d0aa','#168468'],['#b
  CD_STAT=['체력','힘','방어','속도','재주','적응'];
 let cdWhat='me',cdV=null,cdLay=null,cdPose=[],cdK=3,cdRaf=0;
 function cdMix(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=p(a),y=p(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'}
-function cdOpen(what){const v=world.card(what,[]);if(!v)return false;cdWhat=what;cdV=v.map(String);cdPose=[];const c=CARD,P=8,K=cdK;cdLay=[0,1,2,3].map(()=>{const t=document.createElement('canvas');t.width=(128+P*2)*K;t.height=70*K;return t});
+function cdOpen(what){const v=world.card(what,what.slice(0,3)=='dex'?BOOK:[]);if(!v)return false;cdWhat=what;cdV=v.map(String);cdPose=[];const c=CARD,P=8,K=cdK;cdLay=[0,1,2,3].map(()=>{const t=document.createElement('canvas');t.width=(128+P*2)*K;t.height=70*K;return t});
  for(const[l,x,y,w,h,q]of c.art.L){const g=cdLay[l].getContext('2d');g.fillStyle=q;g.fillRect((x+P)*K,y*K,w*K,h*K)}return true}
 function cdPic(i){if(cdPose[i])return cdPose[i];const c=CARD,ph=i*2,src=pxCanvas(shine(drawPx(kindOf(c.ind,c.neo),c.g,6*PI/16,ph,''),auraOf(c.ind,c.neo),ph,5)),d=src.getContext('2d').getImageData(0,0,N,N).data;let top=N,bot=0;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]){top=Math.min(top,y);bot=Math.max(bot,y)}const K=cdK,im=document.createElement('canvas');im.width=im.height=N*K;const g=im.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,N*K,N*K);
@@ -4468,10 +4472,45 @@ function cdGrade(g,t){const s=cdV[20],n=+cdV[21],size=[0,50,44,38,35,32][Math.mi
  let fill;if(n==11){fill=g.createLinearGradient(x,0,x+w,0);for(let i=0;i<7;i++)fill.addColorStop(i/6,'hsl('+Math.round(((i/6*.85-t*.12)%1+1)%1*360)+',90%,62%)')}else{const k=CD_INK[n]||CD_INK[0];fill=g.createLinearGradient(0,y-size*.8,0,y);fill.addColorStop(0,k[0]);fill.addColorStop(1,k[1])}
  g.fillStyle=fill;g.fillText(s,x,y);g.restore()}
 // 카드와 유전자 사이를 오가는 위쪽 탭
-function cdTabs(c,on){const r=el('div',c,'cdtabs');[['card','카드'],['dna','유전 정보']].forEach(([w,n])=>{const b=el('button',r,w==on?'on':'');b.textContent=n;b.onclick=()=>panel(w)})}
+function cdTabs(c,on){const r=el('div',c,'cdtabs');[['card','카드'],['dna','유전자'],['dex','도감'],['tree','가계도']].forEach(([w,n])=>{const b=el('button',r,w==on?'on':'');b.textContent=n;b.onclick=()=>panel(w)})}
 function cdShow(c){cdTabs(c,'card');if(!cdOpen(cdWhat)&&!cdOpen('me')){el('p',c).textContent='알에서 깨어나면 카드가 생겨요.';return}const v=el('canvas',c,'cdcv');v.width=CD.w*2;v.height=CD.h*2;const g=v.getContext('2d');
- const r=el('div',c,'btns cdnav'),pv=el('button',r,'sub'),wh=el('span',r),nx=el('button',r,'sub');pv.textContent='◀ 이전';nx.textContent='다음 ▶';const go=d=>{const w=world.cardStep(cdWhat,d,[]);if(w&&cdOpen(w)){wh.textContent=cdV[25]}};pv.onclick=()=>go(-1);nx.onclick=()=>go(1);wh.textContent=cdV[25];
+ const r=el('div',c,'btns cdnav'),pv=el('button',r,'sub'),wh=el('span',r),nx=el('button',r,'sub');pv.textContent='◀ 이전';nx.textContent='다음 ▶';const lg=el('div',c,'evlog'),log=()=>{lg.textContent='';const e=CARD&&CARD.ind.ev,L=evLog(e);if(L.length<2)return;el('h3',lg).textContent='진화 일지';const o=el('ol',lg);L.forEach(t=>el('li',o).textContent=t)};log();
+ if(cdWhat.slice(0,3)=='dex'){const bk=el('button',el('div',c,'btns'),'sub');bk.textContent='◀ 도감으로';bk.onclick=()=>panel('dex')}
+ const go=d=>{const w=world.cardStep(cdWhat,d,cdWhat.slice(0,3)=='dex'?BOOK:[]);if(w&&cdOpen(w)){wh.textContent=cdV[25];log()}};pv.onclick=()=>go(-1);nx.onclick=()=>go(1);wh.textContent=cdV[25];
  const t0=performance.now();cancelAnimationFrame(cdRaf);const loop=()=>{if(open_!='card'||!v.isConnected)return;g.setTransform(2,0,0,2,0,0);try{cdDraw(g,(performance.now()-t0)/1000)}catch(e){console.error(e)}cdRaf=requestAnimationFrame(loop)};loop()}
+
+// ---- 도감과 가계도 ----
+const BK_TABS=[['dex','도감'],['tree','가계도']];
+const bkTabs=(c,on)=>cdTabs(c,on);
+function pxDraw(px,dim){const v=document.createElement('canvas');v.width=v.height=N;const x=v.getContext('2d'),d=x.createImageData(N,N);px.forEach((c,i)=>{if(c){const h=dim?'#9fb1bf':c,q=parseInt(h.slice(1,7),16);d.data.set([q>>16,q>>8&255,q&255,dim?255:h.length>7?parseInt(h.slice(7),16):255],i*4)}});x.putImageData(d,0,0);return v}
+let dexOnly=true;
+function dexShow(c){bkTabs(c,'dex');const[all,met]=dexOpen().split(',').map(Number),own=BOOK.filter(b=>b.d&&b.d.ind.ns!=null).length;
+ const top=el('div',c,'dexhead');el('b',top).textContent='만난 생물 '+met+' / '+all;if(own)el('span',top).textContent=' · 우리가 만든 새 종 '+own;
+ const tg=el('button',top,'sub');tg.textContent=dexOnly?'모두 보기':'만난 것만';tg.onclick=()=>{dexOnly=!dexOnly;panel('dex')};
+ const g=el('div',c,'dexgrid'),todo=[];BOOK.forEach((b,i)=>{if(dexOnly&&!b.d)return;const d=el('button',g,'dexcell'+(b.d?'':' no')+(b.d&&b.d.ind.ns!=null?' own':''));const v=el('canvas',d);v.width=v.height=N;el('span',d).textContent=b.d?nameOf(b.d.ind,!!b.d.neo).replace(/^돌연변이 /,''):'???';
+  todo.push([v,i]);d.onclick=()=>{if(!b.d){say('아직 만나지 못한 생물이에요');return}cdWhat='dex:'+i;panel('card')}});
+ // 화면에 보일 때만 그린다
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const i=+e.target.dataset.i,b=BOOK[i],neo=!!(b.d&&b.d.neo),a=b.d?b.d.ind:{id:b.id,al:noAl(),mo:null,rb:0};
+  try{e.target.getContext('2d').drawImage(pxDraw(b.d?shine(drawPx(kindOf(a,neo),b.d.g>=0?Math.max(1,b.d.g):1,6*PI/16,2,''),auraOf(a,neo),2,5):drawPx(kindOf(a,false),1,6*PI/16,2,''),!b.d),0,0)}catch(x){}}),{root:$('pc'),rootMargin:'200px'});
+ todo.forEach(([v,i])=>{v.dataset.i=i;io.observe(v)})}
+// 가계도: 컴퓨터판 가계도 창과 같은 그림 명령(P 다각형, L 선, C 원, T 가운데 글, N 왼쪽 글, S 생물, H 누르는 곳)
+let trTab='family';
+function treeShow(c){bkTabs(c,'tree');const T=world.treeArt(trTab),r=el('div',c,'btns trbar');
+ [['family','우리 가족'],['life','종 계통도']].forEach(([w,n])=>{const b=el('button',r,trTab==w?'':'sub');b.textContent=n;b.onclick=()=>{trTab=w;panel('tree')}});
+ if(/^b\d+$/.test(trTab)){const b=el('button',r,'sub');b.textContent='◀ 계통도로';b.onclick=()=>{trTab='life';panel('tree')}}
+ if(T.info)el('p',c).textContent=fix(T.info);
+ const box=el('div',c,'trbox'),v=el('canvas',box),room=Math.max(280,$('pc').clientWidth-24),k=T.fit?Math.min(1,room/T.w):Math.min(1,Math.max(trTab=='family'?.82:.55,room/T.w)),Q=2;
+ v.width=Math.ceil(T.w*k*Q);v.height=Math.ceil(T.h*k*Q);v.style.width=T.w*k+'px';v.style.height=T.h*k+'px';const g=v.getContext('2d');g.scale(k*Q,k*Q);g.lineJoin=g.lineCap='round';
+ const pics={};for(const q of T.D){const K=q[0];
+  if(K=='P'){g.fillStyle=q[1];g.beginPath();for(let i=2;i<q.length;i+=2)g[i==2?'moveTo':'lineTo'](q[i],q[i+1]);g.fill()}
+  else if(K=='L'){g.strokeStyle=q[1];g.lineWidth=q[2];g.setLineDash(q[3]>0?[4,3]:[]);g.beginPath();for(let i=4;i<q.length;i+=2)g[i==4?'moveTo':'lineTo'](q[i],q[i+1]);g.stroke();g.setLineDash([])}
+  else if(K=='C'){g.fillStyle=q[1];g.beginPath();g.arc(q[2],q[3],q[4],0,7);g.fill()}
+  else if(K=='T'||K=='N'){g.fillStyle=q[1];g.font=(q[3]>0?'800 ':'500 ')+q[2]+'px '+FONT;g.textAlign=K=='N'?'left':'center';g.textBaseline='middle';g.fillText(q[6],q[4],q[5])}
+  else if(K=='S'){const i=q[1];let p=pics[i];if(!p)try{p=pics[i]=pxDraw(litPx(T.S[i]))}catch(x){continue}g.imageSmoothingEnabled=false;g.drawImage(p,q[2]-q[4]/2,q[3]-q[4]/2,q[4],q[4])}}
+ g.textAlign='left';
+ v.onclick=e=>{const b=v.getBoundingClientRect(),x=(e.clientX-b.left)/k,y=(e.clientY-b.top)/k;for(let i=T.D.length-1;i>=0;i--){const q=T.D[i];if(q[0]!='H')continue;if(x>=q[1]&&x<=q[1]+q[3]&&y>=q[2]&&y<=q[2]+q[4]){if(q[5]){trTab=q[5];panel('tree')}else if(q[6])say(q[6]);return}}};
+ // 우리 가족은 맨 아래(지금 세대)부터 보여 준다
+ requestAnimationFrame(()=>{if(trTab=='family'){box.scrollTop=box.scrollHeight;box.scrollLeft=(box.scrollWidth-box.clientWidth)/2}else if(trTab=='life'){const H=T.D.filter(q=>q[0]=='H'&&q[5]).map(q=>q[1]);if(H.length)box.scrollLeft=Math.min(...H)*k-6}})}
 
 $('face').onclick=$('nm').onclick=()=>{cdWhat='me';panel('card')};
 // ---- 수족관 ----
