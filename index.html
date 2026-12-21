@@ -358,7 +358,11 @@ P.push(
 [MG,'소라',(b,k,g)=>{const c=shade(k.A);b.body(k.B,0,12,4,10,6,11,{face:face(k,g,-2,.55,{my:3})});b.body(k.A,0,2,-3,13.5,10,12.5,{tex:skin(k,g,{belly:9})});b.body(c,0,-7,-5,9.5,6.5,9,{bias:1});b.body(k.A,0,-13,-6,6,4.5,6,{bias:2});b.ball(c,0,-17,-7,3,3,3,{bias:3});ring(6,q=>b.tube(k.C,[[Math.sin(q)*11,-1,Math.cos(q)*10-3,2],[Math.sin(q)*17,-5,Math.cos(q)*15-3,.7]],0,1))}],
 [MG,'고둥',(b,k,g)=>{b.body(k.B,0,12,4,10,6,11,{face:face(k,g,-2,.55,{my:3})});b.two(s=>b.tube(k.B,[[s*4,8,12,1],[s*5,3,14,.8]],3));[[2,-2,13,10],[-5,-4,10,7],[-11,-6,7,5.4],[-16,-8,4.4,4]].forEach(([y,z,r,h],i)=>b.body(i&1?k.C:k.A,0,y,z,r,h,r,{bias:i,tex:skin(k,g,{belly:9})}))}],
 [MG,'전복',(b,k,g)=>{b.body(k.B,0,11,1,15,6,17,{face:face(k,g,-2,.4,{my:3})});b.body(k.A,0,5,-2,16,10,17,{prof:v=>v>.35?0:ELL(v),tex:skin(k,g,{belly:9}),bias:1});for(const z of[8,3,-2,-7])b.ball(INK,8,-1+Math.abs(z)*.3,z,1.3,1,1.3,{bias:12})}],
-[MB,'가리비',(b,k,g)=>{const u=b.w*1.5+2,rib=h=>md(h*10,2.6)<.8?shade(k.A):null;b.body(k.A,0,-u*.5,-4,18,18,7,{sil:(x,y)=>{const a=x*1.05,c=y-7,q=Math.atan2(c,a);return Math.hypot(a,c)<22+1.2*Math.cos(q*14)&&y<5},tex:rib});b.body(k.B,0,7,2,12,8,8,{bias:2,face:face(k,g,-2,.5,{my:3})});b.body(k.A,0,11,1,17,8,9,{prof:v=>v<-.1?0:ELL(v),bias:3,tex:rib})}],
+[MB,'가리비',(b,k,g)=>{// 바닥에 누워 껍데기를 조금만 열고 빼꼼 내다본다. 놀라면(clap) 껍데기를 빠르게 여닫으며 헤엄쳐 도망간다
+  const clap=b.ex=='clap',o=clap?(b.w+1)*4.6:5+.6*b.w,top=12,base=top-o,rib=h=>md(h*10,2.6)<.8?shade(k.A):null;
+  b.body(k.A,0,12.6,0,17,6,17,{prof:v=>v<-.1?0:ELL(v),bias:3,tex:rib});b.ball(k.A,0,14,-13,4,3,4,{bias:1});
+  if(o>.8){b.body(k.B,0,top-o*.5,0,15.5,o*.5+.6,15.5,{bias:2,face:o>3?face(k,g,-1,.5,{my:2}):null});if(o>1.6)for(let i=-3;i<=3;i++)b.ball('#2f5fd0',i*2.6,top-.5,i*2.6,.6,.6,.6,{bias:1})}
+  b.body(k.A,0,base,0,18,14,18,{sil:(x,y)=>{const c=-y*1.65,q=Math.atan2(c,x);return y<=.3&&Math.hypot(x,c)<19+1.1*Math.cos(q*14)},tex:rib,bias:4})}],
 [MB,'대왕조개',(b,k,g)=>{b.body(k.C,0,-3+b.w*.4,0,18,8,11,{prof:v=>(1+.12*Math.sin(v*12))*ELL(v),tex:k.tex,face:face(k,g,-1,.35,{my:4})});b.body(k.A,0,8,0,20,11,13,{prof:v=>v<-.25?0:ELL(v),bias:3,tex:h=>md(h*8,3)<1?shade(k.A):null})}],
 ['다판류','군부',(b,k,g)=>{b.body(k.C,0,10,0,14,7,19,{bias:-9});b.body(k.A,0,5,-1,12,10,17,{bias:3,tex:(h,v)=>md(h*9,4)<.9?mix(k.A,INK,.4):skin(k,g,{belly:9})(h,v),face:face(k,g,-1,.5,{my:4})})}],
 [AC,'집게',(b,k,g)=>{[[3,-7,12,11],[-5,-10,9,8],[-11,-12,6,5.5]].forEach(([y,z,r,h],i)=>b.body(i&1?k.B:k.C,0,y,z,r,h,r,{bias:i*.5}));b.two(s=>{for(const z of[3,7])b.tube(k.A,[[s*6,10,z,2],[s*13,15+b.wv(z+s),z+2,1.2]],0,1);b.tube(k.A,[[s*7,8,8,2.6],[s*12,8+b.wv(s*2,1.5),13,3.6]],3,1)});b.body(k.A,0,3,5,9.5,10,9,{bias:4,tex:skin(k,g),face:face(k,g,-2,.58)});b.two(s=>b.tube(k.A,[[s*4,-6,8,.8],[s*8,-14,10,.6]],5))}],
@@ -4206,6 +4210,29 @@ Object.assign(World.prototype,{
   click(w){if(w=='kid'||w=='hitpearl'){this.petT=this.now;this.ding(w=='kid'?'pet':'pop')}return click29.call(this,w)},
   // 둘이 놀다 하트가 나올 때: 휴대폰판에서만, 자주 울리지 않게. 컴퓨터판은 일하는 중일 수 있어서 조용히
   heart(b,n){if(MG_ON&&this.now-(this.petT||-9)>.6&&this.now-(this.duoT||-9)>2.5){this.duoT=this.now;this.ding('duo')}return heart29.call(this,b,n)}
+});
+
+// 가리비: 평소에는 바닥에 앉아 껍데기를 조금 열고 빼꼼 내다본다.
+// 손가락(마우스)이나 다른 아이가 다가오면 껍데기를 빠르게 여닫으며 통통 튀듯 헤엄쳐 도망가고, 다시 천천히 가라앉는다
+const SCALLOP={near:105,bump:70,cool:2.5,jet:[1.4,2.2],away:[180,320],rise:[90,190]};
+const isScallop=b=>b&&b.id!=null&&SP[b.id]&&shapeOf(b.id)=='가리비';
+const wander30=World.prototype.wander,live30=World.prototype.live;
+Object.assign(World.prototype,{
+  // 거의 가만히 앉아 있고, 가끔 아주 조금만 자리를 옮긴다
+  wander(b,e,T){if(!isScallop(b))return wander30.call(this,b,e,T);b.free=0;const x=R();
+    if(x<.86)return this.settle(b,'idle',8+R()*14);this.settle(b,'crawl',6,clamp(b.x+(R()-.5)*160,50,this.W-50))},
+  // 무엇이 다가오는지 본다. 다가온 쪽의 x를 돌려준다(없으면 null)
+  scare(a,b,e){const W=this,G=W.G;if(e.mouse>120&&Math.hypot(e.cx-b.x,e.cy-b.y)<SCALLOP.near)return e.cx;
+    for(const o of[G.me].concat(G.team||[]))if(o&&o!=a&&o.b&&o.g>=0&&!o.away&&Math.hypot(o.b.x-b.x,o.b.y-b.y)<SCALLOP.bump&&Math.hypot(o.b.vx||0,o.b.vy||0)>45)return o.b.x;return null},
+  live(a,b,e,dt){if(a.g<0||b.drag||!isScallop(b))return live30.call(this,a,b,e,dt);
+    if(b.act=='jet'){b.t-=dt;b.joy=Math.max(0,b.joy-dt);b.ex='clap';b.exT=.3;
+      // 껍데기를 한 번 닫을 때마다 쑥 밀려 나간다
+      const c=Math.floor(this.now*5);if(c!=b.clapN){b.clapN=c;b.vx+=b.jd*150;b.vy-=b.y>b.ty?120:20}
+      b.vx*=Math.pow(.18,dt);b.vy=b.vy*Math.pow(.18,dt)+25*dt;this.turn(b,b.jd*1.35,dt);b.x=clamp(b.x+b.vx*dt,30,this.W-30);b.y=clamp(b.y+b.vy*dt,60,this.H-26);
+      if(b.t<=0){b.act='idle';b.t=4+R()*4;b.free=0;b.ex='';b.exT=0;b.calm=this.now}return}
+    if(!a.need&&this.now-(b.calm||-9)>SCALLOP.cool&&b.act!='sleep'){const from=this.scare(a,b,e);
+      if(from!=null){const d=b.x<from?-1:1,j=SCALLOP.jet;b.act='jet';b.free=1;b.jd=b.x+d*200<30||b.x+d*200>this.W-30?-d:d;b.t=j[0]+R()*(j[1]-j[0]);b.ty=this.floor()-SCALLOP.rise[0]-R()*(SCALLOP.rise[1]-SCALLOP.rise[0]);b.clapN=-1;b.vx=b.vy=0;b.glass=null;return}}
+    return live30.call(this,a,b,e,dt)}
 });
 
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
