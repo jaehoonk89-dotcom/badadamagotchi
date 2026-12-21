@@ -789,6 +789,18 @@ P.push(
 [AR,'전갈',scorpion],[AM,'지네',centipede()],[AM,'노래기',centipede({round:1,n:7,wig:1.6})],[AC,'공벌레',pillbug],[AC,'야자집게',robber]
 );
 
+P.push(
+// ---- 수수께끼 생물 셋 ----
+['수수께끼 동물','넥토카리스',(b,k,g)=>{const t=g?1:.55,d=mix(k.C,INK,.2);b.fin(k.C,[[-12,0],[-21,-7+b.w*1.5],[-25,2],[-21,10+b.w*1.5],[-12,4]]);
+  {const top=[],bot=[];for(let i=0;i<=8;i++){const z=7-i*2.6,w=Math.sin(b.w*2+i*1.3)*1.2;top.push([z,-6.5-2.6*Math.sin(PI*i/8)-w]);bot.push([z,10+2.6*Math.sin(PI*i/8)+w])}b.fin(d,[[8,-5]].concat(top,[[-14,-3]]));b.fin(d,[[8,9]].concat(bot,[[-14,7]]))}b.body(k.A,0,2,-3,10.5,8.5,14,{bias:2,tex:skin(k,g,{belly:9})});
+  b.two(s=>{b.tube(k.B,[[s*2,4,12,1.3],[s*3,6+b.wv(s,1),12+7*t,1],[s*2,4+b.wv(s+1,1.5),12+12*t,.8]],3,1);b.tube(k.A,[[s*2.4,-5,8,1.6],[s*5,-11,9,1.2]],4,1);b.ball('#ffffff',s*5.6,-12.4,9.6,3.3,3.3,3.3,{bias:7});if(b.ex!='blink')b.ball(INK,s*6.3,-12.6,11.4,1.7,1.8,1.6,{bias:8})});
+  b.body(k.A,0,0,8,8.6,7.6,7.4,{bias:5,face:face(k,g,1,.5,{eye:'none2',my:3})})}],
+['전설의 생물','크라켄',withMore('문어',(b,k,g)=>{const t=g?1:.6;b.two(s=>{const p=[[s*10,4,-5,3.4],[s*18*t,-4+b.wv(s,1.5),-7,2.8],[s*18*t,-14*t+b.wv(s+1,2),-5,2.1],[s*12*t,-19*t+b.wv(s+2,2),-3,1.5],[s*8*t,-15*t+b.wv(s+3,1.5),-1,1]];b.tube(k.A,p,-3,1);
+  for(const q of p.slice(1,4))b.ball(k.B,q[0]-s*1.6,q[1]+1,q[2]+1.6,1.1,1.1,1.1,{bias:-2})});b.two(s=>b.ball(k.B,s*8,-11,9,1.6,1.6,1.4,{bias:5}))})],
+['전설의 생물','이무기',withMore('바다뱀',(b,k,g)=>{b.fin(k.C,[[2,-12],[-1,-16],[-4,-12],[-7,-15],[-10,-9],[-12,-11],[-14,-4]]);b.two(s=>{b.ball(mix(k.B,k.C,.3),s*3.4,-15.4,6.5,1.7,2,1.7,{bias:7});
+  b.tube(k.B,[[s*3.2,-5,14.5,.7],[s*9,-3+b.wv(s,1),18,.55],[s*13,1+b.wv(s+1,1.5),17,.45]],6,1)})})]
+);
+
 // 실제 종 목록. 색과 무늬는 그 종이 실제로 띠는 것만 쓴다.
 // sp(이름, 체형, 등급, 몸색 A, 배색 B, 지느러미/포인트색 C, 무늬, 추가 설정)
 // 등급 0 노말, 1 희귀, 2 레어, 3 전설, 4 신화
@@ -1447,6 +1459,11 @@ sp('왕지네','지네',1,'#2a2a28','#e8a830','#c8402a');
 sp('아프리카왕노래기','노래기',1,'#3a2a22','#c84a2a','#3a2a22');
 sp('공벌레','공벌레',0,'#5a5a60','#7a7a80','#4a4a50');
 sp('야자집게','야자집게',3,'#d0603a','#e8906a','#3a3040');
+// ---- 수수께끼 생물 셋. 바다에 저절로 나오지 않고 특별한 방법으로만 알을 얻는다(zl-myst.js). 사는 곳은 MYST_Z ----
+const MYST0=SP.length,MYST_Z={넥토카리스:'old',크라켄:'deep',이무기:'fresh'};
+sp('넥토카리스','넥토카리스',4,'#c8a27a','#ead9b8','#a7845c');
+sp('크라켄','크라켄',4,'#6a3f8f','#f0c6e0','#3a2a6a',dots('#9a6ac0',5,.9));
+sp('이무기','이무기',4,'#2f6f86','#e9f0cf','#1d4a5e');
 {const Z={투구삼엽충:.86,별빛실러캔스:.94,네시:.86,섬거북:.92,악어룡:.9,돛룡:.86,톱가오리:.9,킹크랩:.94,청색왕게:.94,키다리게:.84,모토로담수가오리:.94};for(const n in Z)SP.find(s=>s.name==n).sc=Z[n]}
 // 가오리 무리의 체형을 실제 모습에 맞게 나눈다
 for(const[n,s]of[['대왕쥐가오리','만타'],['점박이매가오리','매가오리']])SP.find(q=>q.name==n).pl=P.findIndex(p=>p[1]==s);
@@ -1507,7 +1524,7 @@ function graft(b,d,g){const G=groupOf(d.id),c=d.C;
 
 // ---- 그림 만들기 ----
 const SCALE=[.68,.9,1,1.06];
-const BIG=new Set(['대왕고래','향고래','혹등고래','범고래','고래상어','대왕쥐가오리','백상아리','바다코끼리','큰바다사자','흰고래','일각고래','산갈치','개복치','귀상어','뱀상어','청새치','돛새치','참다랑어','장수거북','태평양대문어','대왕조개','해룡','환도상어','톱가오리','실러캔스','듀공','나폴레옹피시','큰돌고래','분홍돌고래','사자갈기해파리','노무라입깃해파리','킹크랩','청색왕게','키다리게','마귀상어','주름상어','넓은주둥이상어','대왕오징어','피라루쿠','앨리게이터가아','모토로담수가오리','전기뱀장어','황새치','방어','창꼬치','밍크고래','매너티','바다악어','그린란드상어','장수도롱뇽','초록아나콘다','미시시피악어','나일악어','인도가비알','야이켈롭테루스 바다전갈','카메로케라스','둔클레오스테우스','메갈로돈','리드시크티스','크시팍티누스','마우소니아','헬리코프리온','엘라스모사우루스','리오플레우로돈','쇼니사우루스','모사사우루스','아르켈론','스피노사우루스','바실로사우루스','리비아탄','왕이빨상어','별빛실러캔스','네시','섬거북','악어룡','돛룡','백경']);
+const BIG=new Set(['대왕고래','향고래','혹등고래','범고래','고래상어','대왕쥐가오리','백상아리','바다코끼리','큰바다사자','흰고래','일각고래','산갈치','개복치','귀상어','뱀상어','청새치','돛새치','참다랑어','장수거북','태평양대문어','대왕조개','해룡','크라켄','이무기','환도상어','톱가오리','실러캔스','듀공','나폴레옹피시','큰돌고래','분홍돌고래','사자갈기해파리','노무라입깃해파리','킹크랩','청색왕게','키다리게','마귀상어','주름상어','넓은주둥이상어','대왕오징어','피라루쿠','앨리게이터가아','모토로담수가오리','전기뱀장어','황새치','방어','창꼬치','밍크고래','매너티','바다악어','그린란드상어','장수도롱뇽','초록아나콘다','미시시피악어','나일악어','인도가비알','야이켈롭테루스 바다전갈','카메로케라스','둔클레오스테우스','메갈로돈','리드시크티스','크시팍티누스','마우소니아','헬리코프리온','엘라스모사우루스','리오플레우로돈','쇼니사우루스','모사사우루스','아르켈론','스피노사우루스','바실로사우루스','리비아탄','왕이빨상어','별빛실러캔스','네시','섬거북','악어룡','돛룡','백경']);
 const SMALL=new Set(['멸치','정어리','흰동가리','파랑돔','샤프너자리돔','청소놀래기','청황문절','말뚝망둥어','베도라치','정원장어','복섬','뿔복','실고기','도끼고기','샛비늘치','복해마','도치','살파','창고기','연잎성게','초록꽃말미잘','하와이짧은꼬리오징어','푸른고리문어','흰갯민숭달팽이','파랑갯민숭달팽이','푸른갯민숭달팽이','개오지고둥','나사고둥','진주담치','군부','농게','참집게','청소새우','크릴','흰다리새우','따개비','거북손','바다거미','크리스마스트리벌레','표범무늬납작벌레','페르시안납작벌레','화살벌레','이끼벌레','별벌레','오이빗해파리','미더덕','도둑게','칠게','방게','달랑게','무늬발게','밤게','갯가게붙이','폼폼크랩','딱총새우','할리퀸새우','귀신고기','통안어','유리오징어','비늘발고둥','바다돼지','폼페이벌레','구피','네온테트라','러미노즈테트라','베타','브론즈코리도라스','팬더코리도라스','제브리나코리도라스','콜레아코리도라스','스터바이코리도라스','줄리코리도라스','아돌포이코리도라스','피그미코리도라스','페퍼드코리도라스','플래티','소드테일','블랙몰리','제브라다니오','수마트라','할리퀸라스보라','드워프구라미','쿨리로치','안시','유리메기','인디언복어','라미레지','각시붕어','송사리','체리새우','새뱅이','물벼룩','풍년새우','무당개구리','논우렁이','다슬기','플라나리아','세줄얼게비늘','방가이카디널피시','만다린피시','로얄그라마','파이어고비','유령실고기','까나리','학공치','짱뚱어','비단멍게','유령멍게','전구멍게','염통성게','주꾸미','테카세라갯민숭달팽이','토끼갯민숭이','잎사귀양갯민숭이','삿갓조개','클리오네','바지락','꼬막','맛조개','바위게','화살게','장식게','도자기게','요각류','갯강구','바다대벌레','불갯지렁이','개불','석회관갯지렁이','앨퉁이','샛멸','진홍새우','캐스퍼문어','청개구리','유리개구리','파란독화살개구리','빨간눈청개구리','도롱뇽','붉은배영원','피카이아','할루키게니아','위왁시아','오파비니아','파콥스 삼엽충','왈리세롭스 삼엽충','아칸토데스']);
 const sizeOf=id=>BIG.has(SP[id].name)?2:SMALL.has(SP[id].name)?0:1;
 function drawPx(k,g,yaw,ph,ex){if(k.dv=='twin')return twinPx(k,g,yaw,ph,ex);if(g==.5){g=0;k=OB(k,fullMeta(k.id)?{pupa:1}:{hind:1})}const b=new Cr((k.sp=='neo'?.96:SCALE[g])*[.94,.88,1][sizeOf(k.id)]*(k.sc||1),yaw,ph/PH,ex,k.map);bodyFor(b,k.mu);if(k.dv=='half'){const m=b.map;b.map2=memo(c=>otherHalf(m(c)))}growStart(b,k,g);P[k.pl][2](b,k,g);if(g>0)extraFins(b,k,k.mu);if(g>0&&k.ev)evDraw(b,k);if(k.mo!=null&&g>0&&canGraft(k.id,k.mo))graft(b,SP[k.mo],g);growEnd(b,k,g);b.draw();if(k.mu=='clear')seeThrough(b);dropBits(b.px);return b.px}
@@ -1731,10 +1748,10 @@ const ZONES={sea:{name:'바다',ready:true},deep:{name:'심해',ready:true,odds:
 // 옛날부터 지금까지 모습이 크게 바뀌지 않은 종은 고대 바다에서도 만난다
 const RELIC=new Set(['실러캔스','앵무조개','투구게','개맛']);
 const DEEP='산갈치,블롭피시,도끼고기,샛비늘치,초롱아귀,은상어,먹장어,해로동굴해면,덤보문어,바다나리,바다등각류,실러캔스,대게,홍게,키다리게,바이퍼피시,풍선장어,세다리물고기,통안어,귀신고기,블랙드래곤피시,마리아나꼼치,마귀상어,주름상어,넓은주둥이상어,흡혈오징어,대왕오징어,유리오징어,비늘발고둥,예티크랩,아톨라해파리,블러디벨리빗해파리,바다돼지,거대관벌레,폼페이벌레,하프해면'.split(',');
-const zoneOf=id=>id>=LAND0?'land':id>=MIXED?'fresh':id>=OLDER?'mix':id>=POND?'old':id>=FRESH0&&id<FRESH1||id>=DEEP2&&id<POND?'fresh':id>=DEEP1&&id<DEEP2||DEEP.indexOf(SP[id].name)>=0?'deep':'sea';
+const zoneOf=id=>id>=MYST0?MYST_Z[SP[id].name]||'sea':id>=LAND0?'land':id>=MIXED?'fresh':id>=OLDER?'mix':id>=POND?'old':id>=FRESH0&&id<FRESH1||id>=DEEP2&&id<POND?'fresh':id>=DEEP1&&id<DEEP2||DEEP.indexOf(SP[id].name)>=0?'deep':'sea';
 let OPEN=['sea'];                                                       // 열린 맵(저장됨)
 let HERE='sea';                                                         // 지금 있는 맵(저장됨)
-const living=id=>{const z=zoneOf(id);if(z=='mix')return false;return(ZONES[z].ready?z:'sea')==HERE||HERE=='old'&&RELIC.has(SP[id].name)};
+const living=id=>{const z=zoneOf(id);if(z=='mix'||id>=MYST0)return false;return(ZONES[z].ready?z:'sea')==HERE||HERE=='old'&&RELIC.has(SP[id].name)};
 Object.assign(World.prototype,{
   // 성어까지 키우면 민물이, 성숙체까지 키우면 심해가 열린다
   unlock(z){if(OPEN.indexOf(z)>=0)return;OPEN.push(z);this.note(josa(ZONES[z].name,'이','가')+' 열렸어요! 캐릭터 창에서 갈 수 있어요')},
@@ -3037,7 +3054,9 @@ const LORE=[
 // 530
 '표범 같은 점무늬에 옆구리 줄이 있어요. 떼로 모여 바닥을 부지런히 청소해요.|등의 검은 띠 앞에 주황빛 무늬가 반짝여요. 맑고 부드러운 강물을 좋아해요.|다 자라도 2~3센티미터쯤이에요. 다른 코리도라스와 달리 물 가운데에 떠서 떼 지어 다녀요.|얼룩덜룩 후추를 뿌린 것 같아요. 서늘한 물에서도 잘 지내는 튼튼한 친구예요.',
 // 534 육지
-'사하라 남쪽 메마른 땅에 사는 큰 육지거북이에요. 더운 낮에는 땅굴을 파고 들어가 쉬어요.|유럽 남쪽 들판에 사는 작은 거북이에요. 꼬리 끝에 작은 발톱 같은 뿔이 있어요.|다리에 빨간 비늘이 콕콕 박혀 있어요. 떨어진 열매와 꽃을 찾아 숲 바닥을 거닐어요.|등딱지 칸마다 노란 별이 그려져 있어요. 비 오는 철에 가장 활발하게 돌아다녀요.|위험하면 배딱지를 접어 상자처럼 꼭 닫아요. 숲의 버섯과 지렁이를 좋아해요.|100년 넘게 사는 섬의 거인이에요. 긴 목을 쭉 뻗어 높은 선인장 잎을 따 먹어요.|눈꺼풀이 있어 눈을 깜박이며 잠을 자요. 통통한 꼬리에 먹을 것을 모아 둬요.|눈 위에 속눈썹 같은 볏이 있어요. 끈끈한 발가락으로 나뭇잎 위를 사뿐히 걸어요.|"토케이" 하고 우는 소리가 이름이 됐어요. 작지만 화가 나면 꽉 물어요.|머리에 작은 뿔 같은 돌기가 있어 괴물 석상을 닮았어요. 밤에 익은 과일을 핥아 먹어요.|다른 도마뱀붙이와 달리 낮에 돌아다녀요. 꽃의 꿀을 핥아 먹는 걸 좋아해요.|꼬리가 시든 나뭇잎과 똑같아요. 낮에는 나뭇가지에 매달려 감쪽같이 숨어요.|머리에 높은 투구를 썼어요. 두 눈을 따로따로 굴려 앞과 뒤를 함께 봐요.|기분과 온도에 따라 몸 색이 화려하게 바뀌어요. 혀가 몸길이만큼 길게 뻗어요.|얼굴에 뿔이 세 개 달려 작은 공룡 같아요. 알을 낳지 않고 새끼를 낳아요.|화가 나면 턱 밑 수염을 검게 부풀려요. 친구에게 손을 흔들어 인사하기도 해요.|잎과 꽃을 먹는 큰 초식 도마뱀이에요. 머리 꼭대기에 빛을 느끼는 셋째 눈이 있어요.|놀라면 파란 혀를 쭉 내밀어 겁을 줘요. 짧은 다리로 뒤뚱뒤뚱 걸어요.|놀라면 목둘레의 주름을 우산처럼 활짝 펼쳐요. 두 발로 서서 달리기도 해요.|온몸이 가시투성이지만 개미만 먹는 순한 아이예요. 피부의 홈으로 이슬을 모아 마셔요.|위험하면 제 꼬리를 물고 동그랗게 말려요. 가시 갑옷이 공처럼 몸을 지켜 줘요.|세상에서 가장 큰 도마뱀이에요. 갈라진 혀로 아주 먼 곳의 냄새까지 맡아요.|옆구리의 날개막을 펼쳐 나무 사이를 날아요. 날 때 날개가 주황빛으로 빛나요.|공룡 시대부터 모습이 거의 그대로인 살아 있는 화석이에요. 100년 넘게 살아요.|겁이 나면 공처럼 동그랗게 몸을 말아요. 순하고 얌전해서 사랑받는 뱀이에요.|옥수수 창고에서 쥐를 잡던 뱀이에요. 배의 무늬가 옥수수 알갱이를 닮았어요.|검은 몸에 하얀 띠가 또렷해요. 다른 뱀의 독에도 끄떡없어요.|나뭇가지에 몸을 둥글게 감고 쉬어요. 새끼일 때는 노랗거나 빨갛다가 자라며 초록이 돼요.|햇빛을 받으면 비늘이 무지개처럼 반짝여요. 축축한 숲 바닥을 좋아해요.|세상에서 가장 긴 독사예요. 고개를 높이 들고 목을 넓게 펼쳐요.|위로 들린 돼지코로 땅을 파요. 겁나면 죽은 척 배를 뒤집어요.|뿔로 나뭇진 자리를 차지하려 힘겨루기를 해요. 밤에 불빛을 보고 날아오기도 해요.|뿔까지 재면 몸이 아이 손 두 뼘쯤 돼요. 날개 색이 습도에 따라 바뀌어요.|몸이 넓적하고 반질반질해요. 큰 턱으로 나무껍질 틈에 숨어 살아요.|톱날 같은 큰 턱을 가졌어요. 몸이 붉은 밤색으로 반짝여요.|몸이 무지개처럼 빛나는 작은 사슴벌레예요. 숲속 썩은 나무에서 자라요.|빨간 등에 검은 점이 일곱 개 있어요. 진딧물을 먹어 텃밭을 지켜 줘요.|초록 날개가 보석처럼 빛나서 옛날 장신구에 쓰였어요. 햇빛 좋은 날 높이 날아요.|배 끝에서 반짝반짝 빛을 내요. 깨끗한 물가 풀숲에서 여름밤을 밝혀요.|동물 똥을 공처럼 굴려 집으로 가져가요. 밤하늘의 별빛을 보고 길을 찾아요.|세상에서 가장 무거운 곤충 가운데 하나예요. 머리와 등의 하얀 줄무늬가 멋져요.|노란 날개에 검은 줄무늬가 호랑이 같아요. 애벌레는 놀라면 냄새 나는 뿔을 내밀어요.|하얀 날개로 텃밭 위를 나풀나풀 날아요. 애벌레는 배춧잎을 무척 좋아해요.|해마다 수천 킬로미터를 날아 따뜻한 곳으로 가요. 몸에 쓴맛이 있어 새가 피해요.|날개 윗면이 눈부신 파란빛으로 빛나요. 날개를 접으면 갈색 눈알무늬만 보여요.|연둣빛 날개에 긴 꼬리가 달렸어요. 어른이 되면 입이 없어 아무것도 먹지 않아요.|날개를 펼치면 어른 손바닥보다 커요. 날개 끝이 뱀 머리를 닮아 새를 겁줘요.|가을이면 몸이 고추처럼 빨갛게 익어요. 물가에서 작은 벌레를 사냥해요.|우리나라에서 가장 큰 잠자리예요. 개울을 따라 오르내리며 제 구역을 지켜요.|접은 앞다리로 기도하듯 먹이를 기다려요. 고개를 뒤로 돌려 볼 수 있어요.|몸이 난초꽃과 똑같아서 꽃을 찾아온 벌레를 잡아요. 어릴 때는 더 분홍빛이에요.|긴 뒷다리를 잡으면 방아 찧듯 끄덕끄덕 움직여요. 풀숲에서 풀잎을 먹고 살아요.|날개를 비벼 귀뚤귀뚤 노래해요. 귀가 앞다리에 달려 있어요.|땅속에서 여러 해를 보낸 뒤 여름에 나와 맴맴 울어요. 수컷만 노래해요.|꽃가루와 꿀을 모아 꽃이 열매를 맺게 도와요. 춤으로 친구들에게 꽃밭을 알려 줘요.|털이 북슬북슬하고 통통해요. 쌀쌀한 날에도 날개를 떨어 몸을 데우고 날아요.|우리나라에서 가장 큰 개미예요. 땅속에 방이 많은 커다란 집을 지어요.|잎을 잘라 집으로 날라요. 그 잎으로 버섯을 길러 먹는 농부 개미예요.|나뭇가지와 똑같이 생겨 가만히 있으면 찾을 수 없어요. 바람에 흔들리듯 몸을 까딱여요.|몸이 나뭇잎처럼 납작하고 잎맥 무늬까지 있어요. 걸을 때도 잎처럼 살랑거려요.|노란 줄무늬 거미가 커다란 금빛 거미줄을 쳐요. 가을 숲길에서 자주 만나요.|커다란 눈 두 개로 먹이를 보고 펄쩍 뛰어 잡아요. 거미줄 대신 안전줄을 달고 뛰어요.|몸이 보송한 분홍빛 털로 덮였어요. 아주 오래 살고 성격이 느긋해요.|무릎이 주황빛으로 빛나는 털북숭이 거미예요. 땅굴 입구에서 먹이를 기다려요.|쌀알만큼 작지만 꼬리 부채를 펼치며 춤을 춰요. 짝에게 보여 주는 무지개 부채예요.|반짝이는 까만 갑옷을 입은 큰 전갈이에요. 어두운 곳에서 파르스름하게 빛나요.|몸마디마다 다리가 한 쌍씩 있어요. 빨간 머리로 축축한 낙엽 밑을 누벼요.|다리가 수백 개인 커다란 노래기예요. 위험하면 동글동글 몸을 말아요.|건드리면 동그란 공처럼 몸을 말아요. 사실은 새우와 가까운 친척이에요.|땅에 사는 가장 큰 갑각류예요. 힘센 집게로 야자열매도 깨뜨려요.'
+'사하라 남쪽 메마른 땅에 사는 큰 육지거북이에요. 더운 낮에는 땅굴을 파고 들어가 쉬어요.|유럽 남쪽 들판에 사는 작은 거북이에요. 꼬리 끝에 작은 발톱 같은 뿔이 있어요.|다리에 빨간 비늘이 콕콕 박혀 있어요. 떨어진 열매와 꽃을 찾아 숲 바닥을 거닐어요.|등딱지 칸마다 노란 별이 그려져 있어요. 비 오는 철에 가장 활발하게 돌아다녀요.|위험하면 배딱지를 접어 상자처럼 꼭 닫아요. 숲의 버섯과 지렁이를 좋아해요.|100년 넘게 사는 섬의 거인이에요. 긴 목을 쭉 뻗어 높은 선인장 잎을 따 먹어요.|눈꺼풀이 있어 눈을 깜박이며 잠을 자요. 통통한 꼬리에 먹을 것을 모아 둬요.|눈 위에 속눈썹 같은 볏이 있어요. 끈끈한 발가락으로 나뭇잎 위를 사뿐히 걸어요.|"토케이" 하고 우는 소리가 이름이 됐어요. 작지만 화가 나면 꽉 물어요.|머리에 작은 뿔 같은 돌기가 있어 괴물 석상을 닮았어요. 밤에 익은 과일을 핥아 먹어요.|다른 도마뱀붙이와 달리 낮에 돌아다녀요. 꽃의 꿀을 핥아 먹는 걸 좋아해요.|꼬리가 시든 나뭇잎과 똑같아요. 낮에는 나뭇가지에 매달려 감쪽같이 숨어요.|머리에 높은 투구를 썼어요. 두 눈을 따로따로 굴려 앞과 뒤를 함께 봐요.|기분과 온도에 따라 몸 색이 화려하게 바뀌어요. 혀가 몸길이만큼 길게 뻗어요.|얼굴에 뿔이 세 개 달려 작은 공룡 같아요. 알을 낳지 않고 새끼를 낳아요.|화가 나면 턱 밑 수염을 검게 부풀려요. 친구에게 손을 흔들어 인사하기도 해요.|잎과 꽃을 먹는 큰 초식 도마뱀이에요. 머리 꼭대기에 빛을 느끼는 셋째 눈이 있어요.|놀라면 파란 혀를 쭉 내밀어 겁을 줘요. 짧은 다리로 뒤뚱뒤뚱 걸어요.|놀라면 목둘레의 주름을 우산처럼 활짝 펼쳐요. 두 발로 서서 달리기도 해요.|온몸이 가시투성이지만 개미만 먹는 순한 아이예요. 피부의 홈으로 이슬을 모아 마셔요.|위험하면 제 꼬리를 물고 동그랗게 말려요. 가시 갑옷이 공처럼 몸을 지켜 줘요.|세상에서 가장 큰 도마뱀이에요. 갈라진 혀로 아주 먼 곳의 냄새까지 맡아요.|옆구리의 날개막을 펼쳐 나무 사이를 날아요. 날 때 날개가 주황빛으로 빛나요.|공룡 시대부터 모습이 거의 그대로인 살아 있는 화석이에요. 100년 넘게 살아요.|겁이 나면 공처럼 동그랗게 몸을 말아요. 순하고 얌전해서 사랑받는 뱀이에요.|옥수수 창고에서 쥐를 잡던 뱀이에요. 배의 무늬가 옥수수 알갱이를 닮았어요.|검은 몸에 하얀 띠가 또렷해요. 다른 뱀의 독에도 끄떡없어요.|나뭇가지에 몸을 둥글게 감고 쉬어요. 새끼일 때는 노랗거나 빨갛다가 자라며 초록이 돼요.|햇빛을 받으면 비늘이 무지개처럼 반짝여요. 축축한 숲 바닥을 좋아해요.|세상에서 가장 긴 독사예요. 고개를 높이 들고 목을 넓게 펼쳐요.|위로 들린 돼지코로 땅을 파요. 겁나면 죽은 척 배를 뒤집어요.|뿔로 나뭇진 자리를 차지하려 힘겨루기를 해요. 밤에 불빛을 보고 날아오기도 해요.|뿔까지 재면 몸이 아이 손 두 뼘쯤 돼요. 날개 색이 습도에 따라 바뀌어요.|몸이 넓적하고 반질반질해요. 큰 턱으로 나무껍질 틈에 숨어 살아요.|톱날 같은 큰 턱을 가졌어요. 몸이 붉은 밤색으로 반짝여요.|몸이 무지개처럼 빛나는 작은 사슴벌레예요. 숲속 썩은 나무에서 자라요.|빨간 등에 검은 점이 일곱 개 있어요. 진딧물을 먹어 텃밭을 지켜 줘요.|초록 날개가 보석처럼 빛나서 옛날 장신구에 쓰였어요. 햇빛 좋은 날 높이 날아요.|배 끝에서 반짝반짝 빛을 내요. 깨끗한 물가 풀숲에서 여름밤을 밝혀요.|동물 똥을 공처럼 굴려 집으로 가져가요. 밤하늘의 별빛을 보고 길을 찾아요.|세상에서 가장 무거운 곤충 가운데 하나예요. 머리와 등의 하얀 줄무늬가 멋져요.|노란 날개에 검은 줄무늬가 호랑이 같아요. 애벌레는 놀라면 냄새 나는 뿔을 내밀어요.|하얀 날개로 텃밭 위를 나풀나풀 날아요. 애벌레는 배춧잎을 무척 좋아해요.|해마다 수천 킬로미터를 날아 따뜻한 곳으로 가요. 몸에 쓴맛이 있어 새가 피해요.|날개 윗면이 눈부신 파란빛으로 빛나요. 날개를 접으면 갈색 눈알무늬만 보여요.|연둣빛 날개에 긴 꼬리가 달렸어요. 어른이 되면 입이 없어 아무것도 먹지 않아요.|날개를 펼치면 어른 손바닥보다 커요. 날개 끝이 뱀 머리를 닮아 새를 겁줘요.|가을이면 몸이 고추처럼 빨갛게 익어요. 물가에서 작은 벌레를 사냥해요.|우리나라에서 가장 큰 잠자리예요. 개울을 따라 오르내리며 제 구역을 지켜요.|접은 앞다리로 기도하듯 먹이를 기다려요. 고개를 뒤로 돌려 볼 수 있어요.|몸이 난초꽃과 똑같아서 꽃을 찾아온 벌레를 잡아요. 어릴 때는 더 분홍빛이에요.|긴 뒷다리를 잡으면 방아 찧듯 끄덕끄덕 움직여요. 풀숲에서 풀잎을 먹고 살아요.|날개를 비벼 귀뚤귀뚤 노래해요. 귀가 앞다리에 달려 있어요.|땅속에서 여러 해를 보낸 뒤 여름에 나와 맴맴 울어요. 수컷만 노래해요.|꽃가루와 꿀을 모아 꽃이 열매를 맺게 도와요. 춤으로 친구들에게 꽃밭을 알려 줘요.|털이 북슬북슬하고 통통해요. 쌀쌀한 날에도 날개를 떨어 몸을 데우고 날아요.|우리나라에서 가장 큰 개미예요. 땅속에 방이 많은 커다란 집을 지어요.|잎을 잘라 집으로 날라요. 그 잎으로 버섯을 길러 먹는 농부 개미예요.|나뭇가지와 똑같이 생겨 가만히 있으면 찾을 수 없어요. 바람에 흔들리듯 몸을 까딱여요.|몸이 나뭇잎처럼 납작하고 잎맥 무늬까지 있어요. 걸을 때도 잎처럼 살랑거려요.|노란 줄무늬 거미가 커다란 금빛 거미줄을 쳐요. 가을 숲길에서 자주 만나요.|커다란 눈 두 개로 먹이를 보고 펄쩍 뛰어 잡아요. 거미줄 대신 안전줄을 달고 뛰어요.|몸이 보송한 분홍빛 털로 덮였어요. 아주 오래 살고 성격이 느긋해요.|무릎이 주황빛으로 빛나는 털북숭이 거미예요. 땅굴 입구에서 먹이를 기다려요.|쌀알만큼 작지만 꼬리 부채를 펼치며 춤을 춰요. 짝에게 보여 주는 무지개 부채예요.|반짝이는 까만 갑옷을 입은 큰 전갈이에요. 어두운 곳에서 파르스름하게 빛나요.|몸마디마다 다리가 한 쌍씩 있어요. 빨간 머리로 축축한 낙엽 밑을 누벼요.|다리가 수백 개인 커다란 노래기예요. 위험하면 동글동글 몸을 말아요.|건드리면 동그란 공처럼 몸을 말아요. 사실은 새우와 가까운 친척이에요.|땅에 사는 가장 큰 갑각류예요. 힘센 집게로 야자열매도 깨뜨려요.',
+// 604 수수께끼 생물
+'오징어를 닮았지만 오징어인지 아직 아무도 몰라요. 캄브리아기 바다에서 큰 눈 두 개와 촉수 한 쌍으로 먹이를 찾았어요.|뱃사람 이야기 속 거대한 바다 괴물이에요. 사실은 수줍음이 많아서 유리병 편지로만 인사해요.|여의주를 얻으면 용이 된다는 커다란 물뱀이에요. 보름달 밤마다 하늘을 올려다봐요.'
 ].join('|').split('|');
 if(LORE.length!=SP.length)throw Error('설명의 수가 종의 수와 다름: '+LORE.length+' / '+SP.length);
 
@@ -4235,6 +4254,66 @@ Object.assign(World.prototype,{
     return live30.call(this,a,b,e,dt)}
 });
 
+// 수수께끼 알 셋. 바다에 저절로 나오지 않고 이렇게만 얻는다(인터넷 없이 기기의 날짜와 시각만 쓴다)
+//  이무기: 실제 보름달이 뜬 밤(저녁 8시~새벽 5시)에 커다란 뱀 그림자가 지나가며 달빛 구슬을 떨어뜨린다. 3개를 모으면 알
+//  크라켄: 해류가 지나갈 때 가끔(하루 한 번까지) 유리병 편지가 떠내려온다. 편지 3장을 모으면 알
+//  넥토카리스: 주인공과 '제일 친한 사이'가 된 뒤 30일이 지나면 아이가 깊은 곳에서 알을 물어 온다(아이마다 한 번)
+// G.myst={bead 구슬, letter 편지, night 정한 밤, pass 그 밤에 지나간 수, bday 병이 온 날, best{번호:친해진 날}, gift{번호:1}, wait[바구니 자리를 기다리는 알], got{이름:수}, pend 떨어졌지만 아직 안 주운 것}
+const MYST={beads:3,letters:3,passes:2,first:[90,300],gap:[600,1200],speed:150,bottle:.4,bestDays:30};
+const MYST_TEST={moon:0};
+ICON.moonbead=['...kkkk...','..kwwyyk..','.kwwyyyyk.','kwwyyyyyyk','kwyyyyyyok','kyyyyyyyok','kyyyyyyook','.kyyyyook.','..kyyook..','...kkkk...'];
+ICON.letter=['....kk....','...kook...','...kook...','...kmmk...','..kmmmmk..','.kmwppmmk.','.kmwppmmk.','.kmmppmmk.','.kmmppmmk.','.kmmmmmmk.','..kkkkkk..'];
+const LETTERS=['"깊은 바다 아래에서 커다란 눈이 반짝였어요…"','"배보다 긴 팔이 물결 사이로 손을 흔들었어요…"','"편지를 다 모은 친구에게 알을 하나 맡길게요. — 크라켄"'];
+// 보름달: 달의 나이(b-news.js의 moonAge)가 14.8일 언저리
+const fullMoon=t=>!!MYST_TEST.moon||ab(moonAge(new Date(t))-14.765)<1.15;
+const dayNow=()=>{const d=new Date();return dayNo(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const prep31=World.prototype.prep,dragonStep31=World.prototype.dragonStep,gather31=World.prototype.gather,juice31=World.prototype.juice,basket31=World.prototype.basket;
+Object.assign(World.prototype,{
+  prep(){prep31.call(this);const G=this.G;if(!G.myst)G.myst={bead:0,letter:0,night:0,pass:0,bday:0,best:{},gift:{},wait:[],got:{},pend:''};const M=G.myst;this.serp=null;this.myP=null;this.mT=null;this.bestT=0;
+    // 앱을 끄느라 못 주운 것은 다음에 켤 때 받는다
+    this.late=M.pend||'';M.pend=''},
+  dragonStep(dt,e){dragonStep31.call(this,dt,e);this.mystStep(dt,e)},
+  mystStep(dt,e){const G=this.G,M=G.myst,a=G.me,W=this.W,H=this.H;if(!M)return;if(this.late){const k=this.late;this.late='';this.mystGet(k,false,1)}
+    // 내 물건이 용의 비늘에 밀려났으면 그대로 받은 것으로 친다
+    if(this.myP&&this.pearl!==this.myP){const p=this.myP;this.myP=null;this.mystGet(p.k,true)}
+    // 보름달 밤
+    const night=e.hour>=20||e.hour<5;if(night&&fullMoon(Date.now())){const n=dayNow()-(e.hour<5?1:0);if(M.night!=n){M.night=n;M.pass=0;this.dirty=true;this.mT=MYST.first[0]+R()*(MYST.first[1]-MYST.first[0]);this.note('보름달이 뜬 밤이에요. 오늘 밤엔 무언가 지나갈지도 몰라요')}
+      if(this.mT==null)this.mT=MYST.first[0];
+      if(!this.serp&&M.pass<MYST.passes&&e.idle<60&&!this.quiet(e)&&!this.drake&&!this.pearl){this.mT-=dt;if(this.mT<=0){if(a.g<0||a.away>0||this.flow||this.guest||this.show)this.mT=30;else{M.pass++;this.dirty=true;this.mT=MYST.gap[0]+R()*(MYST.gap[1]-MYST.gap[0]);const dir=R()<.5?1:-1;this.serp={t:0,dir,x:dir>0?-60:W+60,y:H*(.22+R()*.2),a:0}}}}}
+    const k=this.serp;if(k){k.t+=dt;k.x+=k.dir*MYST.speed*dt;k.a+=((this.quiet(e)?.35:1)-k.a)*Math.min(1,dt*1.2);const u=(k.dir>0?k.x:W-k.x)/W;
+      if(!k.hi&&u>.3){k.hi=1;for(const q of this.everyone())if(q.b&&q.g>=0&&!q.need&&!(q.away>0)&&q.b.act!='sleep')this.face(q.b,'wow',3)}
+      if(!k.drop&&u>.7&&!this.pearl){k.drop=1;M.pend='moon';this.dirty=true;this.pearl=this.myP={x:clamp(k.x-k.dir*120,90,W-90),y:k.y+20,t:0,k:'moon',ic:'moonbead'}}
+      if(u>1+420/W){this.serp=null;this.note('달빛 아래로 커다란 뱀 그림자가 지나갔어요')}}
+    // 해류에 떠내려오는 유리병
+    if(this.flow&&!this.flowSeen){this.flowSeen=1;const d=dayNow();if(M.bday!=d&&!this.pearl&&a.g>=0&&R()<MYST.bottle){M.bday=d;M.pend='bottle';this.dirty=true;this.pearl=this.myP={x:W*(.25+R()*.5),y:110,t:0,k:'bottle',ic:'letter'}}}
+    if(!this.flow)this.flowSeen=0;
+    // 오래 함께한 보답
+    this.bestT+=dt;if(this.bestT>20){this.bestT=0;if(M.wait.length)this.mystEgg(M.wait[0],1);
+      if(a.g>=0&&a.ind.no!=null&&a.bond>=BOND.best){const no=a.ind.no,d=dayNow();if(!M.best[no]){M.best[no]=d;this.dirty=true}
+        else if(!M.gift[no]&&d-M.best[no]>=MYST.bestDays&&!a.need&&!(a.away>0)&&!this.quiet(e)){M.gift[no]=1;this.dirty=true;if(a.b)this.face(a.b,'love',3);this.note(josa(nameOf(a.ind,a.neo),'이','가')+' 고마움의 선물로 깊은 곳에서 수수께끼 알을 물어 왔어요');this.mystEgg('넥토카리스')}}}},
+  // 주운 것 하나를 센다. self: 아이가 주워 옴, late: 지난번에 못 주운 것
+  mystGet(k,self,late){const M=this.G.myst;M.pend='';this.dirty=true;
+    if(k=='moon'){M.bead++;this.note((late?'지난밤에 떨어진 ':self?'아이가 주워 온 ':'')+'달빛 구슬 ('+Math.min(M.bead,MYST.beads)+' / '+MYST.beads+')');if(M.bead>=MYST.beads){M.bead-=MYST.beads;this.mystEgg('이무기')}}
+    else if(k=='bottle'){const n=M.letter;M.letter++;this.note('유리병 편지 '+M.letter+' / '+MYST.letters+': '+LETTERS[Math.min(n,LETTERS.length-1)]);if(M.letter>=MYST.letters){M.letter=0;this.mystEgg('크라켄')}}},
+  gather(self){const p=this.pearl;if(!p||!p.k)return gather31.call(this,self);this.pearl=null;this.myP=null;this.pay(COIN.scale,p.k=='moon'?'달빛 구슬':'유리병 편지');
+    this.blast(p.x,p.y,p.k=='moon'?['#fff3b8','#ffffff','#ffd35a']:['#78e8f0','#ffffff','#ffc08a'],1);this.tell(p.x,Math.max(60,p.y-70),p.k=='moon'?'달빛 구슬!':'유리병 편지!',p.k=='moon'?'#ffe9a0':'#9af0f8',26,2.6);this.ding('pop');this.mystGet(p.k,self)},
+  // 알 하나를 바구니에 넣는다. 바구니가 가득 차 있으면 자리가 날 때까지 기다린다
+  mystEgg(name,retry){const G=this.G,M=G.myst;if(G.eggs.length>=BASKET){if(!retry){M.wait.push(name);this.dirty=true;this.note('수수께끼 알이 왔어요. 알 바구니에 자리를 비워 주세요')}return}
+    if(retry)M.wait.shift();const i=tempered(plainInd(SP.findIndex(s=>s.name==name),{al:wildOne().al}));if(i.al.neo>1)i.al.neo=1;this.enroll(i,-1,false,[]);this.store({ind:i});M.got[name]=(M.got[name]||0)+1;this.dirty=true;
+    this.ding('evolve');const b=G.me.b;if(b)this.tell(b.x,b.y-130,'수수께끼 알!','#ffe08a',32,3);this.note(josa(name,'의','의')+' 알이 생겼어요! 알 바구니를 보세요')},
+  juice(){const L=juice31.call(this),k=this.serp,p=this.pearl,B=[];
+    // 휴대폰판의 보름달 밤에는 하늘 구석에 둥근 달을 띄운다
+    if(MG_ON&&this.G.myst&&this.G.myst.night&&fullMoon(Date.now())){const h=new Date().getHours();if(h>=20||h<5)B.push(['g',this.W-70,70,46,'#fff6c8',.3],['d',this.W-70,70,20,'#fff3d0',.85])}
+    if(k&&k.a>.02){const C=[];for(let i=0;i<=26;i++)C.push([k.x-k.dir*i*14,k.y+Math.sin(k.t*3-i*.45)*18,Math.max(2,13-i*.42)]);const side=f=>C.map((p,i)=>{const q=C[Math.min(C.length-1,i+1)],o=C[Math.max(0,i-1)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1;return[p[0]-dy/l*p[2]*f,p[1]+dx/l*p[2]*f]});
+      const body=pathOf([side(1).concat(side(-1).reverse())]),back=pathOf([side(.35).concat(side(-.1).reverse())]),hx=C[0][0],hy=C[0][1];B.push(['v',body.x,body.y,body.r,'#14324a',.36*k.a,body.s],['v',back.x,back.y,back.r,'#9af0dc',.16*k.a,back.s]);B.push(['g',hx+k.dir*4,hy-3,12,'#ffd35a',.55*k.a],['d',hx+k.dir*4,hy-3,3.4,'#fff3b8',.9*k.a])}
+    if(p&&p.k){B.push(['g',p.x,p.y,32,p.k=='moon'?'#fff3b8':'#9af0f8',.45+.15*Math.sin(p.t*4)])}
+    return B.length?B.concat(L):L},
+  // 아이와 알 창: 하나라도 찾은 뒤에만 보인다
+  basket(){const L=basket31.call(this),M=this.G.myst,a=this.G.me;if(!M)return L;const no=a&&a.ind.no,since=no!=null&&M.best[no]&&!M.gift[no]?dayNow()-M.best[no]:-1,any=M.bead||M.letter||Object.keys(M.got).length||since>=0;if(!any)return L;
+    L.push({k:'S',t:'수수께끼 알'});L.push({k:'T',t:'달빛 구슬 '+M.bead+' / '+MYST.beads+'  ·  보름달 밤에 지나가는 그림자가 떨어뜨려요'});L.push({k:'T',t:'유리병 편지 '+M.letter+' / '+MYST.letters+'  ·  해류에 가끔 떠내려와요'});
+    if(since>=0)L.push({k:'T',t:'오랜 친구의 선물  ·  제일 친한 사이로 '+Math.min(since,MYST.bestDays)+' / '+MYST.bestDays+'일'});for(const n in M.got)L.push({k:'T',t:'★ '+n+' 알을 받았어요 ('+M.got[n]+')'});return L}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -4252,7 +4331,7 @@ function tick(a){const v=a.split(',').map(Number),dt=v[0];
   const E=SEA.juice();if(E.length){const B=[1e9,1e9,-1e9,-1e9];for(const q of E){const r=reachOf(q);B[0]=Math.min(B[0],q[1]-r);B[1]=Math.min(B[1],q[2]-r);B[2]=Math.max(B[2],q[1]+r);B[3]=Math.max(B[3],q[2]+r)}L.push('Z\t'+B.map(v=>v.toFixed(1)).join('\t'));for(const q of E)L.push('E\t'+q.map(v=>typeof v=='number'?v.toFixed(2):v).join('\t'))}
   SEA.items.forEach(i=>L.push(['I',i.k,i.x.toFixed(1),i.y.toFixed(1)].join('\t')));
   SEA.fx.forEach(f=>L.push([f.k=='bubble'?'B':'F',f.x.toFixed(1),f.y.toFixed(1),f.k].join('\t')));
-  if(SEA.pearl)L.push(['K','pearl','scale',SEA.pearl.x.toFixed(1),SEA.pearl.y.toFixed(1)].join('\t'));
+  if(SEA.pearl)L.push(['K','pearl',SEA.pearl.ic||'scale',SEA.pearl.x.toFixed(1),SEA.pearl.y.toFixed(1)].join('\t'));
   while(SEA.sfx.length)L.push('A\t'+SEA.sfx.shift());
   while(SEA.news.length)L.push('N\t'+clean(SEA.news.shift()));
   if(SEA.dirty)L.push('D');return L.join('\n')}
@@ -4426,7 +4505,7 @@ function scene(dt){cx.drawImage(back(),0,0);if(HERE!='land')zoneAmb(HERE,cx,now)
  world.juice().forEach(shape);for(const s of seen_){if(s.hide)continue;const k=sprite(s),top=s.y-N*k*.42;
   if(s.say){cx.font='700 24px '+FONT;const z=cx.measureText(s.say).width+28,x=clamp(s.x-z/2,6,W-6-z),y=Math.max(6,top-50);cx.fillStyle=INK;cx.fillRect(x-3,y+3,z+6,38);cx.fillRect(x+3,y-3,z-6,50);cx.fillStyle='#fff';cx.fillRect(x,y+3,z,38);cx.fillRect(x+3,y,z-6,44);cx.fillStyle=INK;cx.fillText(s.say,x+14,y+31)}
   if(s.prop=='note')bits(NOTE,s.x+50,s.y-60-Math.abs(Math.sin(now*4))*10,3);if(s.prop=='zzz')bits(['kkkk','..k.','.k..','kkkk'],s.x+44,s.y-60-(now*8)%16,3)}
- if(world.pearl)bits(ICON.scale,world.pearl.x-16,world.pearl.y-16,3);for(const f of world.fx)bits(PIC[f.k]||ICON[f.k],f.x-8,f.y,3);zoneBanner(cx,dt)}
+ if(world.pearl)bits(ICON[world.pearl.ic||'scale'],world.pearl.x-16,world.pearl.y-16,3);for(const f of world.fx)bits(PIC[f.k]||ICON[f.k],f.x-8,f.y,3);zoneBanner(cx,dt)}
 // ---- 손가락: 누르면 반응, 끌면 옮기기 ----
 let drag=null;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
 const hit=(x,y)=>{const l=['me','mate0','mate1','kid'].map(w=>[w,world.who_(w)]).filter(q=>q[1]&&q[1].b&&Math.abs(x-q[1].b.x)<80&&y>q[1].b.y-110&&y<q[1].b.y+70);return l.sort((p,q)=>Math.abs(p[1].b.x-x)-Math.abs(q[1].b.x-x))[0]};
