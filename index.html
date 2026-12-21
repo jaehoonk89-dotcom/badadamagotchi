@@ -4066,6 +4066,59 @@ Object.assign(World.prototype,{
     return{name:MINI[P.k].name,lv:MG_LV[P.lv],score:sc,best:b[P.lv],rec:rec&&old!=null&&sc>0,first:old==null&&sc>0,coin,capped:coin<want,bond,hungry}}
 });
 
+// ---- 연구소 의뢰 더하기 ----
+// 놀이터·돌봄·여행/꾸미기 의뢰를 더한다. 지금 상황에 맞는 의뢰가 더 자주 온다.
+// 해내지 못한 의뢰는 6시간(꺼 둔 시간도 센다)이 지나면 새 의뢰로 바뀐다.
+var MG_ON=false;   // 놀이터가 있는 곳(휴대폰판)에서 true로 바꾼다
+const ASK_OLD=6*3600*1000,ASK_SCORE={catch:15,rhythm:40,shell:3,swim:8,match:40,clean:20,race:300,hide:5};
+const tal=(w,k)=>w.G.tally[k]||0,tallyUp=(w,k)=>{w.G.tally[k]=(w.G.tally[k]||0)+1};
+const decoMin=()=>Math.min.apply(null,Object.keys(DECO).map(k=>DECO[k][1]).filter(c=>c>0));
+const meOK=w=>w.G.me.g>=0&&!(w.G.me.away>0);
+Object.assign(ASKS[0],{
+  pet:{name:q=>'아이를 '+q.n+'번 쓰다듬기',make:()=>({n:5,e:anyOf(s=>s.r<2)}),num:w=>tal(w,'pet'),w:w=>meOK(w)?1.2:0},
+  play:{name:q=>'놀이터에서 미니게임 '+q.n+'판 하기',ok:()=>MG_ON,make:()=>({n:3,e:anyOf(s=>s.r<2)}),num:w=>w.G.mg?w.G.mg.plays:0,w:w=>meOK(w)?2:0},
+  hatch:{name:()=>'알 하나 깨어나게 하기',more:'알 바구니에서 알을 꺼내 품어 주면 깨어나요.',ok:w=>w.G.eggs.length>0||w.G.me.g<0,make:()=>({n:1,e:anyOf(s=>s.r<2)}),num:w=>tal(w,'hatch'),w:w=>w.G.me.g<0?4:w.G.eggs.length?3:0},
+  trip:{name:q=>ZONES[q.v].name+'에 놀러 가기',ok:w=>opened().length>1,make:()=>{const l=opened().filter(z=>z!=HERE);return l.length?{v:pick(l),e:anyOf(s=>s.r<2)}:null},chk:(w,q)=>HERE==q.v,w:w=>meOK(w)?2:0},
+  local:{name:q=>ZONES[q.v].name+'에 찾아온 손님과 놀기',make:()=>({v:HERE,e:SP.filter(s=>zoneOf(s.id)==HERE&&s.r<2).map(s=>s.id)[rnd(5)]||anyOf(s=>s.r<2)}),chk:(w,q)=>HERE==q.v&&!!w.guest&&w.guest.st!='come'&&w.guest.st!='leave',w:w=>HERE!='sea'?2.5:1}
+});
+Object.assign(ASKS[1],{
+  score:{name:q=>MINI[q.v].name+'에서 '+q.n+'점 넘기기',more:'어느 난이도로 해도 괜찮아요.',ok:()=>MG_ON,make:()=>{const v=pick(MG_ORDER);return{v,n:ASK_SCORE[v],e:anyOf(s=>s.r<3)}},chk:(w,q)=>!!q.at&&((w.G.mg&&w.G.mg.log)||[]).some(x=>x.at>q.at&&x.k==q.v&&x.sc>=q.n),w:w=>meOK(w)?1.5:0},
+  bond:{name:q=>'친밀도를 '+q.n+'까지 올리기',more:'쓰다듬고, 챙겨 주고, 같이 놀면 올라요.',ok:w=>meOK(w)&&(w.G.me.bond||0)<85,make:w=>({n:Math.min(100,Math.ceil(((w.G.me.bond||0)+12)/5)*5),e:anyOf(s=>s.r<3)}),chk:(w,q)=>(w.G.me.bond||0)>=q.n,w:()=>1},
+  deco:{name:()=>'상점에서 장식 하나 사서 놓기',more:'코인으로 수족관을 꾸며 보세요.',make:()=>({n:1,e:anyOf(s=>s.r<3)}),num:w=>tal(w,'deco'),w:w=>w.G.coin>=decoMin()?3:.2}
+});
+Object.assign(ASKS[2],{
+  grow2:{name:()=>'아이를 두 단계 더 키우기',make:()=>({n:2,e:anyOf(s=>s.r<3)}),num:w=>tal(w,'grow'),ok:w=>w.G.me.g>=0&&w.top(w.G.me)-w.G.me.g>=2,w:()=>2},
+  birth3:{name:()=>'새끼 세 마리 태어나게 하기',make:()=>({n:3,e:anyOf(s=>s.r<3)}),num:w=>tal(w,'birth'),w:w=>w.G.team.length?1.5:.7},
+  dex10:{name:()=>'도감에 새로운 종 10종 더하기',make:()=>({n:10,e:anyOf(s=>s.r<3)}),num:w=>Object.keys(w.G.dex).length,w:()=>1},
+  deco3:{name:()=>'상점 장식 세 개 사서 꾸미기',make:()=>({n:3,e:anyOf(s=>s.r<3)}),num:w=>tal(w,'deco'),w:w=>w.G.coin>=decoMin()*3?2:.5},
+  edit:{name:()=>'크리스퍼 가위로 유전자 편집하기',more:'유전자 창에서 숨은 유전자를 켜 보세요.',ok:w=>w.G.cuts>0,make:()=>({n:1,e:anyOf(s=>s.r<3)}),num:w=>tal(w,'edit'),w:w=>w.G.cuts>0?2:0},
+  mghard:{name:q=>MINI[q.v].name+' 어려움에서 '+q.n+'점 넘기기',ok:()=>MG_ON,make:()=>{const v=pick(MG_ORDER);return{v,n:Math.round(MG_GOAL[v]*.6),e:anyOf(s=>s.r<3)}},chk:(w,q)=>!!q.at&&((w.G.mg&&w.G.mg.log)||[]).some(x=>x.at>q.at&&x.k==q.v&&x.lv==2&&x.sc>=q.n),w:w=>meOK(w)?1.5:0}
+});
+// 원래 있던 의뢰도 상황을 본다
+ASKS[1].grow.w=w=>w.G.me.g>=0&&w.G.me.g<w.top(w.G.me)?2.5:.4;
+ASKS[1].birth.w=w=>w.G.team.length?1.5:.6;
+ASKS[0].dig.w=w=>OPEN.indexOf('old')<0?1.5:.8;
+const lab27=World.prototype.lab,evolve27=World.prototype.evolve,met27=World.prototype.met,ask27=World.prototype.ask,labs27=World.prototype.labs,stroke27=World.prototype.stroke,grow27=World.prototype.grow,shopDo27=World.prototype.shopDo,mgEnd27=World.prototype.mgEnd;
+Object.assign(World.prototype,{
+  met(q){const k=askOf(q);return k.chk?k.chk(this,q):met27.call(this,q)},
+  // 상황에 맞는 의뢰일수록 잘 뽑힌다
+  ask(l){const G=this.G.lab,A=ASKS[l],ks=Object.keys(A).filter(k=>k!=G.last&&!G.list.some(q=>q.k==k)&&(!A[k].ok||A[k].ok(this))),wt=k=>A[k].w?A[k].w(this):1;
+    const form=k=>{const m=A[k].make(this);return m&&O(m,{k,l},A[k].num?{from:A[k].num(this)}:{})};
+    let q=null;for(let n=0;n<60&&!q;n++){let x=R()*ks.reduce((s,k)=>s+wt(k),0),k=ks[0];for(const c of ks){if((x-=wt(c))<0){k=c;break}}const f=k&&form(k);if(f&&!this.met(f))q=f}
+    if(!q)q=ask27.call(this,l);q.at=Date.now();return q},
+  labs(a,b,e,dt,r){labs27.call(this,a,b,e,dt,r);this.askT=(this.askT||0)-dt;if(this.askT>0)return;this.askT=20;const L=this.G.lab,now=Date.now();
+    for(let i=0;i<L.list.length;i++){const q=L.list[i];if(!q.at||q.at>now){q.at=now;this.dirty=true;continue}
+      if(!q.done&&now-q.at>ASK_OLD){const n=this.ask(q.l);L.list[i]=n;L.last=q.k;L.seen=false;this.dirty=true;this.note('오래 기다린 의뢰 대신 새 의뢰가 왔어요: '+askOf(n).name(n))}}},
+  // 연구소 창: 기한 안내와 남은 시간
+  lab(){const L=lab27.call(this),Q=this.G.lab.list,now=Date.now();let i=0;for(const it of L){if(it.k=='T'&&it.t.indexOf('기한은 없어요')>=0)it.t=it.t.replace('기한은 없어요','해내지 못한 의뢰는 6시간이 지나면 새 의뢰로 바뀌어요');
+    if(it.k=='P'&&i<Q.length){const q=Q[i++];if(!q.done&&q.at){const h=Math.max(0,(ASK_OLD-(now-q.at))/3600000);it.d=it.d.replace('\n보상','\n바뀌기까지 '+(h>=1?'약 '+Math.round(h)+'시간':Math.max(1,Math.ceil(h*60))+'분')+'\n보상')}}}return L},
+  evolve(a,old,kind,rank){if(kind=='edit')tallyUp(this,'edit');return evolve27.call(this,a,old,kind,rank)},
+  stroke(a){if(a==this.G.me)tallyUp(this,'pet');return stroke27.call(this,a)},
+  grow(a){const egg=a.g<0;grow27.call(this,a);if(egg&&a.g>=0)tallyUp(this,'hatch')},
+  shopDo(w){const r=shopDo27.call(this,w);if(w.slice(0,4)=='buy:'&&/사서|샀어요/.test(r))tallyUp(this,'deco');return r},
+  mgEnd(){const P=this.mgNow,r=mgEnd27.call(this);if(P&&r){const M=this.G.mg;M.log=(M.log||[]).concat([{k:P.k,lv:P.lv,sc:r.score,at:Date.now()}]).slice(-12)}return r}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -4173,6 +4226,7 @@ const $=i=>document.getElementById(i),el=(t,p,c)=>{const e=document.createElemen
 const KEY='seaworld-m';let saved=null;try{saved=localStorage[KEY]||null}catch(e){}
 // 저장이 깨졌으면 지우지 않고 옆에 남겨 두고 새로 시작한다
 if(boot(saved)=='broken'){try{localStorage[KEY+'-broken']=saved}catch(e){}boot(null)}
+MG_ON=true;   // 휴대폰판에는 놀이터가 있다: 놀이터 의뢰도 온다
 const world=SEA,cv=$('sea'),cx=cv.getContext('2d');let cx_=cx,W=560,H=900,now=0,touchT=0;
 const env={w:W,h:H,cx:W/2,cy:H/2,mouse:0,typing:false,sound:0,idle:0,hour:new Date().getHours(),win:null};
 // 화면 크기에 맞춘다. 바닥을 기는 아이는 도크 바로 위 모래에 선다
