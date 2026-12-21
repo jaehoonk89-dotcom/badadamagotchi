@@ -88,6 +88,105 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 -3px 0 rgba(13,11,24,.1)}
 .pb:focus-visible,.mb:focus-visible,.x:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== 몸체 색 세 가지(연구실에서 고른다). 기본은 고급 장난감 기기 ===== */
+
+
+/* ===== 몸체 색 세 가지(연구실에서 고른다). 기본은 고급 장난감 기기 ===== */
+/* ===== 시안 공통: 굵은 잉크 테두리와 딱딱한 그림자를 걷어내고, 부드러운 빛과 얇은 선으로 ===== */
+html[data-skin] body{letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+html[data-skin] #coinN{font-variant-numeric:tabular-nums}
+html[data-skin] .mb:active,html[data-skin] .pb:active,html[data-skin] .btns button:active,html[data-skin] .row button:active,html[data-skin] .hub button:active,html[data-skin] .dexcell:active,html[data-skin] .cdtabs button:active{transform:scale(.96)}
+html[data-skin] .mb.hot{animation:glowhot 1.6s ease-in-out infinite}
+html[data-skin] #toast{border:0;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:999px}
+html[data-skin] .sheet>header{border-bottom:0}
+html[data-skin] .sheet>header h2{font-size:17px;font-weight:700;letter-spacing:-.02em}
+html[data-skin] .x{border:0;border-radius:50%;width:36px;height:36px}
+html[data-skin] .card,html[data-skin] .gene,html[data-skin] .dexcell,html[data-skin] .trbox,html[data-skin] .evlog,html[data-skin] .lvs button,html[data-skin] .hub button,html[data-skin] .rcard{border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,30,45,.06),0 6px 16px -8px rgba(15,30,45,.18)}
+html[data-skin] .btns button,html[data-skin] .row button,html[data-skin] .gene button,html[data-skin] .dexhead button,html[data-skin] .cdtabs button{border:1px solid transparent;box-shadow:none;font-weight:700}
+html[data-skin] .btns button.sub,html[data-skin] .row button,html[data-skin] .dexhead button,html[data-skin] .cdtabs button{border-color:var(--line);background:#fff;color:var(--txt)}
+html[data-skin] .row button:disabled,html[data-skin] .cdtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc);transform:none}
+html[data-skin] .btns button,html[data-skin] .gene button{background:var(--acc);color:#fff}
+html[data-skin] .btns button:disabled{background:#e9eef2;color:#8794a1}
+html[data-skin] #aq{border:0;border-radius:16px}
+html[data-skin] .rec{border:0}
+html[data-skin] .dexcell.no{box-shadow:none}
+html[data-skin] .dexcell.own{background:var(--own)}
+html[data-skin] #pc h3{font-weight:700;letter-spacing:-.02em}
+@keyframes glowhot{50%{box-shadow:0 0 0 3px var(--hot),0 8px 20px -6px var(--hot)}}
+
+/* ===== 시안 1. 고급 장난감 기기: 무광 흰 몸체, 안으로 들어간 화면, 은빛 단추 ===== */
+html[data-skin=toy]{--ink:#17222d;--txt:#17222d;--soft:#66727e;--line:#dfe5ea;--acc:#1b2a38;--own:#fff6dc;--hot:#ffb84d;--foam:#fbfcfd;--sun:#f2c14e}
+html[data-skin=toy] body{background:#e7ebef}
+html[data-skin=toy] #shell{background:radial-gradient(120% 60% at 30% 0%,#ffffff 0%,#f1f4f7 45%,#e3e8ed 100%);}
+@media (min-width:560px) and (min-height:700px){html[data-skin=toy] #shell{border:0;box-shadow:0 30px 60px -30px rgba(20,35,50,.45),inset 0 1px 0 #fff,inset 0 -2px 6px rgba(20,35,50,.08)}}
+html[data-skin=toy] #bezel{background:linear-gradient(#1d2733,#121a23);border:0;border-radius:30px;padding:9px;box-shadow:inset 0 2px 3px rgba(255,255,255,.08),0 1px 0 #fff,0 0 0 1px rgba(20,35,50,.12)}
+html[data-skin=toy] #screen{border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html[data-skin=toy] #screen::after{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 28%);z-index:4}
+html[data-skin=toy] #hud{background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 8px 24px -10px rgba(10,30,50,.35);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html[data-skin=toy] #face{border:0;border-radius:13px;background:linear-gradient(#f4f8fb,#e6eef4);box-shadow:inset 0 0 0 1px rgba(20,35,50,.06)}
+html[data-skin=toy] #nm{font-weight:700;letter-spacing:-.02em}
+html[data-skin=toy] #seg{gap:3px}html[data-skin=toy] #seg i{height:5px;border-radius:3px!important;background:rgba(27,42,56,.1)}html[data-skin=toy] #seg i.on{background:linear-gradient(90deg,#ff9f45,#ffbf5a)}
+html[data-skin=toy] #coin{border:0;border-radius:999px;padding:5px 11px 5px 7px;background:linear-gradient(#ffe08a,#f2b93b);color:#4a3205;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px -2px rgba(120,80,0,.5)}
+html[data-skin=toy] #mood{border:0;background:rgba(255,255,255,.85);box-shadow:0 4px 12px -4px rgba(10,30,50,.3)}
+html[data-skin=toy] #toast{background:rgba(23,34,45,.82);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+html[data-skin=toy] #dock{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.18) 50%)}
+html[data-skin=toy] .mb{border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:18px;box-shadow:0 6px 16px -8px rgba(10,30,50,.45);font-weight:700;color:#1d2b38;width:66px}
+html[data-skin=toy] .sheet{background:#f6f8fa}
+html[data-skin=toy] .sheet>header{background:#fff;box-shadow:0 1px 0 #e3e8ec}
+html[data-skin=toy] .x{background:#eef2f5}
+html[data-skin=toy] #pad{gap:30px;padding:8px 0 4px}
+html[data-skin=toy] .pb{border:0;background:radial-gradient(circle at 50% 35%,#ffffff,#e9edf1 60%,#d5dbe1);box-shadow:0 0 0 5px #f4f6f8,0 0 0 6px rgba(20,35,50,.12),0 10px 18px -8px rgba(20,35,50,.45),inset 0 -3px 6px rgba(20,35,50,.12)}
+html[data-skin=toy] #bL,html[data-skin=toy] #bR{background:radial-gradient(circle at 50% 35%,#ffffff,#e9edf1 60%,#d5dbe1)}
+html[data-skin=toy] #bO{background:radial-gradient(circle at 50% 30%,#ff8b8b,#f0475a 55%,#c42c43);box-shadow:0 0 0 6px #f4f6f8,0 0 0 7px rgba(20,35,50,.12),0 12px 22px -8px rgba(196,44,67,.6),inset 0 -4px 8px rgba(90,0,20,.25)}
+
+/* ===== 시안 2. 밤바다 유리: 짙은 남색, 반투명 유리판, 금빛 가는 선 ===== */
+html[data-skin=night]{--ink:#0e1a26;--txt:#14212e;--soft:#617384;--line:#dde4ea;--acc:#0f2a44;--own:#fbf1d6;--hot:#e9c46a;--foam:#f7fafc;--sun:#e9c46a;--gold:#e5c27a}
+html[data-skin=night] body{background:#05101c}
+html[data-skin=night] #shell{background:radial-gradient(80% 40% at 50% 0%,rgba(80,160,200,.25),transparent 70%),radial-gradient(60% 30% at 80% 100%,rgba(229,194,122,.12),transparent 70%),linear-gradient(175deg,#0d2238,#06121f)}
+@media (min-width:560px) and (min-height:700px){html[data-skin=night] #shell{border:1px solid rgba(229,194,122,.35);box-shadow:0 40px 80px -30px #000}}
+html[data-skin=night] #bezel{background:transparent;border:1px solid rgba(229,194,122,.45);border-radius:28px;padding:6px;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 20px 50px -20px rgba(0,0,0,.8)}
+html[data-skin=night] #screen{border-radius:22px}
+html[data-skin=night] #hud{background:rgba(8,22,38,.55);border:1px solid rgba(255,255,255,.14);border-radius:18px;color:#eef4f8;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+html[data-skin=night] #face{border:0;border-radius:13px;background:rgba(255,255,255,.9)}
+html[data-skin=night] #nm{font-weight:700;letter-spacing:-.02em}html[data-skin=night] #st{color:#a9bccb}
+html[data-skin=night] #seg{gap:3px}html[data-skin=night] #seg i{height:4px;border-radius:2px!important;background:rgba(255,255,255,.14)}html[data-skin=night] #seg i.on{background:linear-gradient(90deg,#c99a45,#f3d99a)}
+html[data-skin=night] #coin{border:1px solid rgba(229,194,122,.7);border-radius:999px;background:rgba(229,194,122,.12);color:#f3d99a;box-shadow:none;padding:4px 11px 4px 7px}
+html[data-skin=night] #mood{border:1px solid rgba(255,255,255,.14);background:rgba(8,22,38,.7);color:#eef4f8}
+html[data-skin=night] #toast{background:rgba(8,22,38,.82);color:#f3e6c4;border:1px solid rgba(229,194,122,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-skin=night] #dock{background:linear-gradient(rgba(5,16,28,0),rgba(5,16,28,.45) 55%)}
+html[data-skin=night] .mb{border:1px solid rgba(255,255,255,.16);background:rgba(8,22,38,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:18px;box-shadow:none;color:#dfe9f1;font-weight:600;width:66px}
+html[data-skin=night] .mb canvas{background:rgba(255,255,255,.92);border-radius:50%;padding:3px;box-sizing:content-box}
+html[data-skin=night] .sheet{background:#f4f7fa}
+html[data-skin=night] .sheet>header{background:linear-gradient(#0f2a44,#0b2035);color:#f3e6c4;box-shadow:inset 0 -1px 0 rgba(229,194,122,.5)}
+html[data-skin=night] .x{background:rgba(255,255,255,.92)}
+html[data-skin=night] #pad{gap:30px;padding:10px 0 6px}
+html[data-skin=night] .pb{border:0;background:radial-gradient(circle at 50% 30%,#f5f8fb,#c9d4de 70%);box-shadow:0 0 0 1px rgba(229,194,122,.8),0 0 0 6px rgba(255,255,255,.04),0 12px 24px -8px #000}
+html[data-skin=night] #bL,html[data-skin=night] #bR{background:radial-gradient(circle at 50% 30%,#f5f8fb,#c9d4de 70%)}
+html[data-skin=night] #bO{background:radial-gradient(circle at 50% 30%,#fbe6b4,#e0b45e 60%,#b4863a);box-shadow:0 0 0 1px rgba(255,236,190,.9),0 0 24px -2px rgba(229,194,122,.55),0 12px 24px -8px #000}
+
+/* ===== 시안 3. 진주 자개: 무지갯빛 흰 바탕, 로즈골드 선, 진주알 단추 ===== */
+html[data-skin=pearl]{--ink:#3a2f3a;--txt:#3a2f3a;--soft:#8a7c86;--line:#efe3e6;--acc:#b9786a;--own:#fdf1ea;--hot:#e8a99a;--foam:#fffdfd;--sun:#e8b4a0;--rose:#c98f7f}
+html[data-skin=pearl] body{background:#f6f1f5}
+html[data-skin=pearl] #shell{background:radial-gradient(70% 35% at 15% 5%,#ffffff,transparent 70%),radial-gradient(60% 40% at 100% 30%,rgba(206,236,246,.8),transparent 70%),radial-gradient(60% 40% at 0% 80%,rgba(252,226,238,.9),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(232,246,230,.9),transparent 70%),#fbf8fb}
+@media (min-width:560px) and (min-height:700px){html[data-skin=pearl] #shell{border:0;box-shadow:0 30px 60px -30px rgba(120,80,90,.45),inset 0 0 0 1px rgba(201,143,127,.25)}}
+html[data-skin=pearl] #bezel{border:0;border-radius:30px;padding:5px;background:linear-gradient(135deg,#f3d3c6,#c98f7f 35%,#f6dccf 55%,#b97c6c 80%,#efc9b9);box-shadow:0 14px 30px -16px rgba(150,90,80,.6)}
+html[data-skin=pearl] #screen{border-radius:25px}
+html[data-skin=pearl] #hud{background:rgba(255,252,252,.8);border:1px solid rgba(255,255,255,.95);border-radius:20px;color:var(--txt);box-shadow:0 10px 26px -14px rgba(120,70,80,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-skin=pearl] #face{border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f4ebf1)}
+html[data-skin=pearl] #nm{font-weight:700;letter-spacing:-.02em}
+html[data-skin=pearl] #seg{gap:3px}html[data-skin=pearl] #seg i{height:5px;border-radius:3px!important;background:#f1e5e8}html[data-skin=pearl] #seg i.on{background:linear-gradient(90deg,#d9a18f,#f0c7b6)}
+html[data-skin=pearl] #coin{border:0;border-radius:999px;background:linear-gradient(135deg,#f6dccf,#d8a593);color:#5a3328;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-skin=pearl] #mood{border:0;background:rgba(255,252,252,.9);box-shadow:0 4px 12px -4px rgba(120,70,80,.35)}
+html[data-skin=pearl] #toast{background:rgba(255,252,252,.92);color:var(--txt);box-shadow:0 0 0 1px rgba(201,143,127,.35),0 10px 26px -10px rgba(120,70,80,.5)}
+html[data-skin=pearl] #dock{background:none}
+html[data-skin=pearl] .mb{border:0;border-radius:22px;width:66px;background:radial-gradient(circle at 35% 25%,#ffffff,#f7eff4 60%,#ecdfe8);box-shadow:0 0 0 1px rgba(201,143,127,.3),0 8px 18px -10px rgba(120,70,80,.55);font-weight:700;color:var(--txt)}
+html[data-skin=pearl] .sheet{background:#fdfafb}
+html[data-skin=pearl] .sheet>header{background:#fff;box-shadow:0 1px 0 #f0e3e6}
+html[data-skin=pearl] .x{background:#f6eef1}
+html[data-skin=pearl] #pad{gap:30px;padding:8px 0 4px}
+html[data-skin=pearl] .pb{border:0;background:radial-gradient(circle at 35% 28%,#ffffff 0%,#f6eef3 35%,#e6d8e3 75%,#d9c8d6);box-shadow:0 0 0 3px #f2d2c4,0 0 0 4px rgba(185,124,108,.5),0 12px 20px -10px rgba(120,70,80,.6)}
+html[data-skin=pearl] #bL,html[data-skin=pearl] #bR{background:radial-gradient(circle at 35% 28%,#ffffff 0%,#f6eef3 35%,#e6d8e3 75%,#d9c8d6)}
+html[data-skin=pearl] #bO{background:radial-gradient(circle at 35% 28%,#fff6f3 0%,#f7d6cf 35%,#e9aea3 75%,#d48f86);box-shadow:0 0 0 3px #f2d2c4,0 0 0 4px rgba(185,124,108,.6),0 14px 24px -10px rgba(170,80,80,.6)}
 </style></head><body><div id="shell">
 <div id="bezel"><div id="screen"><canvas id="sea"></canvas>
  <div id="hud"><canvas id="face" width="56" height="56"></canvas><div id="who"><b id="nm">바다 다마고치</b><small id="st"></small><div id="seg"></div></div><span id="coin"><span id="coinN">0</span></span></div>
@@ -4419,6 +4518,11 @@ function tankHas(){const k=SEA.tk;return k&&k.sel!=null&&k.L[k.sel]?'1':''}
 // ---- 휴대폰판: 바탕화면 대신 바다 화면 하나에서 키운다. ◀ ● ▶ 세 단추로 모든 것을 할 수 있고, 손가락으로 바로 눌러도 된다 ----
 const $=i=>document.getElementById(i),el=(t,p,c)=>{const e=document.createElement(t);if(c)e.className=c;if(p)p.append(e);return e};
 const KEY='seaworld-m';let saved=null;try{saved=localStorage[KEY]||null}catch(e){}
+// 몸체 색: 기기에만 저장한다(게임 저장과 따로)
+const SKINS=[['toy','고급 장난감','으로'],['night','밤바다 유리','로'],['pearl','진주 자개','로']],PALETTE=['.kkkkk.','kwwrrwk','kwyywbk','kwwwwwk','kemwwwk','.kkkkk.'];
+const skinNow=()=>{const s=document.documentElement.dataset.skin;const i=SKINS.findIndex(q=>q[0]==s);return i<0?0:i};
+function nextSkin(){const n=SKINS[(skinNow()+1)%SKINS.length];document.documentElement.dataset.skin=n[0];try{localStorage[KEY+'-skin']=n[0]}catch(e){}return n[1]+n[2]}
+try{document.documentElement.dataset.skin=localStorage[KEY+'-skin']||'toy'}catch(e){document.documentElement.dataset.skin='toy'}
 // 저장이 깨졌으면 지우지 않고 옆에 남겨 두고 새로 시작한다
 if(boot(saved)=='broken'){try{localStorage[KEY+'-broken']=saved}catch(e){}boot(null)}
 MG_ON=true;   // 휴대폰판에는 놀이터가 있다: 놀이터 의뢰도 온다
@@ -4527,7 +4631,7 @@ const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk.
 function pixIcon(rows,k){const c=document.createElement('canvas'),w=Math.max(...rows.map(r=>r.length));c.width=w*k;c.height=rows.length*k;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i*k,j*k,k,k)}}));c.className='px';return c}
 // 도크에는 자주 쓰는 것만. 여행과 연구실은 누르면 그 안에서 고른다
 const TRIP=[['map1',PIX.map,()=>world.mapText(0)],['map2',PIX.map,()=>world.mapText(1)],['map3',PIX.map,()=>world.mapText(2)],['friend',ICON.mail,()=>world.friendText()]],
- STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기']];
+ STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
 const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['basket',PIX.basket,()=>'아이와 알'],['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
@@ -4543,7 +4647,7 @@ let open_=null;function panel(w){open_=w;$('panel').hidden=!w;foc=-1;menuShow();
  if(lk){const g=world.mgList().find(q=>q.id==lk);el('p',c).textContent=g.d;const v=el('div',c,'lvs');MG_LV.forEach((n,i)=>{const b=el('button',v);el('span',b).textContent=n;el('small',b).textContent=g.best[i]!=null?'최고 '+g.best[i]+'점':'';b.onclick=()=>gameStart(lk,i)});const r=el('div',c,'btns');const bk=el('button',r,'sub');bk.textContent='다른 놀이 고르기';bk.onclick=()=>panel('play');return}
  // 여행과 연구실: 갈 수 있는 곳, 쓸 수 있는 것을 큰 단추로
  if(w=='card'){cdShow(c);return}if(w=='dex'){dexShow(c);return}if(w=='tree'){treeShow(c);return}if(w=='dna')cdTabs(c,'dna');
- if(w=='trip'||w=='study'){const h=el('div',c,'hub');(w=='trip'?TRIP:STUDY).forEach(([k,ic,f])=>{const t=txt(f);if(!t)return;const b=el('button',h);b.append(pixIcon(ic,Math.max(2,Math.floor(33/Math.max(ic.length,ic[0].length)))));el('span',b).textContent=t;b.onclick=()=>{if(TITLE[k]){panel(k);return}const r=act(k);if(k!='sound')panel(null);else panel(w);say(r)}});return}
+ if(w=='trip'||w=='study'){const h=el('div',c,'hub');(w=='trip'?TRIP:STUDY).forEach(([k,ic,f])=>{const t=txt(f);if(!t)return;const b=el('button',h);b.append(pixIcon(ic,Math.max(2,Math.floor(33/Math.max(ic.length,ic[0].length)))));el('span',b).textContent=t;b.onclick=()=>{if(TITLE[k]){panel(k);return}if(k=='skin'){const s=nextSkin();panel(w);say('몸체 색을 '+s+' 바꿨어요');return}const r=act(k);if(k!='sound')panel(null);else panel(w);say(r)}});return}
  for(const q of world[w]()){if(q.k=='S')el('h3',c).textContent=q.t;else if(q.k=='T'){const p=el('p',c);p.textContent=fix(q.t);if(p.textContent.length>44){p.className='long';p.onclick=()=>p.classList.toggle('open')}}else if(q.k=='N')acts(el('div',c,'row'),q.b,w);
   else if(q.k=='G'){const d=el('div',c,'gene'),v=el('canvas',d),x=v.getContext('2d'),r=helix(q.n,q.c);v.width=7;v.height=16;r.forEach((s,j)=>[...s].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i,j,1,1)}}));el('span',d).textContent=q.t;acts(d,q.b||[],w)}
   else{const d=el('div',c,'card'),v=el('canvas',d);v.width=v.height=N;v.getContext('2d').drawImage(img(q.s||q),0,0);const t=el('div',d,'tx');el('b',t).textContent=q.t;el('div',t).textContent=fix(q.d);acts(el('div',t,'btns'),q.b,w)}}c.scrollTop=top}
