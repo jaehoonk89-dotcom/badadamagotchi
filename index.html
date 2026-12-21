@@ -1474,9 +1474,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---- 개체: {id 종, al 유전자 개수(0~2), mo 접붙은 생김새의 종, rb 등급 보너스} ----
 const traitOf=i=>TR.find(t=>t!='neo'&&i.al[t]==2)||null;
-const look=memo2((id,tr,mo,hy,mu,dv)=>{let k=SP[id];if(hy!=null)k=hybridOf(k,hy);if(tr)k=special(k,tr);if(mu)k=O(k,mutant(k,mu));if(dv)k=O(k,{dv,r:4});return mo==null?k:O(k,{mo})});
+const look=memo2((id,tr,mo,hy,mu,dv,ev)=>{let k=SP[id];if(hy!=null)k=hybridOf(k,hy);if(tr)k=special(k,tr);if(mu)k=O(k,mutant(k,mu));if(ev)k=O(k,{ev,r:Math.min(4,k.r+(+ev.match(/\d/)[0]>=2?1:0))});if(dv)k=O(k,{dv,r:4});return mo==null?k:O(k,{mo})});
 function memo2(f){const m={};return(...a)=>{const k=a.join('|');return m[k]||(m[k]=f(...a))}}
-const kindOf=(i,neo)=>look(i.id,neo?'neo':traitOf(i),i.mo==null?null:i.mo,i.hy==null?null:i.hy,i.mu||null,i.dv||null);
+const evKey=i=>i.ev&&i.ev.s?i.ev.s+i.ev.lv+'.'+i.ev.z:null;
+const kindOf=(i,neo)=>look(i.id,neo?'neo':traitOf(i),i.mo==null?null:i.mo,i.hy==null?null:i.hy,i.mu||null,i.dv||null,evKey(i));
 const rankOf=(i,neo)=>clamp(kindOf(i,neo).r+(i.rb||0),0,4);
 const nameOf=(i,neo)=>{const t=neo?'neo':traitOf(i);return(i.dv?ODD[i.dv]+' ':'')+(t?SPEC[t][0]+' ':'')+baseName(i)};
 const noAl=()=>({albino:0,leuc:0,gold:0,shiny:0,neo:0});
@@ -1504,7 +1505,7 @@ const SCALE=[.68,.9,1,1.06];
 const BIG=new Set(['대왕고래','향고래','혹등고래','범고래','고래상어','대왕쥐가오리','백상아리','바다코끼리','큰바다사자','흰고래','일각고래','산갈치','개복치','귀상어','뱀상어','청새치','돛새치','참다랑어','장수거북','태평양대문어','대왕조개','해룡','환도상어','톱가오리','실러캔스','듀공','나폴레옹피시','큰돌고래','분홍돌고래','사자갈기해파리','노무라입깃해파리','킹크랩','청색왕게','키다리게','마귀상어','주름상어','넓은주둥이상어','대왕오징어','피라루쿠','앨리게이터가아','모토로담수가오리','전기뱀장어','황새치','방어','창꼬치','밍크고래','매너티','바다악어','그린란드상어','장수도롱뇽','초록아나콘다','미시시피악어','나일악어','인도가비알','야이켈롭테루스 바다전갈','카메로케라스','둔클레오스테우스','메갈로돈','리드시크티스','크시팍티누스','마우소니아','헬리코프리온','엘라스모사우루스','리오플레우로돈','쇼니사우루스','모사사우루스','아르켈론','스피노사우루스','바실로사우루스','리비아탄','왕이빨상어','별빛실러캔스','네시','섬거북','악어룡','돛룡','백경']);
 const SMALL=new Set(['멸치','정어리','흰동가리','파랑돔','샤프너자리돔','청소놀래기','청황문절','말뚝망둥어','베도라치','정원장어','복섬','뿔복','실고기','도끼고기','샛비늘치','복해마','도치','살파','창고기','연잎성게','초록꽃말미잘','하와이짧은꼬리오징어','푸른고리문어','흰갯민숭달팽이','파랑갯민숭달팽이','푸른갯민숭달팽이','개오지고둥','나사고둥','진주담치','군부','농게','참집게','청소새우','크릴','흰다리새우','따개비','거북손','바다거미','크리스마스트리벌레','표범무늬납작벌레','페르시안납작벌레','화살벌레','이끼벌레','별벌레','오이빗해파리','미더덕','도둑게','칠게','방게','달랑게','무늬발게','밤게','갯가게붙이','폼폼크랩','딱총새우','할리퀸새우','귀신고기','통안어','유리오징어','비늘발고둥','바다돼지','폼페이벌레','구피','네온테트라','러미노즈테트라','베타','브론즈코리도라스','팬더코리도라스','제브리나코리도라스','콜레아코리도라스','스터바이코리도라스','줄리코리도라스','아돌포이코리도라스','피그미코리도라스','페퍼드코리도라스','플래티','소드테일','블랙몰리','제브라다니오','수마트라','할리퀸라스보라','드워프구라미','쿨리로치','안시','유리메기','인디언복어','라미레지','각시붕어','송사리','체리새우','새뱅이','물벼룩','풍년새우','무당개구리','논우렁이','다슬기','플라나리아','세줄얼게비늘','방가이카디널피시','만다린피시','로얄그라마','파이어고비','유령실고기','까나리','학공치','짱뚱어','비단멍게','유령멍게','전구멍게','염통성게','주꾸미','테카세라갯민숭달팽이','토끼갯민숭이','잎사귀양갯민숭이','삿갓조개','클리오네','바지락','꼬막','맛조개','바위게','화살게','장식게','도자기게','요각류','갯강구','바다대벌레','불갯지렁이','개불','석회관갯지렁이','앨퉁이','샛멸','진홍새우','캐스퍼문어','청개구리','유리개구리','파란독화살개구리','빨간눈청개구리','도롱뇽','붉은배영원','피카이아','할루키게니아','위왁시아','오파비니아','파콥스 삼엽충','왈리세롭스 삼엽충','아칸토데스']);
 const sizeOf=id=>BIG.has(SP[id].name)?2:SMALL.has(SP[id].name)?0:1;
-function drawPx(k,g,yaw,ph,ex){if(k.dv=='twin')return twinPx(k,g,yaw,ph,ex);if(g==.5){g=0;k=OB(k,fullMeta(k.id)?{pupa:1}:{hind:1})}const b=new Cr((k.sp=='neo'?.96:SCALE[g])*[.94,.88,1][sizeOf(k.id)]*(k.sc||1),yaw,ph/PH,ex,k.map);bodyFor(b,k.mu);if(k.dv=='half'){const m=b.map;b.map2=memo(c=>otherHalf(m(c)))}growStart(b,k,g);P[k.pl][2](b,k,g);if(g>0)extraFins(b,k,k.mu);if(k.mo!=null&&g>0&&canGraft(k.id,k.mo))graft(b,SP[k.mo],g);growEnd(b,k,g);b.draw();if(k.mu=='clear')seeThrough(b);dropBits(b.px);return b.px}
+function drawPx(k,g,yaw,ph,ex){if(k.dv=='twin')return twinPx(k,g,yaw,ph,ex);if(g==.5){g=0;k=OB(k,fullMeta(k.id)?{pupa:1}:{hind:1})}const b=new Cr((k.sp=='neo'?.96:SCALE[g])*[.94,.88,1][sizeOf(k.id)]*(k.sc||1),yaw,ph/PH,ex,k.map);bodyFor(b,k.mu);if(k.dv=='half'){const m=b.map;b.map2=memo(c=>otherHalf(m(c)))}growStart(b,k,g);P[k.pl][2](b,k,g);if(g>0)extraFins(b,k,k.mu);if(g>0&&k.ev)evDraw(b,k);if(k.mo!=null&&g>0&&canGraft(k.id,k.mo))graft(b,SP[k.mo],g);growEnd(b,k,g);b.draw();if(k.mu=='clear')seeThrough(b);dropBits(b.px);return b.px}
 // 몸에서 떨어진 작은 조각(지느러미 끝 몇 칸 등)을 지운다. 가장 큰 덩어리와 20칸이 넘는 덩어리는 둔다
 function dropBits(px){const id=new Int32Array(N*N).fill(-1),sz=[];for(let i=0;i<N*N;i++){if(!px[i]||id[i]>=0)continue;const n=sz.length,st=[i];id[i]=n;let c=0;while(st.length){const j=st.pop();c++;const x=j%N,y=(j-x)/N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const q=Y*N+X;if(px[q]&&id[q]<0){id[q]=n;st.push(q)}}}sz.push(c)}if(sz.length<2)return;const big=sz.indexOf(Math.max(...sz));for(let i=0;i<N*N;i++)if(id[i]>=0&&id[i]!=big&&sz[id[i]]<=20)px[i]=null}
 
@@ -1519,7 +1520,7 @@ class World{
   raised(ind){return{ind,g:-1,gr:0,neo:false,need:null,wait:0,next:RULE.need*(.5+R()*.5),stall:false,away:0,old:0,sk:{type:0,move:0,dance:0,rest:0},b:null}}
   newEgg(ind){this.G.me=this.raised(ind||this.wild());this.join(this.G.me);this.dirty=true}
   // 새로 생긴 종은 야생에서도 나타난다. 손님은 가끔 친척이 온다
-  wild(kin){const own=NS.map((s,i)=>i).filter(i=>living(NS[i].id));if(own.length&&R()<GENE.wild){const n=pick(own),s=NS[n],i=wildOne();return{id:s.id,al:i.al,mo:null,rb:0,mu:s.mu,hy:s.hy,ns:n,gn:GENE.species}}
+  wild(kin){const own=NS.map((s,i)=>i).filter(i=>living(NS[i].id));if(own.length&&R()<GENE.wild){const n=pick(own),s=NS[n],i=wildOne();return{id:s.id,al:i.al,mo:null,rb:0,mu:s.mu,hy:s.hy,ns:n,gn:GENE.species,ev:s.ev?OB(s.ev):undefined}}
     const l=kin==null?[]:SP.filter(s=>FAM[s.id]===FAM[kin]&&living(s.id));if(l.length&&R()<GENE.kin){const i=wildOne(),w=l.map(s=>[8,5,3,1.5,.7][s.r]);let x=R()*w.reduce((a,b)=>a+b,0),n=0;while(n<l.length-1&&(x-=w[n])>=0)n++;return maybeMutate({id:l[n].id,al:i.al,mo:null,rb:0})}return wildOne()}
   // 아이가 떠나면 새끼가 있을 때는 그 새끼를, 없으면 새 알을 키운다
   // 함께 키우던 아이가 있으면 그 아이가 주인공이 된다. gone이면 수족관이 아니라 바다로 떠난 것이다
@@ -1650,7 +1651,7 @@ class World{
 // 그림 한 장을 얻는 공통 함수: 56x56 색 배열
 const framePx=s=>s.hat?wear(barePx(s),s.hat):barePx(s);
 const barePx=s=>s.egg?eggPx(s.ind.id,s.ph):s.gl>=0&&s.gl!=null?glassPx(kindOf(s.ind,s.neo),shapeOf(s.ind.id),s.g,s.gl,s.ph,s.ex):drawPx(kindOf(s.ind,s.neo),s.g,s.yi*PI/16,s.ph,s.ex);
-const frameKey=s=>s.egg?'e'+s.ind.id+'|'+s.ph:s.ind.id+(s.neo?'neo':traitOf(s.ind)||'')+'+'+[s.ind.mo,s.ind.hy,s.ind.mu,s.ind.dv,s.dk].join('+')+'|'+s.g+'|'+(s.gl>=0&&s.gl!=null?'g'+s.gl:s.yi)+'|'+s.ph+'|'+s.ex+(s.tw?'|t'+s.tw:'')+(s.sil?'|sil':'')+(s.hat?'|h'+s.hat:'')+(s.cut!=null?'|c'+s.cut:'')+(s.win?'|w'+s.win:'');
+const frameKey=s=>s.egg?'e'+s.ind.id+'|'+s.ph:s.ind.id+(s.neo?'neo':traitOf(s.ind)||'')+'+'+[s.ind.mo,s.ind.hy,s.ind.mu,s.ind.dv,s.dk,evKey(s.ind)].join('+')+'|'+s.g+'|'+(s.gl>=0&&s.gl!=null?'g'+s.gl:s.yi)+'|'+s.ph+'|'+s.ex+(s.tw?'|t'+s.tw:'')+(s.sil?'|sil':'')+(s.hat?'|h'+s.hat:'')+(s.cut!=null?'|c'+s.cut:'')+(s.win?'|w'+s.win:'');
 
 // 돌연변이, 유연종(과), 잡종, 새로운 종
 const GENE={mutate:.25,pass:.8,hybrid:.4,hybridPass:.5,species:2,wild:.08,kin:.4,odds:[.34,.17,.09]};
@@ -1699,19 +1700,22 @@ function mutate(i){const kinds=['fin','pat','body','hue'];for(let n=0;n<12;n++){
 const maybeMutate=(i,p)=>R()<(p==null?mutateNow(GENE.mutate):p)&&!i.mu?mutate(i):i;
 
 let NS=[];                                                             // 새로 생긴 종의 목록(저장됨)
-const nsName=i=>{const base=SP[i.id].name,hy=i.hy!=null?SP[i.hy].name+'무늬':'';return MUT[i.mu][0]+hy+base};
-function baseName(i){if(i.ns!=null&&NS[i.ns])return NS[i.ns].name;const n=i.hy!=null?SP[i.id].name+'×'+SP[i.hy].name+' 잡종':SP[i.id].name;return i.mu?'돌연변이 '+MUT[i.mu][0]+' '+n:n}
+const nsName=i=>{const base=SP[i.id].name,hy=i.hy!=null?SP[i.hy].name+'무늬':'';return(i.mu?MUT[i.mu][0]:'')+(i.ev&&i.ev.lv>=EV.fix?evName(i.ev):'')+hy+base};
+function baseName(i){if(i.ns!=null&&NS[i.ns])return NS[i.ns].name;const n=i.hy!=null?SP[i.id].name+'×'+SP[i.hy].name+' 잡종':SP[i.id].name;const e=i.ev&&i.ev.s?evName(i.ev)+' ':'';return i.mu?'돌연변이 '+MUT[i.mu][0]+' '+e+n:e+n}
 const dexKey=(i,neo)=>{const t=neo?'neo':traitOf(i);return(i.ns!=null?'s'+i.ns:i.id+(i.hy!=null?'x'+i.hy:'')+(i.mu?'~'+i.mu:''))+(t?'/'+t:'')+(i.mo!=null?'+'+i.mo:'')+(i.dv?'!'+i.dv:'')};
 // 같은 변이가 자식에게 이어지면(2대) 새로운 종이 된다. 이미 같은 종이 있으면 그 종으로 본다
-function settle(i){if(!i.mu||i.ns!=null||(i.gn||1)<GENE.species)return null;let n=NS.findIndex(s=>s.id==i.id&&s.mu==i.mu&&(s.hy==null?-1:s.hy)==(i.hy==null?-1:i.hy));const fresh=n<0;
-  if(fresh){const name=nsName(i);NS.push({id:i.id,mu:i.mu,hy:i.hy==null?null:i.hy,name});n=NS.length-1}i.ns=n;return fresh?NS[n].name:null}
+// 자라는 특징이 3단계가 되어도 새 종이 된다. 이미 굳은 종 위에서 새 특징이 굳으면 또 다른 새 종이다
+const sameEv=(a,b)=>!a&&!b||!!a&&!!b&&a.s==b.s;
+function settle(i){const muOk=i.mu&&(i.gn||1)>=GENE.species,evOk=!!i.ev&&i.ev.lv>=EV.fix,ev=evOk?OB(i.ev):null;if(i.ns!=null){const o=NS[i.ns];if(!evOk||!o||sameEv(o.ev,ev))return null}else if(!muOk&&!evOk)return null;
+  let n=NS.findIndex(s=>s.id==i.id&&(s.mu||null)==(i.mu||null)&&(s.hy==null?-1:s.hy)==(i.hy==null?-1:i.hy)&&sameEv(s.ev,ev));const fresh=n<0;
+  if(fresh){const name=nsName(i);NS.push({id:i.id,mu:i.mu||null,hy:i.hy==null?null:i.hy,ev,name});n=NS.length-1}i.ns=n;return fresh?NS[n].name:null}
 // 부모에게서 변이와 잡종 무늬를 물려받는다. x: 체형을 물려준 부모, y: 다른 부모
 function inherit(c,x,y,p){const near=kinship(x.id,y.id)==0;
-  if(x.ns!=null){c.mu=x.mu;c.ns=x.ns;c.gn=x.gn;c.hy=x.hy;return c}                                  // 새 종은 그대로 이어진다
+  if(x.ns!=null){c.mu=x.mu;c.ns=x.ns;c.gn=x.gn;c.hy=x.hy;const o=NS[x.ns];if(o&&o.ev){c.ev=OB(o.ev);return c}return evPass(c,x,y)}                                  // 새 종은 그대로 이어진다
   if(x.hy!=null&&R()<GENE.hybridPass)c.hy=x.hy;else if(x.id!=y.id&&R()<GENE.hybrid)c.hy=y.id;
   const from=x.mu?x:near&&y.mu?y:null;if(from&&R()<GENE.pass){c.mu=from.mu;c.gn=(from.gn||1)+1;if(!visible(c,c.mu)){c.mu=null;c.gn=0}}
   if(!c.mu){const l=legacy(x.id,y.id).filter(m=>visible(c,m));if(l.length){c.mu=pick(l);c.gn=1}}             // 먼 종의 새끼는 반드시 특징 하나를 받는다
-  return maybeMutate(c,p)}
+  evPass(c,x,y);return maybeMutate(c,p)}
 
 // 맵: 종마다 사는 곳과, 어느 맵이 열렸는지의 틀. 민물 종은 4-species.js의 FRESH0~FRESH1 구간이고, 심해 종은 아래 목록과 DEEP1~DEEP2 구간이다.
 // ready가 false인 맵은 아직 만들지 않은 맵이다. 그동안 그 맵의 종은 바다에서 만난다.
@@ -1890,7 +1894,7 @@ const CALM={swim:1,idle:1,perch:1,floor:1,loop:1,crawl:1,glass:1,follow:1};
 const FRIEND={max:5,come:.4,up:.03,cap:.25},KIN={depth:5,max:160};
 const bare=i=>({id:i.id,al:O(i.al),mo:i.mo,rb:i.rb,mu:i.mu,hy:i.hy,ns:i.ns,gn:i.gn,pn:i.pn,h:i.h,dv:i.dv});
 // 새 종까지 남은 세대
-function lineage(i){if(i.ns!=null)return'새 종의 핏줄: '+baseName(i);if(i.mu){const n=GENE.species-(i.gn||1);return MUT[i.mu][0]+' 변이 '+(i.gn||1)+'대째, 새 종까지 '+Math.max(1,n)+'대'}return'아직 변이가 없어요 (새 종까지 변이 2대)'}
+function lineage(i){if(i.ev&&i.ev.lv<EV.fix)return'자라는 특징 '+evText(i);if(i.ns!=null)return'새 종의 핏줄: '+baseName(i);if(i.mu){const n=GENE.species-(i.gn||1);return MUT[i.mu][0]+' 변이 '+(i.gn||1)+'대째, 새 종까지 '+Math.max(1,n)+'대'}return'아직 변이가 없어요 (새 종까지 변이 2대)'}
 
 // ---- 혼잣말 ----
 const TALK={
@@ -2579,7 +2583,7 @@ Object.assign(World.prototype,{
   tankTouch(x,y){const k=this.tk;if(!k)return;let n=-1,d=30;k.L.forEach((f,i)=>{const q=Math.hypot(f.x-x,f.y-y);if(q<d){d=q;n=i}});if(n>=0){k.sel=n;const f=k.L[n];f.ex=f.q.bond>=BOND.best?'love':'joy';f.ext=1.6;k.hearts.push({x:f.x,y:f.y-24,t:1.2});return}k.sel=null;for(let i=0;i<3&&k.food.length<18;i++)k.food.push({x:clamp(x+(R()-.5)*26,14,TANK.w-14),y:Math.max(10,y+(R()-.5)*10),t:25})},
   // [제목, 설명, 버튼1, 일1, 버튼2, 일2, 쪽]
   tankInfo(){const k=this.tk,G=this.G,f=k.sel==null?null:k.L[k.sel],pg=(k.page+1)+' / '+k.pages+'쪽';if(!f)return[k.tab?'내가 만든 새 종 '+k.total+'가지':'내 수족관 '+k.total+' / '+TANK.max+'마리',k.total?'아이를 끌어서 넣고 꺼낼 수 있어요. 빈 물을 누르면 먹이를 줘요.':k.tab?'같은 변이가 2대 이어지면 새로운 종이 되어 여기에 전시돼요.':'바탕화면의 아이를 여기로 끌어다 넣어 보세요.','','','','',pg];
-    const q=f.q;if(k.tab){const s=NS[q.sp];return[s.name,RN[rankOf(q.ind)]+' · '+SP[q.ind.id].name+'에서 나온 '+MUT[q.ind.mu][0]+' 변이의 새 종','','','','',pg]}
+    const q=f.q;if(k.tab){const s=NS[q.sp];return[s.name,RN[rankOf(q.ind)]+' · '+SP[q.ind.id].name+'에서 나온 '+(q.ind.mu?MUT[q.ind.mu][0]+' 변이':evName(q.ind.ev)+' 특징')+'의 새 종','','','','',pg]}
     return[nameOf(q.ind,q.neo),RN[rankOf(q.ind,q.neo)]+' · '+(q.neo?'유생선숙':ST[q.g])+' · '+TEMPER[q.ind.pn].name+' · 친밀도 '+Math.floor(q.bond)+' '+bondName(q.bond)+(q.gifts?' · 선물 '+q.gifts+'개':''),this.spare()>0?'다시 함께 살기':'자리 없음',this.spare()>0?'back':'','바다로 보내기','free',pg]},
   tankDo(w){const k=this.tk,G=this.G;if(!k)return'';if(w=='tab0'||w=='tab1'){this.tankOpen(+w[3],0);return''}if(w=='prev'||w=='next'){this.tankOpen(k.tab,k.page+(w=='next'?1:-1));return''}
     const f=k.sel==null||k.tab?null:k.L[k.sel],i=f?G.tank.indexOf(f.q):-1;if(i<0)return'';const q=G.tank[i],s=nameOf(q.ind,q.neo);
@@ -3044,7 +3048,7 @@ const STAT_MU={long:[0,0,0,-4,12,0],twin:[0,0,0,10,4,0],sail:[0,4,0,10,0,0],plum
 function boostOf(i,neo){const v=[0,0,0,0,0,0],add=m=>m.forEach((n,j)=>v[j]+=n);if(i.mu)add(STAT_MU[i.mu]||STAT_ANY);if(i.hy!=null)add([4,4,4,4,4,4]);if(i.dv)add([6,6,6,6,6,6]);if(i.ns!=null)add([3,3,3,3,3,3]);const t=neo?'neo':traitOf(i);if(t)add(t=='neo'?[0,0,0,0,0,18]:[0,0,-2,0,8,0]);return v}
 // ---- 점수 (0~100) ----
 function rareScore(i,neo){const r=rankOf(i,neo),z=zoneOf(i.id),why=[RN[r]+' 등급'];let n=[12,32,52,70,84][r]+Math.round((Math.sin(i.id*7.7)+1)*3);if(z=='deep'){n+=3;why.push('심해')}if(z=='old'){n+=5;why.push('고대 생물')}if(z=='mix'){n+=8;why.push('특별한 잡종')}if(i.ns!=null){n+=6;why.push('새 종')}if(neo||traitOf(i)){n+=5;why.push('특이 개체')}if(i.dv)n+=6;return[clamp(n,1,100),why.slice(0,2).join(', ')]}
-function mutScore(i,neo){let n=0;const why=[],add=(p,s)=>{n+=p;why.push(s)};if(i.dv)add(45,ODD[i.dv]);if(i.mu){const k=MUT[i.mu];add({rare:48,far:38}[k[1]]||26,k[0]+' 변이')}if(i.ns!=null)add(22,'새 종');if(i.hy!=null)add(18,'잡종');const t=neo?'neo':traitOf(i);if(t)add(t=='neo'?24:18,SPEC[t][0]);if(i.mo!=null)add(14,SP[i.mo].name+'의 흔적');return[clamp(n,0,100),why.slice(0,2).join(', ')||'변이 없음']}
+function mutScore(i,neo){let n=0;const why=[],add=(p,s)=>{n+=p;why.push(s)};if(i.dv)add(45,ODD[i.dv]);if(i.mu){const k=MUT[i.mu];add({rare:48,far:38}[k[1]]||26,k[0]+' 변이')}if(i.ev)add(i.ev.lv>=EV.fix?40:14+i.ev.lv*8,evName(i.ev)+' '+i.ev.lv+'단계');if(i.ns!=null)add(22,'새 종');if(i.hy!=null)add(18,'잡종');const t=neo?'neo':traitOf(i);if(t)add(t=='neo'?24:18,SPEC[t][0]);if(i.mo!=null)add(14,SP[i.mo].name+'의 흔적');return[clamp(n,0,100),why.slice(0,2).join(', ')||'변이 없음']}
 
 // ---- 종합 등급 ----
 // 종족값 40, 희귀도 40, 돌연변이 45를 더한 점수(0~125). 타고난 종만으로는 SA까지, 그 위는 변이와 새 종이 있어야 닿는다
@@ -4120,6 +4124,65 @@ Object.assign(World.prototype,{
   mgEnd(){const P=this.mgNow,r=mgEnd27.call(this);if(P&&r){const M=this.G.mg;M.log=(M.log||[]).concat([{k:P.k,lv:P.lv,sc:r.score,at:Date.now()}]).slice(-12)}return r}
 });
 
+// 자라는 특징: 귀상어의 머리, 톱상어의 주둥이처럼 대를 이을수록 커지다가 3단계에서 새 종으로 굳는다
+// 개체의 ev = {s 모양, lv 단계(1~3), z 씨앗}. 씨앗이 대마다 조금씩 바뀌어서 같은 모양이라도 집안마다 다르게 자란다
+const EV={fix:3,start:.12,wild:.03,pass:.88,stall:.12,twist:.15,jump:.05};
+// 모양: [이름, 부위]
+const EV_S={wide:['망치머리','head'],horn:['뿔머리','head'],crest:['볏머리','head'],lamp:['초롱불','head'],long:['긴주둥이','snout'],saw:['톱주둥이','snout'],
+  spikes:['가시등','back'],sail:['높은돛','back'],wing:['날개지느러미','side'],whisker:['긴수염','side'],whip:['채찍꼬리','tail'],fan:['부채꼬리','tail'],tlamp:['빛꼬리','tail'],
+  spines:['가시갑옷','body'],glowdots:['빛점무늬','body'],hammer:['망치주먹','claw'],giant:['왕집게','claw']};
+const EV_PART={head:'머리',snout:'주둥이',back:'등',side:'옆지느러미',tail:'꼬리',body:'몸',claw:'집게'};
+// 무리마다 자랄 수 있는 모양. 어류에게는 다리(주먹, 집게)가 자라지 않는다
+const evAllowed=id=>{const g=groupOf(id);return g=='어류'?['wide','horn','crest','lamp','long','saw','spikes','sail','wing','whisker','whip','fan','tlamp','spines','glowdots']:g=='절지'?['horn','lamp','spikes','whip','tlamp','spines','glowdots','hammer','giant']:['horn','crest','lamp','spikes','sail','whip','fan','spines','glowdots']};
+const evName=e=>e&&EV_S[e.s]?EV_S[e.s][0]:'';
+const evParse=k=>{const m=/^([a-z]+)(\d)\.(\d+)$/.exec(k||'');return m?{s:m[1],lv:+m[2],z:+m[3]}:null};
+// 몸의 머리 끝(hz), 꼬리 쪽 끝(tz), 등 꼭대기(ty), 가운데 높이(my). 옆에서 본 몸통 덩어리로 잰다
+const evBox=memo(key=>{const k=EV_K[key],t=new Cr(1,PI*.375,0,'',null),n=Math.sin(PI*.375);let o={hz:10,tz:-11,ty:-7,my:0};const keep=GR;
+  try{bodyFor(t,k.mu);growStart(t,k,1);P[k.pl][2](t,k,1);let best=0;const B=t.L.filter(l=>l.big&&l.bb);if(!B.length)return o;o={hz:-99,tz:99,ty:99,my:0};
+    for(const l of B){const q=l.bb,cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2,hw=(q[2]-q[0])/2.5,ry=(q[3]-q[1])/2.6;o.hz=Math.max(o.hz,(cx+hw)/n);o.tz=Math.min(o.tz,(cx-hw)/n);o.ty=Math.min(o.ty,cy-ry);if(hw*ry>best){best=hw*ry;o.my=cy}}}catch(x){}finally{GR=keep}
+  o.hz=clamp(o.hz,4,22);o.tz=clamp(o.tz,-22,-4);o.ty=clamp(o.ty,-20,-3);return o}),EV_K={};
+// 그림. 몸의 앞뒤는 z(머리가 +), 위아래는 y(아래가 +), 옆은 x(-가 보는 쪽)
+function evDraw(b,k){const e=evParse(k.ev);if(!e||!EV_S[e.s])return;const s=[0,.55,.82,1.05][Math.min(3,e.lv)],f=.85+(e.z%9)*.04,n=2+e.z%3,C=k.C,A=k.A||k.C,L=mix(A,'#ffffff',.6),T=mix(A,'#ffffff',.45),key=k.id+'|'+k.pl+'|'+(k.mu||'');EV_K[key]=k;
+  const{hz,tz,ty,my}=evBox(key),hy=my+1,mz=(hz+tz)/2,ry=Math.max(4,my-ty),rz=Math.max(5,(hz-tz)/2);
+  switch(e.s){
+    case'wide':b.two(q=>{const y1=hy-2+q*(3+9*s*f),x1=q*5*s;b.tube(C,[[0,hy-2,hz-2,2.6],[x1*.5,hy-2+q*(2+5*s*f),hz-1,2.3],[x1,y1,hz-.5,2]],1,1);b.ball(C,x1,y1,hz-.5,2.4,2,2.4);b.ball(INK,x1,y1,hz+1.2,.8,.8,.8,{bias:3})});break;
+    case'horn':b.tube(T,[[0,ty+3,hz-4,2.2],[0,ty-5*s*f,hz-1+3*s,1.4],[0,ty-10*s*f,hz+1+5*s,.7]],1,1);break;
+    case'crest':b.fin(C,[[hz-1,ty+3],[hz-2,ty-6*s*f],[hz-6,ty-10*s*f],[hz-10,ty-4*s],[hz-11,ty+2]]);break;
+    case'lamp':b.tube(C,[[0,ty+2,hz-4,1],[0,ty-7*s*f,hz-2+4*s,.8],[0,ty-10*s*f,hz+1+8*s,.7]],1,1);b.ball(L,0,ty-10*s*f,hz+1+8*s,1.4+1.4*s,1.4+1.4*s,1.4+1.4*s,{bias:2});break;
+    case'long':b.tube(C,[[0,hy,hz-3,2.6],[0,hy,hz+8*s*f,1.7],[0,hy,hz+14*s*f,1]],1,1);break;
+    case'saw':b.tube(C,[[0,hy,hz-3,2.4],[0,hy,hz+8*s*f,1.8],[0,hy,hz+14*s*f,1.4]],1,1);for(let j=1;j<=2+n;j++){const zz=hz+j*13*s*f/(2+n);b.tube(T,[[0,hy-1,zz,.7],[0,hy-3.4,zz+.4,.5]],2,1);b.tube(T,[[0,hy+1,zz,.7],[0,hy+3.4,zz+.4,.5]],2,1)}break;
+    case'spikes':for(let j=0;j<n+2;j++){const zz=hz-4-j*(hz-tz-8)/(n+1),yy=ty+1+Math.pow((zz-mz)/rz,2)*ry*.6;b.tube(C,[[0,yy+2,zz,1.5],[0,yy-9*s*f,zz-2,.5]],-1,1)}break;
+    case'sail':b.fin(C,[[hz-4,ty+2],[hz-7,ty-12*s*f],[mz,ty-17*s*f],[tz+4,ty-11*s*f],[tz+3,ty+3]]);break;
+    case'wing':b.two(q=>b.fin(C,[[mz+5,hy],[mz-2,hy-4-7*s*f],[mz-6-14*s*f,hy-3-5*s],[mz-9,hy+3],[mz+3,hy+3]],q*9));break;
+    case'whisker':b.two(q=>b.tube(A,[[q*2,hy+1,hz-1,.8],[q*3,hy+5+6*s*f,hz+1,.6],[q*3,hy+9+11*s*f,hz-1,.5]],1));break;
+    case'whip':b.tube(C,[[0,my,tz+2,1.6],[0,my+1,tz-9*s*f,1],[0,my,tz-18*s*f,.6]],-1);break;
+    case'fan':b.fin(C,[[tz+2,my],[tz-5-7*s*f,my-7-8*s],[tz-8-6*s*f,my],[tz-5-7*s*f,my+7+8*s]]);break;
+    case'tlamp':b.tube(C,[[0,my,tz+2,1.4],[0,my+2,tz-8*s*f,.9],[0,my,tz-14*s*f,.6]],-1);b.ball(L,0,my,tz-14*s*f,1.3+1.3*s,1.3+1.3*s,1.3+1.3*s,{bias:2});break;
+    case'spines':for(let j=0;j<6+n;j++){const a=-PI*.95+j*PI*1.9/(5+n),cz=mz+Math.cos(a)*rz*.9,cy=my+Math.sin(a)*ry*.9;b.tube(T,[[-2,cy,cz,1],[-2,my+Math.sin(a)*ry*(1.05+.5*s*f),mz+Math.cos(a)*rz*(1.05+.45*s*f),.5]],-1,1)}break;
+    case'glowdots':for(let j=0;j<3+n;j++){const zz=hz-3-j*(hz-tz-6)/(2+n),yy=my+(j%2?.4:-.3)*ry*.6;b.ball(L,0,yy,zz,.7+.7*s,.7+.7*s,.7+.7*s,{bias:40})}break;
+    case'hammer':b.two(q=>{b.tube(C,[[q*4,hy+2,hz-4,1.6],[q*5,hy+1-3*s,hz+2+3*s*f,1.4],[q*5,hy+3,hz+3+6*s*f,1.2]],3,1);b.ball(A,q*5,hy+3,hz+3+6*s*f,1.5+2.4*s,1.5+2.4*s,1.5+2.4*s,{bias:4})});break;
+    case'giant':{const z1=hz+2+7*s*f;b.tube(C,[[-5,hy+2,hz-4,2],[-7,hy+2,z1-2,1.8]],3,1);b.ball(A,-7,hy+1,z1,2.2+3.2*s,1.8+2.4*s,2.2+3.2*s,{bias:4});b.tube(A,[[-7,hy-1-2*s,z1+1,1.2],[-7,hy-2-3*s,z1+4+5*s*f,.6]],5,1);b.tube(A,[[-7,hy+3+1.5*s,z1+1,1],[-7,hy+3+2*s,z1+3+4*s*f,.6]],5,1);break}}}// 겉으로 차이가 보이는 특징만 남긴다
+function evShows(i,e){const a=drawPx(kindOf(OB(i,{ev:null})),1,PI*.375,2,''),c=drawPx(kindOf(OB(i,{ev:e})),1,PI*.375,2,'');let n=0;for(let j=0;j<a.length;j++)if(a[j]!=c[j])n++;return n>12}
+function evNew(i){const L=evAllowed(i.id);for(let t=0;t<8;t++){const e={s:pick(L),lv:1,z:Math.floor(R()*1000)};if(evShows(i,e))return e}return null}
+// 물려주기: 몸을 준 부모의 특징이 한 단계 자란다. 짝도 같은 특징이면 두 단계, 가끔은 멈추거나 다른 모양으로 갈라진다
+// 이번 대에 무슨 일이 있었는지는 저장하지 않는 evm에 담아 알릴 때 쓴다
+function evPass(c,x,y){const tell=t=>Object.defineProperty(c,'evm',{value:t,writable:true,configurable:true,enumerable:false});
+  const a=x.ev,b=y.ev,src=a&&R()<EV.pass?a:!a&&b&&R()<.45?b:null;
+  if(!src){if(!c.ev&&R()<EV.start){const e=evNew(c);if(e){c.ev=e;tell('새로운 특징이 자라기 시작했어요: '+evName(e)+' 1단계')}}return c}
+  if(src.lv>=EV.fix){c.ev=OB(src);return c}
+  const mate=src==a?b:a,e={s:src.s,lv:src.lv,z:(src.z*7+Math.floor(R()*300))%1000},was=e.s,L=evAllowed(c.id);let step=1,why='';
+  if(mate&&mate.s==e.s){step=2;why='엄마 아빠가 같은 특징이라 두 단계 자랐어요'}
+  else if(mate&&EV_S[mate.s]&&EV_S[mate.s][1]==EV_S[e.s][1]&&L.indexOf(mate.s)>=0&&R()<.4){e.s=mate.s;why='짝의 '+evName(mate)+' 쪽으로 바뀌었어요'}
+  const r=R();if(step==1&&r<EV.stall){step=0;why='이번 대에는 그대로예요'}
+  else if(r>1-EV.jump){const l=L.filter(q=>q!=e.s);if(l.length){e.s=pick(l);e.lv=Math.max(1,e.lv-1);why='갑자기 '+evName(e)+'(으)로 갈라졌어요!'}}
+  else if(r>1-EV.jump-EV.twist){const l=L.filter(q=>q!=e.s&&EV_S[q][1]==EV_S[e.s][1]);if(l.length){e.s=pick(l);why=EV_PART[EV_S[was][1]]+' 모양이 '+evName(e)+'(으)로 바뀌었어요'}}
+  e.lv=Math.min(EV.fix,e.lv+step);if(!evShows(c,e))return c;c.ev=e;tell(evName(e)+' '+e.lv+'단계'+(e.lv>=EV.fix?' — 새 종으로 굳어요!':'')+(why?' · '+why:''));return c}
+const evText=i=>!i.ev?'':evName(i.ev)+' '+i.ev.lv+'단계'+(i.ev.lv>=EV.fix?' (굳어짐)':', 새 종까지 '+(EV.fix-i.ev.lv)+'대');
+// 새로 태어난 아이의 특징 소식
+const found28=World.prototype.found,genesOf28=World.prototype.genesOf;
+Object.assign(World.prototype,{found(i,...r){if(i&&i.evm){this.note(i.evm);i.evm=null}return found28.call(this,i,...r)},
+  genesOf(a){const L=genesOf28.call(this,a),i=a.ind;L.push({k:'G',n:i.ev?(i.ev.lv>=EV.fix?2:1):0,c:'o',t:'자라는 특징: '+(i.ev?evText(i):'없음 (새끼에게 가끔 새로 생겨요)')});return L}});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -4449,7 +4512,7 @@ function gameDone(r){if(!r)return;held.clear();$('gres').hidden=false;$('rtitle'
 let gBg=null;const gInd=new WeakMap(),gPet=new Map();
 function gBack(){const key=world.G.deco.bg;if(gBg&&gBg.key==key)return gBg;const t=document.createElement('canvas');t.width=TANK.w;t.height=TANK.h;const x=t.getContext('2d');for(const[a,b,w,h,q]of tankBack(key)){x.fillStyle=q;x.fillRect(a,b,w,h)}gBg=document.createElement('canvas');gBg.width=MGW;gBg.height=MGH;const y=gBg.getContext('2d'),s=Math.max(MGW/TANK.w,MGH/TANK.h);y.imageSmoothingEnabled=false;y.drawImage(t,(MGW-TANK.w*s)/2,MGH-TANK.h*s,TANK.w*s,TANK.h*s);y.fillStyle='rgba(255,255,255,.12)';y.fillRect(0,0,MGW,MGH);gBg.key=key;return gBg}
 function indPic(ind,f){let m=gInd.get(ind);if(!m){m={};gInd.set(ind,m)}const k=f?1:0;if(!m[k])m[k]=pxCanvas(drawPx(kindOf(ind,false),1,6*PI/16,k?0:2,''));return m[k]}
-function petPic(ex,fast){const a=world.G.me,ph=Math.floor(now*5*(fast||1))%2*2,key=a.ind.id+'|'+(a.ind.mu||'')+'|'+(a.ind.hy==null?'':a.ind.hy)+'|'+stageOf(a)+'|'+ex+'|'+ph;let im=gPet.get(key);if(!im){if(gPet.size>40)gPet.clear();im=pxCanvas(shine(drawPx(kindOf(a.ind,a.neo),stageOf(a),6*PI/16,ph,ex||''),auraOf(a.ind,a.neo),ph,5));gPet.set(key,im)}return im}
+function petPic(ex,fast){const a=world.G.me,ph=Math.floor(now*5*(fast||1))%2*2,key=a.ind.id+'|'+(a.ind.mu||'')+'|'+(evKey(a.ind)||'')+'|'+(a.ind.hy==null?'':a.ind.hy)+'|'+stageOf(a)+'|'+ex+'|'+ph;let im=gPet.get(key);if(!im){if(gPet.size>40)gPet.clear();im=pxCanvas(shine(drawPx(kindOf(a.ind,a.neo),stageOf(a),6*PI/16,ph,ex||''),auraOf(a.ind,a.neo),ph,5));gPet.set(key,im)}return im}
 function gameDraw(D){const x=$('gc').getContext('2d');x.setTransform(2,0,0,2,0,0);x.imageSmoothingEnabled=false;x.drawImage(gBack(),0,0,MGW,MGH);
  const pic=(im,px,py,z,fl,rot)=>{x.save();x.translate(px,py);if(rot)x.rotate(rot);if(fl)x.scale(-1,1);x.drawImage(im,-z/2,-z/2,z,z);x.restore()};x.globalAlpha=1;
  const rp=(a,b,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()},stk=(c,w)=>{if(c){x.lineWidth=w||3;x.strokeStyle=c;x.lineJoin='round';x.stroke()}};
