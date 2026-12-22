@@ -3681,7 +3681,7 @@ Object.assign(DECO,{
   crwn:['산호 왕관',0,'f','crab star prawn fish',q=>{q.rows(3,9,['r.........r.........r.','rr...r...rrr...r...rr.','rrr..rr..rrr..rr..rrr.','rwr.rrr.rrwrr.rrr.rrr.','rwrrrrrrrrwrrrrrrrrrd.','rrrrrrrrrrrrrrrrrrrrd.','rrrrrrrrrrrrrrrrrrrdd.','yyyyyyyyyyyyyyyyyyyyy.','yybbyyyyggggyyyybbyyo.','yybbyyyyggggyyyybbyyo.','ooooooooooooooooooooo.'],{r:'#ff7a8a',w:'#ffd0d4',d:'#d84f68',y:GILT,o:'#d08a1e',b:'#6ad0f0',g:'#8ef0c0'});q.cell(2,20,23,5,'#7a4c9c').cell(2,20,23,1,'#a878cc').cell(4,25,19,3,'#5e3878')},null,'도감을 가득 채운 바다의 임금님'],
   rain:['무지개 다리',0,'f','fish shark seal whale turtle',q=>{const c=['#ff6a7a','#ffac4a','#ffe05a','#6ed87a','#5ab4ff','#a07af0'];for(let y=4;y<28;y++)for(let x=0;x<28;x++){const r=Math.hypot(x-13.5,(y-27)*.64)*1.02,i=Math.floor((13.6-r)/1.05);if(i>=0&&i<6)q.cell(x,y,1,1,c[i])}for(const x of[1,21])q.rows(x,24,['.www.','wwwww','wwwww','ddddd'],{w:'#ffffff',d:'#cfe0f0'})},null,'다섯 가지 빛깔을 모두 만난 다리']});
 Object.assign(PLAYS,{sign:['orbit','perch'],iglo:['door','door'],foss:['orbit','perch'],cup:['orbit','orbit'],dnat:['orbit','orbit'],glob:['orbit','orbit'],crwn:['orbit','perch'],rain:['gate','gate']});
-const SHOP_TABS=['물약과 간식','장식','배지 장식','물빛'];
+const SHOP_TABS=['물약과 간식','장식','배지 장식','물빛','보석'];
 const PRIZES=['sign','iglo','foss','cup','dnat','glob','crwn','rain'];
 
 // ---- 배지 ----
@@ -3800,8 +3800,8 @@ Object.assign(World.prototype,{
   shop(){const L=shop18.call(this),D=this.G.deco,A=[{k:'S',t:'배지로 받는 장식'}];PRIZES.forEach(k=>{const n=D.own[k]||0,p=D.put.some(o=>o.k==k),b=badgeDeco(k);A.push({k:'P',deco:k,dim:n?0:1,t:n?DECO[k][0]:'???',d:n?DECO[k][6]+'\n'+(p?'수족관에 있어요':'보관 중'):'배지 "'+b.name+'"의\n보상이에요',b:[[n?p?'stow:'+k:'put:'+k:'',n?p?'치워 두기':'수족관에 놓기':'아직 없어요']]})});const i=L.findIndex(q=>q.k=='S'&&q.t=='수족관 물빛');L.splice(i<0?L.length:i,0,...A);
     // 갈래마다 나누어 보여 준다
     const tab=this.shopTab||0,G_2=[[]];L.forEach(q=>{if(q.k=='S')G_2.push([]);G_2[G_2.length-1].push(q)});const of=t=>/물약|간식|누구/.test(t)?0:t=='배지로 받는 장식'?2:t=='수족관 물빛'?3:1,head=G_2[1],out=[head[0],{k:'N',b:SHOP_TABS.map((t,n)=>[n==tab?'':'tab:'+n,t])}];
-    out.push(tab==0?{k:'T',t:'사고 나서 아래에서 먹일 아이를 골라요.'}:tab==2?{k:'T',t:'메모의 배지에서 보상을 받으면 생겨요.'}:tab==3?{k:'T',t:'한 번 사면 언제든 바꿔요.'}:head[2]);if(!tab)out.push(head[1]);
-    G_2.slice(2).forEach(g=>{if(of(g[0].t)==tab)out.push(...g)});return out},
+    out.push(tab==0?{k:'T',t:'사고 나서 아래에서 먹일 아이를 골라요.'}:tab==2?{k:'T',t:'메모의 배지에서 보상을 받으면 생겨요.'}:tab==3?{k:'T',t:'한 번 사면 언제든 바꿔요.'}:tab==1?head[1]:{k:'T',t:'고르는 재미는 여기서, 두근두근은 뽑기에서!'});
+    G_2.slice(2).forEach(g=>{if(of(g[0].t)==tab)out.push(...g)});return out.filter(q=>q)},
   shopDo(w){if(w.slice(0,4)=='tab:'){this.shopTab=+w[4];return''}return shopDo18.call(this,w)},
   step(dt,e,fast=1){this.tastes();step18.call(this,dt,e,fast);this.badgeT-=dt;if(this.badgeT<=0){this.badgeT=3;this.badgeCheck()}}
 });
@@ -5545,11 +5545,17 @@ const QUEST={slots:3,h:[1,4,8],coin:[15,45,75],gem:[[0,1],[1,1],[2,2]],page:9};
 Object.assign(SFX,{gaDrop:[[900,0,.12,300,2,.35],[420,.1,.2,160,0,.35]],gaUp:[[300,0,1.2,900,0,.25]],gaRank:[[660,0,.09,880,0,.4],[1100,.07,.12,1320,0,.35]],gaClam:[[140,0,.07,90,1,.5],[150,.14,.07,90,1,.5]],fgHit:[[1500,0,.05,900,2,.4],[500,.02,.12,250,1,.4]],fgBad:[[420,0,.18,220,1,.4],[240,.16,.3,110,1,.4]]});
 Object.assign(ICON,{skip:['kkkkkkkkkkk','kwwwwwwwwwk','kwkwwwkwwwk','kwkkwwkkwwk','kwkkkwkkkwk','kwkkwwkkwwk','kwkwwwkwwwk','kwwwwwwwwwk','kkkkkkkkkkk']});
 const gaRoll=T=>{let x=R()*100,r=0;while(r<4&&(x-=T[r])>=0)r++;return r};
+// 상점의 보석 코너: 원하는 종류를 골라 산다. 같은 값이면 뽑기가 평균으로는 더 많이 나온다(최하급 하나에 약 31코인)
+const GEM_SHOP=[50,150,450],shop47=World.prototype.shop,shopDo47=World.prototype.shopDo;
 const gaOut=q=>!!(q&&q.out);
 const step47=World.prototype.step,view47=World.prototype.view,juice47=World.prototype.juice,click47=World.prototype.click,prep47=World.prototype.prep,tankAll47=World.prototype.tankAll,fusePool47=World.prototype.fusePool,tankDo47=World.prototype.tankDo,takeOut47=World.prototype.takeOut;
 Object.assign(World.prototype,{
   prep(){prep47.call(this);this.ga()},
   ga(){const G=this.G;if(!G.luck)G.luck={n:0,eggs:0,gems:0,box:[],dust:0,up:0,crack:0,trip:0};return G.luck},
+  shop(){const L=shop47.call(this);if(this.shopTab!=4)return L;const G=this.G,B=this.gems().bag,buy=(n,c)=>[G.coin<c?'':'ga:gem:'+n,n+'번 뽑기 · '+c+'코인'];
+    L.push({k:'S',t:'보석 뽑기'});L.push({k:'T',t:GEM.tier.map((x,i)=>x+' '+GACHA.gem[i]+'%').join(' · ')});L.push({k:'N',b:[buy(1,GACHA.one),buy(10,GACHA.ten)]});
+    GEM_SHOP.map((c,t)=>[c,t]).reverse().forEach(([c,t])=>{L.push({k:'S',t:GEM.tier[t]+' 보석'});GEM_K.forEach(k=>{const q=k+':'+t;L.push({k:'P',gem:q,t:gemName(q),d:gemSay(q)+'\n가진 것 '+(B[q]||0)+'개',b:[[G.coin<c?'':'gems:'+q,G.coin<c?(c-G.coin)+' 코인 모자라요':'사기 ('+c+')']]})})});return L},
+  shopDo(w){const G=this.G;if(w.indexOf('ga:gem:')==0)return this.gachaDo(w);if(w.indexOf('gems:')==0){const q=w.slice(5),c=GEM_SHOP[gemT(q)];if(!c||!GEM.k[q.split(':')[0]])return'';if(G.coin<c)return'코인이 모자라요';G.coin-=c;this.gemAdd(q,1);this.ding('ask');return gemName(q)+'을 샀어요. 보석 창에서 끼울 수 있어요'}return shopDo47.call(this,w)},
   // ---- 뽑기 ----
   // 그 등급의 종 하나. 열린 바다에서 찾고, 없으면 그 등급 전체에서 찾아 등급 약속을 지킨다. 해룡은 용의 비늘로만 얻는다
   gaEgg(r){const all=SP.filter(s=>s.r==r&&s.id<MYST0&&s.name!='해룡'&&zoneOf(s.id)!='mix'&&zoneOf(s.id)!='land'),l=all.filter(s=>opened().indexOf(zoneOf(s.id))>=0),i=tempered(plainInd(pick(l.length?l:all).id,{al:wildOne().al}));if(i.al.neo>1)i.al.neo=1;return i},
@@ -5713,7 +5719,7 @@ let TREE=null;
 function treeOpen(tab){TREE=SEA.treeArt(tab||'family');const f=v=>typeof v=='number'?String(Math.round(v*10)/10):clean(v);return[TREE.w,TREE.h,TREE.fit,TREE.tab,clean(TREE.info)].join('\t')+'\n'+TREE.D.map(q=>q.map(f).join('\t')).join('\n')}
 function treePic(i){return pack(litPx(TREE.S[+i]))}
 // 유전자 창과 알 바구니 창. 한 줄에 하나: S 제목, T 글, G 이중나선과 글, P 그림 카드와 버튼
-function cards(w){return SEA[w]().map(q=>(q.k=='N'?['N',q.b.map(b=>b.join('=')).join(',')]:q.k=='G'?['G',helix(q.n,q.c).join('/'),q.t,(q.b||[]).map(b=>b.join('=')).join(',')]:q.k=='I'?['I',q.w,q.h,pack(q.px)]:q.k=='P'?['P',pack(cardPx(q)),q.t,q.d.replace(/\n/g,'|'),q.b.map(b=>b.join('=')).join(',')]:[q.k,q.t]).map(clean).join('\t')).join('\n')}
+function cards(w){return SEA[w]().filter(q=>q).map(q=>(q.k=='N'?['N',q.b.map(b=>b.join('=')).join(',')]:q.k=='G'?['G',helix(q.n,q.c).join('/'),q.t,(q.b||[]).map(b=>b.join('=')).join(',')]:q.k=='I'?['I',q.w,q.h,pack(q.px)]:q.k=='P'?['P',pack(cardPx(q)),q.t,q.d.replace(/\n/g,'|'),q.b.map(b=>b.join('=')).join(',')]:[q.k,q.t]).map(clean).join('\t')).join('\n')}
 function basketDo(w){return SEA.basketDo(w)}
 function crisprDo(w){return SEA.crisprDo(w)}
 function labDo(w){return SEA.labDo(w)}
