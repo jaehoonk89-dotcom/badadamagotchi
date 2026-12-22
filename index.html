@@ -5311,7 +5311,7 @@ function fusePic(S){const W=FUSE.W,H=FUSE.H,px=new Array(W*H).fill(null),P=FUSE.
     // 고르다가 창을 닫고 한참 뒤 다시 열면 인큐베이터 화면부터
     if(this.fzPick!=null&&now-(this.fzT||0)>30000)this.fzPick=null;this.fzT=now;
     if(this.fzPick!=null)return this.fusePickList();
-    const R0=this.fuseRes;if(R0)L.push({k:'P',s:spriteOf(R0.ind,-1,false),t:RN[R0.r]+' 알이 나왔어요!',d:nameOf(R0.ind)+'\n바구니에 들어갔어요',b:[]});
+    const R0=this.fuseRes;if(R0&&!(this.fuseFx&&this.fuseFx.t<FUSE.go))L.push({k:'P',s:spriteOf(R0.ind,-1,false),t:RN[R0.r]+' 알이 나왔어요!',d:nameOf(R0.ind)+'\n바구니에 들어갔어요',b:[]});
     if(!this.phone){const p=this.fusePic();L.push({k:'I',w:p.w,h:p.h,px:p.px})}
     const p=this.fuseOdds();
     if(p){T('나올 알: '+RN.slice(1).map((n,j)=>n+' '+p[j]+'%').join(' · '));L.push({k:'N',b:[[G.eggs.length<BASKET?'fz:go':'','인큐베이터 돌리기']]});if(G.eggs.length>=BASKET)T('알 바구니가 가득 찼어요. 자리를 비운 다음 돌려요.')}
@@ -5332,7 +5332,7 @@ function fusePic(S){const W=FUSE.W,H=FUSE.H,px=new Array(W*H).fill(null),P=FUSE.
     if(v[1]=='go'){const p=this.fuseOdds();if(!p)return'세 칸을 먼저 채워요';if(G.eggs.length>=BASKET)return'알 바구니가 가득 찼어요';
       let x=R()*100,r=1;for(let j=0;j<4;j++){if(x<p[j]){r=j+1;break}x-=p[j]}const m=S.slice(),i=this.fuseChild(m.filter(q=>q),r);
       G.tank=G.tank.filter(q=>m.indexOf(q)<0);this.fz=null;this.enroll(i,-1,false,m.filter(q=>q).map(q=>q.ind.no).filter(n=>n!=null));G.eggs.push({ind:i,bond:BOND.start,gr:0});G.fused=(G.fused||0)+1;this.dirty=true;
-      this.fuseRes={ind:i,r};this.fuseFx={t:0,mats:m.map(q=>q?q.ind:null),ind:i,r};this.ding('evolve');if(this.snap)this.snap(i,-1,false,'합성으로 태어난 '+RN[r]+' 알');return''}
+      this.fuseRes={ind:i,r};this.fuseFx={t:0,mats:m.map(q=>q?q.ind:null),ind:i,r};this.ding('evolve');if(this.snap)this.snap(i,-1,false,'합성으로 태어난 '+RN[r]+' 알');return this.phone?'':'#close'}
     return''},
   // 그 등급의 종을 고른다. 재료와 같은 사는 곳의 종을 먼저 찾는다
   fuseChild(m,r){const zs=m.map(q=>zoneOf(q.ind.id)),ok=s=>s.id<MYST0&&opened().indexOf(zoneOf(s.id))>=0;let id=-1;
@@ -5655,7 +5655,7 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
 function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):w=='fuse'?world.fuseDo(w2):world.basketDo(w2));panel(w2=='fz:go'?null:w)}})}
 $('px').onclick=()=>{if(open_=='fuse')world.fzPick=null;panel(null)};
 // 알 합성 창 위쪽: 세 자리(삼각형)와 돕는 자리 둘에 놓인 알
-function fuseDraw(c){const p=world.fusePic(),k=3,v=el('canvas',c,'fzcv');v.width=p.w*k;v.height=p.h*k;v.style.cssText='width:100%;max-width:300px;display:block;margin:4px auto 8px;image-rendering:auto';const g=v.getContext('2d'),d=g.createImageData(p.w*k,p.h*k);
+function fuseDraw(c){const p=world.fusePic(),k=3,v=el('canvas',c,'fzcv');v.width=p.w*k;v.height=p.h*k;v.style.cssText='width:100%;max-width:160px;display:block;margin:4px auto 8px;image-rendering:auto';const g=v.getContext('2d'),d=g.createImageData(p.w*k,p.h*k);
   p.px.forEach((col,i)=>{if(!col)return;const n=parseInt(col.slice(1,7),16),x=i%p.w,y=(i/p.w)|0;for(let j=0;j<k;j++)for(let q=0;q<k;q++){const o=((y*k+j)*p.w*k+x*k+q)*4;d.data[o]=n>>16;d.data[o+1]=n>>8&255;d.data[o+2]=n&255;d.data[o+3]=255}});g.putImageData(d,0,0);
   // 칸에 든 알을 톡 누르면 빠진다
   v.onclick=ev=>{const b=v.getBoundingClientRect(),x=(ev.clientX-b.left)*p.w/b.width,y=(ev.clientY-b.top)*p.h/b.height,S=world.fuseSlots();const k2=fuseHit(x,y);if(k2>=0){world.fuseDo('fz:pod:'+k2);panel('fuse')}}}
