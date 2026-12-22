@@ -4969,8 +4969,8 @@ Object.assign(World.prototype,{
 
 // 자동 키우기(컴퓨터판): 켜 두면 누르지 않아도 스스로 짝을 고르고, 알을 낳고, 대를 이어 새 종 쪽으로 나아간다
 // 속도와 보상은 그대로. 바뀌는 것: 새 종이 나올 짝을 더 자주 고른다, 모인 가위를 알에 쓴다, 조르면 스스로 해결한다, 새 종·도감 알림만 띄운다
-const AUTO_B={wait:60,cutGap:90,log:40,pick:3,loud:/새로운 종 탄생|도감 등록/};
-const note37=World.prototype.note,invite37=World.prototype.invite,odds37=World.prototype.odds,step37=World.prototype.step,found37=World.prototype.found;
+const AUTO_B={wait:60,cutGap:90,log:40,pick:3,loud:/새로운 종 탄생|도감 등록/,away:3*3600,awayEggs:3,awayGap:40*60};
+const wake37=World.prototype.wake,note37=World.prototype.note,invite37=World.prototype.invite,odds37=World.prototype.odds,step37=World.prototype.step,found37=World.prototype.found;
 Object.assign(World.prototype,{
   breedData(){const G=this.G;if(!G.breed)G.breed={on:false,log:[],born:0,ns:0,dex:0,cut:0,since:0,v:2};if(G.breed.v!=2){G.breed.v=2;G.breed.log=[];G.breed.seen={}}return G.breed},
   breedOn(){return!!(this.G&&this.G.breed&&this.G.breed.on)},
@@ -4997,12 +4997,21 @@ Object.assign(World.prototype,{
   // 컴퓨터판 목록 창
   breed(){const B=this.breedData(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t});
     L.push({k:'G',n:B.on?2:0,c:'m',t:'자동 키우기: '+(B.on?'켜짐':'꺼짐'),b:[['breed:'+(B.on?'off':'on'),B.on?'끄기':'켜기']]});
-    T(B.on?'스스로 짝을 찾고 알을 낳아 새 종을 향해 대를 이어요.':'켜 두면 누르지 않아도 번식하고 새 종을 만들어요.');
+    T(B.on?'스스로 짝을 찾고 알을 낳아 새 종을 향해 대를 이어요.':'켜 두면 누르지 않아도 번식하고 새 종을 만들어요.');T('꺼 둔 동안은 3시간까지, 알 3개까지만 이어져요.');
     if(B.since){S('켠 뒤로');T('태어난 아이 '+B.born+'  ·  새 종 '+B.ns+'  ·  도감 +'+B.dex+'  ·  가위 '+B.cut+'번')}
     S('특별한 아이들');if(!B.log.length)T('아직 없어요. 새 종이나 귀한 아이가 나오면 여기에 남아요.');B.log.slice(0,20).forEach(T);return L},
   breedDo(w){const B=this.breedData();if(w=='breed:on'&&!B.on){B.on=true;B.since=Date.now();B.born=B.ns=B.dex=B.cut=0;B.log=[];B.seen={};this.cutT=0;this.dirty=true;note37.call(this,'자동 키우기를 켰어요');return'켰어요'}
     if(w=='breed:off'&&B.on){B.on=false;this.dirty=true;note37.call(this,'자동 키우기를 껐어요');return'껐어요'}return''},
-  breedText(){return this.breedOn()?'켜짐':'꺼짐'}
+  breedText(){return this.breedOn()?'켜짐':'꺼짐'},
+  // 꺼 둔 동안: 3시간까지만 따진다. 40분에 알 하나, 최대 3개, 바구니가 차거나 새 종이 될 알이 나오면 멈춘다
+  wake(){const G=this.G,on=this.breedOn(),t0=G&&G.seen,sec=wake37.call(this);if(!on||!sec||!t0)return sec;
+    const B=G.breed,n=Math.min(AUTO_B.awayEggs,Math.floor(Math.min(AUTO_B.away,sec)/AUTO_B.awayGap));let got=0,star=false;
+    for(let k=0;k<n&&!star;k++){if(G.eggs.length>=BASKET)break;const l=this.everyone().filter(q=>q.g>=0&&q.ind);if(!l.length)break;const a=pick(l);
+      let m=null,bs=-1;for(let j=0;j<AUTO_B.pick;j++){let c;try{c=tempered(R()<.5?this.wild(a.ind.id):plainInd(a.ind.id,{al:wildOne().al}))}catch(e){c=null}if(!c)continue;const s=this.breedScore(a.ind,c);if(s>bs){bs=s;m=c}}if(!m)break;
+      const ind=childOf(a.ind,m,this.chance(a.ind,m)),bond=BOND.start+Math.round((a.bond||0)*BOND.pass);this.enroll(ind,-1,false,[a.ind.no]);G.eggs.push({ind,bond,gr:0});G.gen=(G.gen||0)+1;B.born++;got++;
+      star=ind.ns==null&&(ind.mu&&(ind.gn||1)>=GENE.species||ind.sx&&(ind.sg||0)>=SKYX.fix)&&!G.dex[dexKey(ind,false)];
+      const tg=this.breedOdd(ind,false);if(star)tg.unshift('새 종이 될 알');if(tg.length)this.breedLog(nameOf(ind)+' 알  ·  '+tg.join(' · ')+'  (쉬는 동안)')}
+    if(got){this.dirty=true;note37.call(this,'자동 키우기: 쉬는 동안 알 '+got+'개가 바구니에 들어왔어요'+(star?'. 새 종이 될 알도 있어요!':''))}return sec},
 });
 
 // 하늘에서 온 특이 형질: 벼락을 맞으면 번개 무늬, UFO에 납치됐다 돌아오면 외계 더듬이
@@ -5336,12 +5345,12 @@ const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk.
 function pixIcon(rows,k){const c=document.createElement('canvas'),w=Math.max(...rows.map(r=>r.length));c.width=w*k;c.height=rows.length*k;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i*k,j*k,k,k)}}));c.className='px';return c}
 // 도크에는 자주 쓰는 것만. 여행과 연구실은 누르면 그 안에서 고른다
 const TRIP=[['map1',PIX.map,()=>world.mapText(0)],['map2',PIX.map,()=>world.mapText(1)],['map3',PIX.map,()=>world.mapText(2)],['friend',ICON.mail,()=>world.friendText()]],
- STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
+ STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['breed',HT,()=>'자동 키우기: '+world.breedText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
 const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['basket',PIX.basket,()=>'아이와 알'],['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['daily',PIX.daily,()=>world.dailyText()],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
 const ICONS={};MENU.concat(TRIP,STUDY).forEach(q=>ICONS[q[0]]=q[1]);
-const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',dna:'유전자',crispr:'크리스퍼 가위'};
+const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',dna:'유전자',crispr:'크리스퍼 가위'};
 const MB={};MENU.forEach(([w,ic])=>{const b=el('button',$('menu'),'mb');b.append(pixIcon(ic,Math.max(3,Math.floor(30/Math.max(ic.length,ic[0].length)))));el('span',b);b.onclick=()=>run(w);MB[w]=b});
 function menuText(){MENU.forEach(([w,ic,f])=>{let t=txt(f);const b=MB[w];t=t.replace(/\s*\(.*\)$/,'');if(b.lastChild.textContent!=t)b.lastChild.textContent=t;b.hidden=!t;b.classList.toggle('hot',w=='care'&&!!t)})}
 function run(w){if(w=='pet'){world.click('me');return}if(w=='aqua'){aqua(true);return}if(TITLE[w]){panel(w);return}say(act(w))}
@@ -5367,7 +5376,7 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
  sec('색 변이 도감 · '+D.colorN.map(x=>x[0]+' '+x[1]).join(', '));if(!D.colors.length)el('p',c).textContent='알비노, 백색증, 황금색, 이로치, 유생선숙 아이를 만나면 여기에 모여요';D.colors.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;const ch=el('div',r,'chips');q.t.forEach(t=>{el('i',ch).textContent=t})});
  sec('바다 보물 · '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);el('p',c).textContent='놀고 있으면 가끔 바닥에 보물이 떨어져요. 톡 해서 주우세요';const tg=el('div',c,'tregrid');D.treasure.forEach(t=>{const x=el('div',tg,'tre'+(t.n?'':' no'));x.append(pixIcon(t.n?ICON[t.ic]:ICON[t.ic].map(r=>r.replace(/[^.]/g,'g')),4));el('span',x).textContent=t.n?t.name:'???';el('small',x).textContent=t.zone+(t.n?' · '+t.n+'개':'')});
  sec('크기 기록');if(!D.sizes.length)el('p',c).textContent='데리고 있는 아이의 몸길이를 재서 종마다 가장 큰 아이와 가장 작은 아이를 기록해요';D.sizes.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;el('small',b).textContent='가장 작은 '+q.lo;el('em',r).textContent='가장 큰 '+q.hi})}
-function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):world.basketDo(w2));panel(w)}})}
+function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):world.basketDo(w2));panel(w)}})}
 $('px').onclick=()=>panel(null);
 // ---- 생물 카드 (컴퓨터판 카드 창과 같은 모양) ----
 const CD={w:400,h:584},CD_FOIL=[['#b0c2d2','#788ea4'],['#78d0aa','#168468'],['#bc9cf4','#6242be'],['#ffdc78','#ce8416'],['#ffa0cc','#6854dc']],
