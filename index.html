@@ -5015,7 +5015,8 @@ Object.assign(World.prototype,{
       if(!p.length)return;const k=n+p.join();if(seen[k])return;seen[k]=1;L.push(n+(where?' ('+where+')':'')+'  ·  '+p.join(' · '))};
     this.everyone().forEach(a=>add(a.ind,''));if(G.kid)add(G.kid.ind,'새끼');G.eggs.forEach(q=>add(q.ind,'바구니'));return L.slice(0,6)},
   // 켜져 있으면 아이 머리 위에 작게 '자동 ▶'
-  juice(){const L=juice37.call(this);if(!this.breedOn())return L;const b=this.G.me&&this.G.me.b;if(!this.phone&&b&&!(this.G.me.away>0)&&!b.ufo){let z=1;try{z=sizeOf(this.G.me.ind.id)||1}catch(e){}L.push(['t',b.x,b.y-26-36*z,13,'#5fd08a',.9,'자동 ▶'])}return L},
+  // (컴퓨터판) 효과 그림판으로 그리면 켜 둔 내내 화면을 두 배로 자주 다시 그려 무거워서, 글자 그림 하나를 따라다니게만 한다(bridge의 'T' 줄)
+  autoTag(){if(this.phone||!this.breedOn())return null;const a=this.G.me,b=a&&a.b;if(!b||a.away>0||b.ufo)return null;let z=1;try{z=sizeOf(a.ind.id)||1}catch(e){}return[b.x,b.y-26-36*z]},
   // 꺼 둔 동안: 3시간까지만 따진다. 40분에 알 하나, 최대 3개, 바구니가 차거나 새 종이 될 알이 나오면 멈춘다
   wake(){const G=this.G,on=this.breedOn(),t0=G&&G.seen,sec=wake37.call(this);if(!on||!sec||!t0)return sec;
     const B=G.breed,n=Math.min(AUTO_B.awayEggs,Math.floor(Math.min(AUTO_B.away,sec)/AUTO_B.awayGap));let got=0,star=false;
@@ -5437,6 +5438,7 @@ function tick(a){const v=a.split(',').map(Number),dt=v[0];
   // 이펙트. Z는 그림판의 범위, E는 도형 하나
   const E=SEA.juice();if(E.length){const B=[1e9,1e9,-1e9,-1e9];for(const q of E){const r=reachOf(q);B[0]=Math.min(B[0],q[1]-r);B[1]=Math.min(B[1],q[2]-r);B[2]=Math.max(B[2],q[1]+r);B[3]=Math.max(B[3],q[2]+r)}L.push('Z\t'+B.map(v=>v.toFixed(1)).join('\t'));for(const q of E)L.push('E\t'+q.map(v=>typeof v=='number'?v.toFixed(2):v).join('\t'))}
   SEA.items.forEach(i=>L.push(['I',i.k,i.x.toFixed(1),i.y.toFixed(1)].join('\t')));
+  const tg=SEA.autoTag&&SEA.autoTag();if(tg)L.push(['T',tg[0].toFixed(1),tg[1].toFixed(1),'자동 ▶'].join('\t'));
   SEA.fx.forEach(f=>L.push([f.k=='bubble'?'B':'F',f.x.toFixed(1),f.y.toFixed(1),f.k].join('\t')));
   if(SEA.pearl)L.push(['K','pearl',SEA.pearl.ic||'scale',SEA.pearl.x.toFixed(1),SEA.pearl.y.toFixed(1)].join('\t'));
   while(SEA.sfx.length)L.push('A\t'+SEA.sfx.shift());
