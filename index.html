@@ -2312,10 +2312,10 @@ Object.assign(World.prototype,{
   // S 제목 / T 글 / G 유전자(켜진 가닥 수, 색, 글) / P 카드(그림, 이름, 설명, 버튼 [일, 글])
   genesOf(a){const i=a.ind,L=TR.map(t=>({k:'G',n:i.al[t]||0,c:GENES[t][1],t:GENES[t][0]+': '+['없음','숨어 있음','겉으로 나타남'][i.al[t]||0]}));if(i.mu)L.push({k:'G',n:i.ns!=null?2:1,c:'o',t:MUT[i.mu][0]+': '+(i.ns!=null?'새 종으로 굳어짐':(i.gn||1)+'대째')});return L},
   dna(){const G=this.G,me=G.me,v=this.guest,with_=v&&v.st!='leave'&&!v.mate?[v]:G.team.filter(a=>a.g>=0&&!(a.away>0)),L=[],card=(a,how)=>L.push({k:'P',s:spriteOf(a.ind,a.g,a.neo),t:a.g<0?'알':nameOf(a.ind,a.neo),d:how+'\n번식기: '+mateText(a.ind.id),b:[]});
-    L.push({k:'T',t:'이중나선의 한 가닥만 켜져 있으면 숨은 유전자예요. 겉으로는 안 보이지만 새끼에게 전해지고, 두 가닥이 다 켜지면 모습에 나타나요.'});
+    L.push({k:'T',t:'한 가닥 = 숨어 있음 · 두 가닥 = 모습에 나타나요'});
     L.push({k:'S',t:'지금 키우는 아이'});card(me,me.g<0?'아직 알이에요':RN[rankOf(me.ind,me.neo)]+' · '+stageName(me));this.genesOf(me).forEach(q=>L.push(q));
     if(G.kid){L.push({k:'S',t:'새끼'});card(G.kid,G.kid.g<0?EGGS[eggKind(G.kid.ind.id)]:stageName(G.kid));this.genesOf(G.kid).forEach(q=>L.push(q))}
-    if(!with_.length){L.push({k:'S',t:'태어날 아이 미리 보기'});L.push({k:'T',t:'손님이 놀러 왔거나 함께 키우는 아이가 있을 때 열면, 둘 사이에서 태어날 아이를 미리 볼 수 있어요.'});return L}
+    if(!with_.length){L.push({k:'S',t:'태어날 아이 미리 보기'});L.push({k:'T',t:'함께 키우는 아이나 손님이 있으면 보여요.'});return L}
     for(const g of with_){L.push({k:'S',t:g==v?'놀러 온 손님':'함께 키우는 아이'});card(g,RN[rankOf(g.ind,g.neo)]+' · '+stageName(g));this.genesOf(g).forEach(q=>L.push(q));if(me.g<0)continue;
     const f=forecast(me.ind,g.ind),ready=me.g>=1||me.neo,n=(inSeason(me.ind.id)?1:0)+(inSeason(g.ind.id)?1:0);L.push({k:'S',t:'둘 사이에서 태어날 아이'});
     L.push({k:'T',t:(ready?this.room()?'이번에 알을 낳을 확률 '+pct(this.odds(me.ind,g.ind)):'새끼가 있고 알 바구니도 가득 차서 알을 낳을 수 없어요':'성어가 되면 알을 낳을 수 있어요. 그때의 확률 '+pct(this.odds(me.ind,g.ind)))+' · 지금은 '+SEASONS[seasonNow()]+(n?', '+(n>1?'둘 다':'한쪽이')+' 번식기라 '+[1,1.5,2][n]+'배예요':', 둘 다 번식기가 아니에요')});
@@ -2324,7 +2324,7 @@ Object.assign(World.prototype,{
     HEIRS.forEach(m=>{const p=strands(me.ind,m)/2,q=strands(g.ind,m)/2;if(me.ind.mu!=m&&g.ind.mu!=m&&p+q>0)L.push({k:'G',n:p&&q?2:1,c:'o',t:MUT[m][0]+': 나타남 '+pct(p*q)+', 숨음 '+pct(p*(1-q)+q*(1-p))})});
     L.push({k:'T',t:'새 종이 될 확률 '+pct(f.fresh)+' · 여기에 없는 우연한 돌연변이 '+pct(this.chance(me.ind,g.ind))})}return L},
   basket(){const G=this.G,k=G.kid,L=[],carry=i=>TR.filter(t=>i.al[t]).map(t=>GENES[t][0]+(i.al[t]==2?'':'(숨음)')).concat(i.mu?[MUT[i.mu][0]+' 변이']:[],i.h?[MUT[i.h][0]+'(숨음)']:[],i.dv?['???']:[]),who=i=>{const r=this.rec(i.no),n=(r?r.pa:[]).map(p=>this.rec(p)).filter(q=>q).map(q=>nameOf(q.ind,q.neo));return n.length?n.join(' + '):i.id>=POND&&i.id<OLDER?'바다 연구소에서 부화시킨 알':'부모 기록 없음'};
-    L.push({k:'T',t:'알을 '+BASKET+'개까지 보관해요. 바구니 안에서는 자라지 않아요. 새끼가 있을 때 낳은 알은 저절로 여기에 들어와요.'});L.push({k:'S',t:'곁에 있는 알'});
+    L.push({k:'S',t:'곁에 있는 알'});
     if(k&&k.g<0){const h=G.me.g>=0?broodOf(G.me.ind.id):'';L.push({k:'P',s:spriteOf(k.ind,-1),t:EGGS[eggKind(k.ind.id)],d:'부모: '+who(k.ind)+(h?'\n'+BROOD[h]:''),b:[['put','바구니에 넣기']]})}else L.push({k:'T',t:k?'새끼가 이미 태어났어요.':'지금은 없어요.'});
     L.push({k:'S',t:'바구니 ('+G.eggs.length+' / '+BASKET+')'});if(!G.eggs.length)L.push({k:'T',t:'비어 있어요.'});const wait=k&&k.g>=0||G.me.g<0||G.me.away>0;
     G.eggs.forEach((q,i)=>{const c=carry(q.ind);L.push({k:'P',s:spriteOf(q.ind,-1),t:(q.next?'다음 차례 · ':'')+EGGS[eggKind(q.ind.id)],d:'부모: '+who(q.ind)+'\n유전자: '+(c.length?c.join(', '):'특별한 것 없음'),b:[['pick:'+i,wait?q.next?'순서 되돌리기':'다음에 키우기':'꺼내서 키우기'],['free:'+i,'보내 주기']]})});return L},
@@ -2455,14 +2455,14 @@ Object.assign(World.prototype,{
   rareOdds(a,m){const o=CAS.rare[a.g<0?'egg':'body'];return a.ind.h==m?[o[0]*2,1-o[0]*2-o[2],o[2]]:o},
   // ---- 창. 먼저 아이를 고르고, 그다음 자를 곳을 고른다 ----
   crispr(){const G=this.G,L=[],on=this.canCut(),a=this.subject(this.aim),pc=o=>'성공 '+pct(o[0])+(o[1]?', 변화 없음 '+pct(o[1]):'')+', 표적 이탈 '+pct(o[2]),label=q=>q.g<0?EGGS[eggKind(q.ind.id)]:nameOf(q.ind,q.neo);
-    L.push({k:'T',t:'가위 하나로 유전자를 한 군데 고칠 수 있어요. 지금 '+G.cuts+'개 있어요. 날마다 하나씩 생기고, 새끼가 태어나거나 새 종이 나오거나 도감이 5종 늘 때마다 하나 더 생겨요. '+CUT_MAX+'개까지 모을 수 있어요.'});
-    if(!a){this.aim=null;L.push({k:'S',t:'누구의 유전자를 고칠까요?'});const put=(w,q,d)=>L.push({k:'P',s:spriteOf(q.ind,q.g,q.neo),t:label(q),d,b:[['aim:'+w,'고르기']]});put('me',G.me,'지금 키우는 아이');G.team.forEach((m,i)=>put('t'+i,m,'함께 키우는 아이'));if(G.kid)put('kid',G.kid,'새끼');G.eggs.forEach((q,i)=>put(i,{ind:q.ind,g:-1},'바구니의 알 '+(i+1)));L.push({k:'T',t:'알일 때 고치면 성공할 확률이 더 높아요.'});return L}
+    L.push({k:'T',t:'가위 '+G.cuts+' / '+CUT_MAX+'개 · 하나로 한 군데 고쳐요'});
+    if(!a){this.aim=null;L.push({k:'S',t:'누구의 유전자를 고칠까요?'});const put=(w,q,d)=>L.push({k:'P',s:spriteOf(q.ind,q.g,q.neo),t:label(q),d,b:[['aim:'+w,'고르기']]});put('me',G.me,'지금 키우는 아이');G.team.forEach((m,i)=>put('t'+i,m,'함께 키우는 아이'));if(G.kid)put('kid',G.kid,'새끼');G.eggs.forEach((q,i)=>put(i,{ind:q.ind,g:-1},'바구니의 알 '+(i+1)));L.push({k:'T',t:'알일 때 고치면 더 잘 돼요.'});return L}
     const i=a.ind,o=a.g<0?'egg':'body';L.push({k:'S',t:'고칠 아이'});L.push({k:'P',s:spriteOf(i,a.g,a.neo),t:label(a),d:a.basket?'바구니의 알':this.aim=='me'?'지금 키우는 아이':'새끼',b:[['aim:','다른 아이 고르기']]});
     L.push({k:'S',t:'숨은 유전자 한 가닥 ('+pc(CAS.gene[o])+')'});L.push({k:'T',t:'두 가닥이 모두 켜지면 모습에 나타나요.'});
     TR.forEach(t=>{const n=i.al[t]||0;L.push({k:'G',n,c:GENES[t][1],t:GENES[t][0]+': '+['없음','숨어 있음','겉으로 나타남'][n],b:[[on&&n<2?'cut:'+t+'/on':'','한 가닥 켜기'],[on&&n>0?'cut:'+t+'/off':'','한 가닥 끄기']]})});
     L.push({k:'S',t:'변이 ('+pc(CAS.mut[o])+')'});if(i.ns!=null)L.push({k:'T',t:'새 종으로 굳어진 변이는 바꿀 수 없어요.'});else if(i.mu)L.push({k:'G',n:1,c:'o',t:MUT[i.mu][0]+': '+(i.gn||1)+'대째',b:[[on?'cut:erase':'','변이 지우기']]});
-    else{L.push({k:'T',t:'갈래를 고르면 그 안에서 하나가 생겨요. 새끼에게 이어지면 새 종이 돼요.'});for(const c in CUTS)L.push({k:'G',n:0,c:'o',t:CUTS[c]+' 변이',b:[[on?'cut:'+c:'','변이 넣기']]});
-      const l=HEIRS.filter(m=>suits(i.id,m)&&visible(i,m)),r=CAS.rare[o];if(l.length){L.push({k:'S',t:'귀한 변이 (성공 '+pct(r[0])+', 한 가닥만 '+pct(1-r[0]-r[1]-r[2])+', 변화 없음 '+pct(r[1])+', 표적 이탈 '+pct(r[2])+')'});L.push({k:'T',t:'한 가닥만 들어가면 숨은 유전자가 되고, 다음에는 두 배 잘 돼요. 형광은 자연에 없어서 가위로만 얻을 수 있어요.'});l.forEach(m=>L.push({k:'G',n:i.h==m?1:0,c:'o',t:MUT[m][0]+(i.h==m?': 숨어 있음 (성공 '+pct(r[0]*2)+')':''),b:[[on?'cut:rare/'+m:'','이식하기']]}))}}return L},
+    else{L.push({k:'T',t:'갈래를 고르면 변이가 하나 생겨요.'});for(const c in CUTS)L.push({k:'G',n:0,c:'o',t:CUTS[c]+' 변이',b:[[on?'cut:'+c:'','변이 넣기']]});
+      const l=HEIRS.filter(m=>suits(i.id,m)&&visible(i,m)),r=CAS.rare[o];if(l.length){L.push({k:'S',t:'귀한 변이 (성공 '+pct(r[0])+', 한 가닥만 '+pct(1-r[0]-r[1]-r[2])+', 변화 없음 '+pct(r[1])+', 표적 이탈 '+pct(r[2])+')'});L.push({k:'T',t:'한 가닥만 들어가도 다음엔 두 배 잘 돼요.'});l.forEach(m=>L.push({k:'G',n:i.h==m?1:0,c:'o',t:MUT[m][0]+(i.h==m?': 숨어 있음 (성공 '+pct(r[0]*2)+')':''),b:[[on?'cut:rare/'+m:'','이식하기']]}))}}return L},
   crisprDo(w){const n=w.indexOf(':'),k=w.slice(0,n),v=w.slice(n+1);if(k=='aim'){this.aim=v===''?null:v;return this.aim==null?'고칠 아이를 골라 주세요':'자를 곳을 골라 주세요'}return k=='cut'?this.cut(this.aim,v):''}
 });
 
@@ -2588,12 +2588,12 @@ Object.assign(World.prototype,{
   labText(){const l=this.G.lab,n=l.list.length;return l.list.some(q=>q.done)?'연구소 (보상!)':!l.seen?'연구소 (의뢰!)':'연구소'+(n?' ('+n+')':'')},
   labDo(w){const[q,n]=w.split(':');return q=='claim'?this.claim(+n):q=='skip'?this.skip(+n):''},
   lab(){const G=this.G,l=G.lab,L=[],old=SP.filter(s=>zoneOf(s.id)=='old'),got=old.filter(s=>G.dex[s.id]).length;if(!l.seen){l.seen=true;this.dirty=true}
-    L.push({k:'T',t:'고대 생물을 부화시키는 방법을 알아낸 연구소예요. 가끔 의뢰를 보내고, 해결하면 고대 생물의 알을 줘요. 조건이 맞으면 저절로 확인되고 기한은 없어요.'});
+    L.push({k:'T',t:'의뢰를 해내면 고대 생물 알을 받아요.'});
     L.push({k:'S',t:'들어온 의뢰 ('+l.list.length+' / '+POST.max+')'});if(!l.list.length)L.push({k:'T',t:G.me.g<0?'알에서 태어나면 첫 의뢰가 와요.':'지금은 없어요. 다음 의뢰를 기다려 주세요.'});
     l.list.forEach((q,i)=>{const k=askOf(q),c=k.num?Math.max(0,Math.min(q.n,k.num(this)-q.from))+' / '+q.n:'';L.push({k:'P',s:spriteOf(plainInd(q.e,k.pic?k.pic(q):null),1),t:LEVEL[q.l]+' · '+k.name(q),d:(q.done?'해냈어요!':c?'진행 '+c:'찾는 중')+'\n보상: '+prizeText(q.l),b:[q.done?['claim:'+i,'알 받기']:['skip:'+i,'다른 의뢰 기다리기']]})});
     l.list.forEach(q=>{const k=askOf(q);if(k.more&&!q.done)L.push({k:'T',t:k.name(q)+': '+k.more})});
     L.push({k:'S',t:'고대 생물 기록'});L.push({k:'T',t:'지금까지 만난 고대 생물 '+got+' / '+old.length+'종 · 해낸 의뢰 '+G.tally.ask+'개'});
-    L.push({k:'T',t:'아이가 가끔 바닥에서 화석 조각을 파내 연구소에 보내요. 하나 보낼 때마다 다음 의뢰가 빨리 와요. '+(OPEN.indexOf('old')<0?FOSSIL.open+'개가 모이면 연구소가 되살린 고대 바다에 갈 수 있어요. 지금까지 '+G.fossilAll+'개 찾았어요.':'지금까지 '+G.fossilAll+'개 찾았어요. 고대 바다에 가면 연구소에서 자란 고대 생물이 놀러 와요.')});return L},
+    L.push({k:'T',t:'화석 조각 '+G.fossilAll+'개 · 모일수록 의뢰가 빨리 와요'+(OPEN.indexOf('old')<0?' · '+FOSSIL.open+'개면 고대 바다가 열려요':'')});return L},
   step(dt,e,fast=1){step5.call(this,dt,e,fast);const a=this.G.me,b=a.b;if(!b||a.away>0)return;this.digs(a,b,e,dt*fast);this.labs(a,b,e,dt,dt*fast);
     if(HERE=='old'&&R()<dt*.16)this.fx.push({k:'mote',x:b.x+(R()-.5)*360,y:Math.min(this.H-40,b.y+60+R()*60),t:7,vx:(R()-.5)*12,vy:-13})}
 });
@@ -2676,18 +2676,18 @@ Object.assign(World.prototype,{
   // 잠들기 전에는 꾸벅꾸벅 존다
   decide(a,b,e){decide6.call(this,a,b,e);if(b.act=='sleep')this.face(b,'drowsy',1.6);else if(b.act=='look')this.face(b,'star',1.2)},
   // ---- 창: 함께 사는 아이들과 알 바구니 ----
-  basket(){const G=this.G,L=[{k:'T',t:'바탕화면에는 손님과 알까지 셋까지만 있어요. 새끼가 태어나면 부모는 조금 놀아 주다가 스스로 수족관으로 가요. 바탕화면에서 아이를 두 번 누르면 그 아이의 창이 열려요.'},{k:'S',t:'함께 키우는 아이 ('+(G.team.length+1)+' / '+HOME.max+')'}];
+  basket(){const G=this.G,L=[{k:'S',t:'함께 키우는 아이 ('+(G.team.length+1)+' / '+HOME.max+')'}];
     this.everyone().forEach((a,i)=>L.push({k:'P',s:spriteOf(a.ind,a.g<0?-1:stageOf(a),a.neo),t:a.g<0?'알':nameOf(a.ind,a.neo),d:(i?'':'지금 창에 보이는 아이\n')+(a.away>0?'집을 나갔어요':stageName(a)+(this.ripe(a)?' · 다 자랐어요':' · '+Math.floor(a.gr)+'%'))+(a.need?'\n챙겨 주세요!':''),b:[[i?'lead:'+(i-1):'',i?'이 아이 보기':'보고 있어요'],[this.stuck(a)?'':'rest:'+i,'수족관으로 보내기']]}));
-    L.push({k:'G',n:G.nofill?0:2,c:'y',t:'빈자리에 새 알이 저절로 찾아오기: '+(G.nofill?'꺼짐':'켜짐'),b:[['fill',G.nofill?'켜기':'끄기']]});if(this.spare()>0){L.push({k:'T',t:'자리가 남았어요. 바로 채우고 싶으면 새 알을 데려오거나, 아래 바구니의 알을 키우세요.'});L.push({k:'G',n:2,c:'m',t:'새로운 야생 알',b:[['wild','알 데려오기']]})}
+    L.push({k:'G',n:G.nofill?0:2,c:'y',t:'빈자리에 새 알이 저절로 찾아오기: '+(G.nofill?'꺼짐':'켜짐'),b:[['fill',G.nofill?'켜기':'끄기']]});if(this.spare()>0){L.push({k:'G',n:2,c:'m',t:'새로운 야생 알',b:[['wild','알 데려오기']]})}
     const l=basket6.call(this);let on=false;l.forEach(q=>{if(q.k=='S')on=q.t.indexOf('바구니 (')==0;if(on&&q.k=='P'){const i=q.b[0][0].split(':')[1];q.b.splice(1,0,[this.spare()>0?'join:'+i:'','함께 키우기'])}});return L.concat(l)},
   basketDo(w){const G=this.G,[q,n]=w.split(':');if(q=='lead')return this.lead(+n);if(q=='fill'){G.nofill=!G.nofill;this.dirty=true;if(!G.nofill)this.nextFill=HOME.fill[0];return G.nofill?'이제 알이 저절로 오지 않아요':'빈자리에 새 알이 찾아올 거예요'}
     if(q=='wild'){if(this.spare()<=0)return'자리가 없어요';this.adopt(this.wildEgg());return'새 알을 데려왔어요. 곧 태어날 거예요'}
     if(q=='join'){const k=G.eggs[+n];if(!k||this.spare()<=0)return'자리가 없어요';G.eggs.splice(+n,1);this.adopt(k.ind,{gr:k.gr||0,bond:k.bond});return'알을 꺼냈어요. 이제 함께 자라요'}
     if(q=='rest'){const a=this.everyone()[+n];if(!a)return'';const no=this.stuck(a);if(no)return no;const s=nameOf(a.ind,a.neo);this.tuck(a);return josa(s,'이','가')+' 수족관으로 이사했어요'}
     return basketDo6.call(this,w)},
-  lab(){const G=this.G,L=lab6.call(this),got=MIX.filter(m=>G.dex[m.id]);L.push({k:'S',t:'특별한 잡종 기록 ('+got.length+' / '+MIX.length+')'});L.push({k:'T',t:'고대 생물과 지금 사는 생물이 짝이 맞으면 세상에 없던 모습의 아이가 태어나요. 둘을 함께 키우거나, 손님으로 만나면 돼요.'});
+  lab(){const G=this.G,L=lab6.call(this),got=MIX.filter(m=>G.dex[m.id]);L.push({k:'S',t:'특별한 잡종 기록 ('+got.length+' / '+MIX.length+')'});L.push({k:'T',t:'고대 생물 + 짝이 맞는 지금 생물을 함께 키워 보세요.'});
     got.forEach(m=>L.push({k:'P',s:spriteOf(plainInd(m.id),2),t:SP[m.id].name,d:SP[m.a].name+'\n+ '+SP[m.b].name,b:[]}));
-    MIX.forEach(m=>{if(!G.dex[m.id])L.push({k:'T',t:'??? = '+(G.dex[m.a]?SP[m.a].name:'아직 못 만난 고대 생물')+' + '+(G.dex[m.a]&&G.dex[m.b]?SP[m.b].name:m.hint)})});return L},
+    MIX.forEach(m=>{if(!G.dex[m.id])L.push({k:'T',t:'??? = '+(G.dex[m.a]?SP[m.a].name:'고대 생물 ?')+' + '+(G.dex[m.a]&&G.dex[m.b]?SP[m.b].name:m.hint)})});return L},
 
   // ---- 내 수족관 ----
   // tab 0 내가 키운 아이들, 1 내가 만든 새 종
@@ -3552,7 +3552,7 @@ Object.assign(World.prototype,{
   gather(self){if(this.pearl)this.pay(COIN.scale,'용의 비늘');return gather16.call(this,self)},
   befriend(){const n=this.G.friends.length,s=befriend16.call(this);if(this.G.friends.length>n&&this.guest&&!this.guest.paid){this.guest.paid=1;this.pay(COIN.friend,'단골 친구')}return s},
   // ---- 상점 ----
-  shop(){const G=this.G,D=G.deco,L=[{k:'S',t:'내 코인 '+commas(G.coin)+'개'},{k:'T',t:'함께 있으면 1분에 1개씩 모이고, 챙겨 주기·부화·성장·도감 등록·새 종·높은 등급·연구소 의뢰로 많이 받아요.'+(G.coinWhy?'   최근: '+G.coinWhy:'')},{k:'T',t:'사면 바로 수족관에 놓여요. 수족관의 "꾸미기"를 켜고 끌면 자리를 옮길 수 있어요. 지금 '+D.put.length+' / '+DECO_MAX+'개'}];
+  shop(){const G=this.G,D=G.deco,L=[{k:'S',t:'내 코인 '+commas(G.coin)+'개'},{k:'T',t:'수족관 장식 '+D.put.length+' / '+DECO_MAX+'개'+(G.coinWhy?'  ·  최근: '+G.coinWhy:'')}];
     [['성장 물약',0],['교배 간식',1]].forEach(([t,g])=>{L.push({k:'S',t});Object.keys(POTION).forEach(k=>{const o=POTION[k],n=G.bag[k];if(!!o.egg==!!g)L.push({k:'P',potion:k,t:o.name,d:o.about+'\n'+(n?'가진 것 '+n+'개':commas(o.cost)+' 코인'),b:[[G.coin>=o.cost&&n<BAG_MAX?'potion:'+k:'',n>=BAG_MAX?'더 담을 수 없어요':G.coin<o.cost?(o.cost-G.coin)+' 코인 모자라요':'사기 ('+o.cost+')']]})})});
     if(this.hasBag()){L.push({k:'S',t:'누구에게 먹일까요?'});this.everyone().forEach(a=>L.push({k:'P',s:spriteOf(a.ind,a.g<0?-1:stageOf(a),a.neo),t:a.g<0?'알':nameOf(a.ind,a.neo),d:stageName(a)+(a.g<0||this.ripe(a)?'':' · '+Math.floor(a.gr)+'%')+this.snackText(a),b:this.drinkRow(a)}))}
     DECO_SET.forEach(([t,l])=>{L.push({k:'S',t});l.forEach(k=>{const d=DECO[k],n=D.own[k]||0,p=D.put.filter(q=>q.k==k).length;L.push({k:'P',deco:k,t:d[0]+(n>1?' ×'+n:''),d:d[6]+'\n'+(n?'가지고 있어요'+(p?' · 놓음 '+p:' · 보관 중'):commas(d[1])+' 코인'),b:[[G.coin>=d[1]&&n<3?'buy:'+k:'',n>=3?'세 개까지 살 수 있어요':G.coin<d[1]?(d[1]-G.coin)+' 코인 모자라요':(n?'하나 더 사기 (':'사기 (')+d[1]+')'],[p<n?'put:'+k:p?'stow:'+k:'',p<n?'수족관에 놓기':p?'치워 두기':'아직 없어요']]})})});
@@ -3790,13 +3790,13 @@ Object.assign(World.prototype,{
     const n=f=>{let c=0;ids.forEach(i=>{if(f(i))c++});return c},z=v=>n(i=>zoneOf(i)==v);this.statKey=key;return this.stat={dex:ks.length,cory:n(i=>shapeOf(i)=='코리도라스'),peng:n(i=>/펭귄/.test(SP[i].name)),shark:n(i=>growClass(i)=='shark'),deep:z('deep'),fresh:z('fresh'),old:z('old'),mix:n(isMix),high,top,max,traits:tr.size,rare:rare.size}},
   badgeCheck(){const G=this.G,s=this.dexStat(),L=[];for(const b of BADGES)if(b.id&&!G.badge[b.id]&&b.f(this,s)>=b.n){G.badge[b.id]=1;L.push(b)}if(!L.length)return;this.dirty=true;const b=G.me.b;this.note(L.length>1?'배지 '+L.length+'개를 얻었어요! 메모의 배지에서 보상을 받으세요':'배지를 얻었어요: '+L[0].name+'. 메모의 배지에서 보상을 받으세요');this.ding('ask');if(b&&!(G.me.away>0)){this.blast(b.x,b.y,['#ffe27a','#ffffff','#ffb030'],.8);this.tell(b.x,b.y-96,'새 배지!','#ffc23c',26,2.4)}},
   badgeText(){const G=this.G,l=BADGES.filter(b=>b.id);return l.filter(b=>G.badge[b.id]).length+'/'+l.length+(l.some(b=>G.badge[b.id]==1)?'!':'')},
-  badges(){const G=this.G,s=this.dexStat(),got=this.badgeText().replace('!','').replace('/',' / '),L=[{k:'S',t:'모은 배지 '+got},{k:'T',t:'브론즈부터 챌린저까지 여섯 등급이 있어요. '+TIERS.map((T,i)=>T[0]+' '+BADGES.filter(b=>b.id&&b.m==i&&G.badge[b.id]).length).join(' · ')}];
+  badges(){const G=this.G,s=this.dexStat(),got=this.badgeText().replace('!','').replace('/',' / '),L=[{k:'S',t:'모은 배지 '+got},{k:'T',t:TIERS.map((T,i)=>T[0]+' '+BADGES.filter(b=>b.id&&b.m==i&&G.badge[b.id]).length).join(' · ')}];
     const top=BADGES.filter(b=>b.id&&G.badge[b.id]==1),rest=BADGES.filter(b=>top.indexOf(b)<0);for(const b of (top.length?[{t:'보상을 받을 수 있어요'}]:[]).concat(top,rest)){if(b.t){L.push({k:'S',t:b.t});continue}const st=G.badge[b.id]||0,v=Math.min(b.n,b.f(this,s));L.push({k:'P',badge:b.id,on:st?1:0,t:b.name,d:b.d+'\n'+TIERS[b.m][0]+' · '+commas(b.coin)+' 코인'+(b.deco?' + '+DECO[b.deco][0]:''),b:[[st==1?'get:'+b.id:'',st==2?'받았어요':st?'보상 받기':'도전 중 '+v+' / '+b.n]]})}return L},
   badgeDo(w){const G=this.G,D=G.deco,b=BADGES.find(q=>q.id==w.split(':')[1]);if(!b||G.badge[b.id]!=1)return'';G.badge[b.id]=2;this.pay(b.coin,'배지');this.ding('ask');if(!b.deco)return b.coin+' 코인을 받았어요!';D.own[b.deco]=1;return b.coin+' 코인과 '+josa(DECO[b.deco][0],'을','를')+(this.place(b.deco)?' 받아서 수족관에 놓았어요!':' 받았어요! 수족관이 꽉 차서 상점에 보관해 두었어요')},
   shop(){const L=shop18.call(this),D=this.G.deco,A=[{k:'S',t:'배지로 받는 장식'}];PRIZES.forEach(k=>{const n=D.own[k]||0,p=D.put.some(o=>o.k==k),b=badgeDeco(k);A.push({k:'P',deco:k,dim:n?0:1,t:n?DECO[k][0]:'???',d:n?DECO[k][6]+'\n'+(p?'수족관에 있어요':'보관 중'):'배지 "'+b.name+'"의\n보상이에요',b:[[n?p?'stow:'+k:'put:'+k:'',n?p?'치워 두기':'수족관에 놓기':'아직 없어요']]})});const i=L.findIndex(q=>q.k=='S'&&q.t=='수족관 물빛');L.splice(i<0?L.length:i,0,...A);
     // 갈래마다 나누어 보여 준다
     const tab=this.shopTab||0,G_2=[[]];L.forEach(q=>{if(q.k=='S')G_2.push([]);G_2[G_2.length-1].push(q)});const of=t=>/물약|간식|누구/.test(t)?0:t=='배지로 받는 장식'?2:t=='수족관 물빛'?3:1,head=G_2[1],out=[head[0],{k:'N',b:SHOP_TABS.map((t,n)=>[n==tab?'':'tab:'+n,t])}];
-    out.push(tab==0?{k:'T',t:'성장 물약은 바로 자라게 하고, 교배 간식은 다음 알에 힘을 줘요. 산 다음 아래에서 먹일 아이를 고르세요.'}:tab==2?{k:'T',t:'메모의 배지에서 보상을 받으면 생겨요.'}:tab==3?{k:'T',t:'수족관의 물빛을 바꿔요. 한 번 사면 언제든 바꿀 수 있어요.'}:head[2]);if(!tab)out.push(head[1]);
+    out.push(tab==0?{k:'T',t:'사고 나서 아래에서 먹일 아이를 골라요.'}:tab==2?{k:'T',t:'메모의 배지에서 보상을 받으면 생겨요.'}:tab==3?{k:'T',t:'한 번 사면 언제든 바꿔요.'}:head[2]);if(!tab)out.push(head[1]);
     G_2.slice(2).forEach(g=>{if(of(g[0].t)==tab)out.push(...g)});return out},
   shopDo(w){if(w.slice(0,4)=='tab:'){this.shopTab=+w[4];return''}return shopDo18.call(this,w)},
   step(dt,e,fast=1){this.tastes();step18.call(this,dt,e,fast);this.badgeT-=dt;if(this.badgeT<=0){this.badgeT=3;this.badgeCheck()}}
@@ -4818,6 +4818,8 @@ Object.assign(World.prototype,{
   labs(a,b,e,dt,r){labs34.call(this,a,b,e,dt,r);this.dlT=(this.dlT||0)-dt;if(this.dlT>0)return;this.dlT=1.5;this.dailyCheck()},
   // 휴대폰판 창과 단추에 쓰는 것
   dailyList(){if(!this.G.daily||this.G.daily.day!=mgDay())this.dailyMake();return this.G.daily.list.map(q=>({t:dlOf(q).name(q),more:dlOf(q).more||'',cur:q.done?q.n:this.dailyNow(q),n:q.n,done:q.done}))},
+  // 컴퓨터판 목록 창(S 제목, T 글)
+  daily(){const L=this.dailyList(),n=L.filter(q=>q.done).length,R_=[{k:'S',t:'오늘의 할 일 '+n+' / '+L.length}];L.forEach(q=>R_.push({k:'T',t:(q.done?'✓ ':'○ ')+q.t+'  ('+q.cur+' / '+q.n+')'+(q.more?'  · '+q.more:'')}));R_.push({k:'T',t:n==L.length?'다 했어요! 내일 또 새 할 일이 와요':'하나에 코인 '+DAILY.coin+' · 셋 다 하면 +'+DAILY.all});return R_},
   dailyText(){const D=this.G.daily;if(!D||D.day!=mgDay())return'할 일';const n=D.list.filter(q=>q.done).length;return D.all?'할 일 끝!':'할 일 '+n+'/'+D.list.length}
 });
 
@@ -4915,6 +4917,14 @@ Object.assign(World.prototype,{
     const treasure=TREASURE.map(q=>({k:q[0],name:q[1],zone:ZONES[q[2]].name,n:C.tre[q[0]]||0,ic:'tre_'+q[0]}));
     const sizes=Object.keys(C.sz).map(Number).map(id=>({id,name:SP[id].name,lo:colCm(C.sz[id][0]),hi:colCm(C.sz[id][1]),v:C.sz[id][1]})).sort((a,b)=>b.v-a.v);
     return{zones,sets,stages,colors,colorN:COL_TR.map(t=>[SPEC[t][0],colors.filter(c=>tr[c.id][t]).length]),treasure,sizes,full:stages.filter(s=>s.m==15).length}},
+  // 컴퓨터판 목록 창(S 제목, T 글)
+  col(){const D=this.colData(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t});
+   S('바다별 도장');D.zones.forEach(z=>T(z.name+'  '+(z.open?'만난 종 '+z.n+' / '+z.all+'  ·  도장 '+[25,50,75,100].map((p,i)=>(i<z.stp?'●':'○')+p).join(' '):'아직 못 가 본 바다')));
+   S('무리 세트');D.sets.forEach(q=>T((q.done?'✓ ':'○ ')+q.name+'  '+q.n+' / '+q.all+'  ·  칭호 「'+q.title+'」'));
+   S('성장 단계 도감 · 다 키운 종 '+D.full);if(!D.stages.length)T('아이를 키우면 별이 채워져요');D.stages.forEach(q=>T([0,1,2,3].map(g=>q.m>>g&1?'★':'☆').join('')+'  '+q.name));
+   S('색 변이 도감');T(D.colorN.map(x=>x[0]+' '+x[1]).join('  ·  '));D.colors.forEach(q=>T(q.name+'  ·  '+q.t.join(', ')));
+   S('바다 보물 '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);T('바닥에 떨어진 보물을 눌러서 주워요');D.treasure.forEach(t=>T((t.n?'◆ '+t.name+' ×'+t.n:'◇ ???')+'  ·  '+t.zone));
+   S('크기 기록');if(!D.sizes.length)T('아이를 키우면 몸길이가 기록돼요');D.sizes.forEach(q=>T(q.name+'  ·  가장 작은 '+q.lo+'  ·  가장 큰 '+q.hi));return L},
   colFull(id){const C=this.G.col;return!!(C&&C.gs[id]==15)}
 });
 BADGES.push({t:'모음집'},
@@ -5006,7 +5016,7 @@ function info(){const G=SEA.G,a=G.me,egg=a.g<0,top=!egg&&a.g>=SEA.top(a),g=SEA.g
 // 캐릭터 창에만 쓰는 칸: 사는 곳, 맵 네 곳, 친밀도, 등급, 번호, 설명, 단추의 숫자, 친밀도 이름, 계절과 식구
 function cardInfo(a,egg,G){const far=SEA.elsewhere(),num=s=>(String(s).match(/\((.*)\)/)||[])[1]||'',lab=num(SEA.labText()),short={sea:'바다',deep:'심해',fresh:'민물',old:'고대',land:'육지'};
   return[HERE,['sea','deep','fresh','old','land'].map(q=>q==HERE?q+':cur:'+short[q]:'map'+(far.indexOf(q)+1)+':'+(OPEN.indexOf(q)<0?'lock':'go')+':'+short[q]).join(','),egg?'':Math.floor(a.bond),egg?'':rankOf(a.ind,a.neo)+'|'+RN[rankOf(a.ind,a.neo)],egg?'':codeOf(a.ind),egg?EGGS[eggKind(a.ind.id)]+'. 누가 나올까요?':stageName(a)+' · '+SP[a.ind.id].group+' · '+TEMPER[a.ind.pn].name,
-    'basket='+(G.team.length+1)+'/'+HOME.max+';aqua='+(G.tank.length||'')+';book='+Object.keys(G.dex).length+';crispr='+(SEA.canCut()?G.cuts:0)+';lab='+lab,egg?'':bondName(a.bond)+' '+Math.floor(a.bond),(HERE=='deep'||HERE=='old'?'':SEASONS[seasonNow()]+' · ')+G.gen+'번째 아이'+(SEA.sky?' · '+(SEA.sky.moon?'보름달':'유성우')+' 밤':''),G.coin,SEA.badgeText()]}
+    'basket='+(G.team.length+1)+'/'+HOME.max+';aqua='+(G.tank.length||'')+';book='+Object.keys(G.dex).length+';crispr='+(SEA.canCut()?G.cuts:0)+';lab='+lab+(SEA.dailyText?';daily='+SEA.dailyText().replace(/^할 일 ?/,''):''),egg?'':bondName(a.bond)+' '+Math.floor(a.bond),(HERE=='deep'||HERE=='old'?'':SEASONS[seasonNow()]+' · ')+G.gen+'번째 아이'+(SEA.sky?' · '+(SEA.sky.moon?'보름달':'유성우')+' 밤':''),G.coin,SEA.badgeText()]}
 function infoPic(){const a=SEA.G.me;return pack(a.g<0?eggPx(a.ind.id,0):shine(drawPx(kindOf(a.ind,a.neo),stageOf(a),6*PI/16,2,''),auraOf(a.ind,a.neo),2,5))}
 function iconRows(n){return(ICON[n]||ICON.star).join('/')}
 // 가계도: 첫 줄은 크기와 설명, 다음 줄부터 그리기 명령. 생물 그림은 화면에 보일 때 하나씩 가져간다
