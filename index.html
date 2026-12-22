@@ -2274,7 +2274,8 @@ function forecast(a,b){const L={},add=(i,p)=>{const key=dexKey(i,false);if(L[key
   const looks=Object.keys(L).map(q=>L[q]).sort((p,q)=>q.p-p.p),genes=TR.map(t=>{const p=a.al[t]/2,q=b.al[t]/2;return{t,show:p*q,hide:p*(1-q)+q*(1-p)}}).filter(q=>q.show+q.hide>0);return{looks,genes,fresh}}
 
 // ---- 세계에 붙이기 ----
-const BASKET=10;  // 2026-12-22 6 → 10
+// 바구니 50칸(2026-12-22 6 → 10 → 50, 뽑은 알도 바로 들어온다). 스스로 낳은 알은 20개까지만 쌓여 뽑은 알 자리를 남긴다. 한 쪽에 12개씩 보여 준다
+const BASKET=50,NEST=20,NEST_PER=12;
 const prep1=World.prototype.prep,keepers1=World.prototype.keepers,odds1=World.prototype.odds,decide1=World.prototype.decide,step1=World.prototype.step,view1=World.prototype.view;
 const spriteOf=(ind,g,neo,yi)=>({ind,egg:g<0,g:Math.max(0,g),neo:!!neo,yi:yi==null?6:yi,ph:2,ex:'',tw:5});
 Object.assign(World.prototype,{
@@ -2284,14 +2285,16 @@ Object.assign(World.prototype,{
   odds(a,i){const n=(inSeason(a.id)?1:0)+(inSeason(i.id)?1:0);return Math.min(.6,odds1.call(this,a,i)*[1,1.5,2][n])},
   leaf(){return['petal','leaf','maple','snow'][seasonNow()]},
   // ---- 알 바구니 ----
-  room(){return!this.G.kid||this.G.eggs.length<BASKET},
+  room(){const E=this.G.eggs;return!this.G.kid||E.length<BASKET&&E.filter(q=>q.ga==null).length<NEST},
   lay(k){const G=this.G;if(!G.kid){G.kid=k;return}this.store(k);const b=k.b;if(b){this.blast(b.x,b.y,PINK,.8);this.tell(b.x,b.y-60,'알 바구니로!',PINK[2],24,1.8)}this.note('알을 바구니에 넣었어요')},
   store(k){this.G.eggs.push({ind:k.ind,bond:k.bond==null?BOND.start:k.bond,gr:k.gr||0});this.dirty=true},
   putEgg(){const G=this.G,k=G.kid;if(!k||k.g>=0||k.b&&k.b.evo)return'지금은 바구니에 넣을 알이 없어요';if(G.eggs.length>=BASKET)return'바구니가 가득 찼어요';this.store(k);G.kid=null;return'알을 바구니에 넣었어요. 바구니 안에서는 자라지 않아요'},
   // 고른 알을 지금 곁에 두거나, 새끼가 있으면 다음 차례로 정한다
   pickEgg(n){const G=this.G,q=G.eggs[n],k=G.kid;if(!q)return'';this.dirty=true;if(!k&&this.spare()<=0||k&&k.g>=0||k&&k.b&&k.b.evo||G.me.g<0||G.me.away>0){const on=!q.next;G.eggs.forEach(e=>e.next=false);q.next=on;return on?'다음에 키울 알로 정했어요':'순서를 되돌렸어요'}
     G.eggs.splice(n,1);if(k)this.store(k);G.kid={ind:q.ind,g:-1,gr:q.gr||0,bond:q.bond,b:null};return k?'알을 바꿔 꺼냈어요':'알을 꺼냈어요. 곧 태어날 거예요'},
-  freeEgg(n){const G=this.G;if(!G.eggs[n])return'';G.eggs.splice(n,1);this.dirty=true;this.prune();return'알을 자연으로 보냈어요'},
+  freeEgg(n){const G=this.G,q=G.eggs[n],c=q&&GACHA.back[q.ga]||0;if(!q)return'';G.eggs.splice(n,1);G.coin+=c;this.dirty=true;this.prune();return'알을 자연으로 보냈어요'+(c?'. 코인 +'+c:'')},
+  // 뽑은 알 가운데 그 등급을 모두 보낸다. 다음 차례로 정한 알은 남긴다
+  freeAll(r){const G=this.G,go=q=>q.ga===r&&!q.next,n=G.eggs.filter(go).length,c=n*GACHA.back[r];if(!n||r>1)return'';G.eggs=G.eggs.filter(q=>!go(q));G.coin+=c;this.dirty=true;this.prune();return n+'개를 자연으로 보냈어요. 코인 +'+c},
   // 새끼가 없이 떠날 때 이어서 키울 알
   heir(){const l=this.G.eggs;if(!l.length)return null;const i=Math.max(0,l.findIndex(q=>q.next)),q=l.splice(i,1)[0];return{ind:q.ind,g:-1,gr:q.gr||0,bond:q.bond,b:null}},
   // ---- 알이 있을 자리 ----
@@ -2326,9 +2329,10 @@ Object.assign(World.prototype,{
   basket(){const G=this.G,k=G.kid,L=[],carry=i=>TR.filter(t=>i.al[t]).map(t=>GENES[t][0]+(i.al[t]==2?'':'(숨음)')).concat(i.mu?[MUT[i.mu][0]+' 변이']:[],i.h?[MUT[i.h][0]+'(숨음)']:[],i.dv?['???']:[]),who=i=>{const r=this.rec(i.no);if(r&&r.fu)return'없음 (인큐베이터 합성으로 태어났어요)';const n=(r?r.pa:[]).map(p=>this.rec(p)).filter(q=>q).map(q=>nameOf(q.ind,q.neo));return n.length?n.join(' + '):i.id>=POND&&i.id<OLDER?'바다 연구소에서 부화시킨 알':'부모 기록 없음'};
     L.push({k:'S',t:'곁에 있는 알'});
     if(k&&k.g<0){const h=G.me.g>=0?broodOf(G.me.ind.id):'';L.push({k:'P',s:spriteOf(k.ind,-1),t:EGGS[eggKind(k.ind.id)],d:'부모: '+who(k.ind)+(h?'\n'+BROOD[h]:''),b:[['put','바구니에 넣기']]})}else L.push({k:'T',t:k?'새끼가 이미 태어났어요.':'지금은 없어요.'});
-    L.push({k:'S',t:'바구니 ('+G.eggs.length+' / '+BASKET+')'});if(!G.eggs.length)L.push({k:'T',t:'비어 있어요.'});const wait=k&&k.g>=0||G.me.g<0||G.me.away>0;
-    G.eggs.forEach((q,i)=>{const c=carry(q.ind);L.push({k:'P',s:spriteOf(q.ind,-1),t:(q.next?'다음 차례 · ':'')+EGGS[eggKind(q.ind.id)],d:'부모: '+who(q.ind)+'\n유전자: '+(c.length?c.join(', '):'특별한 것 없음'),b:[['pick:'+i,wait?q.next?'순서 되돌리기':'다음에 키우기':'꺼내서 키우기'],['free:'+i,'보내 주기']]})});return L},
-  basketDo(w){const[q,n]=w.split(':');return q=='put'?this.putEgg():q=='pick'?this.pickEgg(+n):q=='free'?this.freeEgg(+n):''}
+    L.push({k:'S',t:'바구니 ('+G.eggs.length+' / '+BASKET+')'});if(!G.eggs.length)L.push({k:'T',t:'비어 있어요.'});const wait=k&&k.g>=0||G.me.g<0||G.me.away>0,pages=Math.max(1,Math.ceil(G.eggs.length/NEST_PER)),pg=this.bkP=clamp(this.bkP||0,0,pages-1),nav=()=>{if(pages>1)L.push({k:'N',b:[[pg?'bp:'+(pg-1):'','이전'],['',(pg+1)+' / '+pages],[pg<pages-1?'bp:'+(pg+1):'','다음']]})};
+    const low=[0,1].map(r=>[r,G.eggs.filter(q=>q.ga===r&&!q.next).length]).filter(q=>q[1]);if(low.length)L.push({k:'N',b:low.map(q=>['freeall:'+q[0],'뽑은 '+RN[q[0]]+' 알 '+q[1]+'개 보내기 · +'+q[1]*GACHA.back[q[0]]+'코인'])});nav();
+    G.eggs.forEach((q,i)=>{if(i<pg*NEST_PER||i>=(pg+1)*NEST_PER)return;const c=carry(q.ind),ga=q.ga!=null;L.push({k:'P',s:spriteOf(q.ind,-1),t:(q.next?'다음 차례 · ':'')+(ga?nameOf(q.ind):EGGS[eggKind(q.ind.id)]),d:(ga?'뽑기로 만난 '+RN[q.ga]+' 알':'부모: '+who(q.ind))+'\n유전자: '+(c.length?c.join(', '):'특별한 것 없음'),b:[['pick:'+i,wait?q.next?'순서 되돌리기':'다음에 키우기':'꺼내서 키우기'],['free:'+i,'보내 주기']]})});nav();return L},
+  basketDo(w){const[q,n]=w.split(':');return q=='put'?this.putEgg():q=='pick'?this.pickEgg(+n):q=='free'?this.freeEgg(+n):q=='freeall'?this.freeAll(+n):q=='bp'?(this.bkP=+n||0,''):''}
 });
 
 // 특이 개체의 빛, 그리고 물고기다운 행동: 살펴보기, 쪼아 먹기, 휙 내달리기, 몸 비비기, 부르르 털기, 창 둘레 돌기, 거품 놀이
@@ -3413,7 +3417,7 @@ Object.assign(World.prototype,{
   // 아직 어린 아이와는 알을 낳지 않는다
   odds(a,i){const g=this.guest;return g&&g.ind==i&&!(g.mate?g.mate.g>=1||g.mate.neo:g.g>=1||g.neo)?0:odds15.call(this,a,i)},
   // ---- 창: 단추 하나 ----
-  basket(){const L=basket15.call(this),n=this.spare();L.forEach(q=>{if(q.k!='P')return;const i=q.b.findIndex(b=>b[0].indexOf('pick:')==0);if(i<0)return;const no=q.b[i][0].split(':')[1],e=this.G.eggs[+no];q.b=[['raise:'+no,n>0?'키우기':e.next?'순서 되돌리기':'다음에 키우기'],['free:'+no,'보내 주기']];if(n>0&&this.parents(e.ind).length)q.d+='\n부모가 곁에 있어요'});return L},
+  basket(){const L=basket15.call(this),n=this.spare();L.forEach(q=>{if(q.k!='P')return;const i=q.b.findIndex(b=>b[0].indexOf('pick:')==0);if(i<0)return;const no=q.b[i][0].split(':')[1],e=this.G.eggs[+no];q.b=[['raise:'+no,n>0?'키우기':e.next?'순서 되돌리기':'다음에 키우기'],['free:'+no,'보내 주기'+(GACHA.back[e.ga]?' · +'+GACHA.back[e.ga]+'코인':'')]];if(n>0&&this.parents(e.ind).length)q.d+='\n부모가 곁에 있어요'});return L},
   basketDo(w){const[q,n]=w.split(':');return q=='raise'?this.raiseEgg(+n):basketDo15.call(this,w)},
   raiseEgg(n){const G=this.G,q=G.eggs[n];if(!q)return'';this.dirty=true;if(this.spare()<=0){const on=!q.next;G.eggs.forEach(e=>e.next=false);q.next=on;return on?'지금은 자리가 없어서 다음에 키울 알로 정했어요':'순서를 되돌렸어요'}
     const P=this.parents(q.ind);G.eggs.splice(n,1);
@@ -3681,7 +3685,8 @@ Object.assign(DECO,{
   crwn:['산호 왕관',0,'f','crab star prawn fish',q=>{q.rows(3,9,['r.........r.........r.','rr...r...rrr...r...rr.','rrr..rr..rrr..rr..rrr.','rwr.rrr.rrwrr.rrr.rrr.','rwrrrrrrrrwrrrrrrrrrd.','rrrrrrrrrrrrrrrrrrrrd.','rrrrrrrrrrrrrrrrrrrdd.','yyyyyyyyyyyyyyyyyyyyy.','yybbyyyyggggyyyybbyyo.','yybbyyyyggggyyyybbyyo.','ooooooooooooooooooooo.'],{r:'#ff7a8a',w:'#ffd0d4',d:'#d84f68',y:GILT,o:'#d08a1e',b:'#6ad0f0',g:'#8ef0c0'});q.cell(2,20,23,5,'#7a4c9c').cell(2,20,23,1,'#a878cc').cell(4,25,19,3,'#5e3878')},null,'도감을 가득 채운 바다의 임금님'],
   rain:['무지개 다리',0,'f','fish shark seal whale turtle',q=>{const c=['#ff6a7a','#ffac4a','#ffe05a','#6ed87a','#5ab4ff','#a07af0'];for(let y=4;y<28;y++)for(let x=0;x<28;x++){const r=Math.hypot(x-13.5,(y-27)*.64)*1.02,i=Math.floor((13.6-r)/1.05);if(i>=0&&i<6)q.cell(x,y,1,1,c[i])}for(const x of[1,21])q.rows(x,24,['.www.','wwwww','wwwww','ddddd'],{w:'#ffffff',d:'#cfe0f0'})},null,'다섯 가지 빛깔을 모두 만난 다리']});
 Object.assign(PLAYS,{sign:['orbit','perch'],iglo:['door','door'],foss:['orbit','perch'],cup:['orbit','orbit'],dnat:['orbit','orbit'],glob:['orbit','orbit'],crwn:['orbit','perch'],rain:['gate','gate']});
-const SHOP_TABS=['물약과 간식','장식','배지 장식','물빛','보석'];
+// 번호는 그대로 두고 보여 주는 순서만 SHOP_ORD로 정한다
+const SHOP_TABS=['물약과 간식','장식','배지 장식','물빛','보석','알 뽑기'],SHOP_ORD=[5,4,0,1,2,3];
 const PRIZES=['sign','iglo','foss','cup','dnat','glob','crwn','rain'];
 
 // ---- 배지 ----
@@ -3799,8 +3804,8 @@ Object.assign(World.prototype,{
   badgeDo(w){const G=this.G,D=G.deco,b=BADGES.find(q=>q.id==w.split(':')[1]);if(!b||G.badge[b.id]!=1)return'';G.badge[b.id]=2;this.pay(b.coin,'배지');this.ding('ask');if(!b.deco)return b.coin+' 코인을 받았어요!';D.own[b.deco]=1;return b.coin+' 코인과 '+josa(DECO[b.deco][0],'을','를')+(this.place(b.deco)?' 받아서 수족관에 놓았어요!':' 받았어요! 수족관이 꽉 차서 상점에 보관해 두었어요')},
   shop(){const L=shop18.call(this),D=this.G.deco,A=[{k:'S',t:'배지로 받는 장식'}];PRIZES.forEach(k=>{const n=D.own[k]||0,p=D.put.some(o=>o.k==k),b=badgeDeco(k);A.push({k:'P',deco:k,dim:n?0:1,t:n?DECO[k][0]:'???',d:n?DECO[k][6]+'\n'+(p?'수족관에 있어요':'보관 중'):'배지 "'+b.name+'"의\n보상이에요',b:[[n?p?'stow:'+k:'put:'+k:'',n?p?'치워 두기':'수족관에 놓기':'아직 없어요']]})});const i=L.findIndex(q=>q.k=='S'&&q.t=='수족관 물빛');L.splice(i<0?L.length:i,0,...A);
     // 갈래마다 나누어 보여 준다
-    const tab=this.shopTab||0,G_2=[[]];L.forEach(q=>{if(q.k=='S')G_2.push([]);G_2[G_2.length-1].push(q)});const of=t=>/물약|간식|누구/.test(t)?0:t=='배지로 받는 장식'?2:t=='수족관 물빛'?3:1,head=G_2[1],out=[head[0],{k:'N',b:SHOP_TABS.map((t,n)=>[n==tab?'':'tab:'+n,t])}];
-    out.push(tab==0?{k:'T',t:'사고 나서 아래에서 먹일 아이를 골라요.'}:tab==2?{k:'T',t:'메모의 배지에서 보상을 받으면 생겨요.'}:tab==3?{k:'T',t:'한 번 사면 언제든 바꿔요.'}:tab==1?head[1]:{k:'T',t:'고르는 재미는 여기서, 두근두근은 뽑기에서!'});
+    const tab=this.shopTab||0,G_2=[[]];L.forEach(q=>{if(q.k=='S')G_2.push([]);G_2[G_2.length-1].push(q)});const of=t=>/물약|간식|누구/.test(t)?0:t=='배지로 받는 장식'?2:t=='수족관 물빛'?3:1,head=G_2[1],out=[head[0],{k:'N',b:SHOP_ORD.map(n=>[n==tab?'':'tab:'+n,SHOP_TABS[n]])}];
+    out.push(tab==0?{k:'T',t:'사고 나서 아래에서 먹일 아이를 골라요.'}:tab==2?{k:'T',t:'메모의 배지에서 보상을 받으면 생겨요.'}:tab==3?{k:'T',t:'한 번 사면 언제든 바꿔요.'}:tab==1?head[1]:tab==5?{k:'T',t:'어떤 알이 나올까요? 뽑은 알은 바로 바구니로 가요.'}:{k:'T',t:'고르는 재미는 여기서, 두근두근은 뽑기에서!'});
     G_2.slice(2).forEach(g=>{if(of(g[0].t)==tab)out.push(...g)});return out.filter(q=>q)},
   shopDo(w){if(w.slice(0,4)=='tab:'){this.shopTab=+w[4];return''}return shopDo18.call(this,w)},
   step(dt,e,fast=1){this.tastes();step18.call(this,dt,e,fast);this.badgeT-=dt;if(this.badgeT<=0){this.badgeT=3;this.badgeCheck()}}
@@ -5445,7 +5450,7 @@ const gemT=c=>+c.split(':')[1],gemP=c=>+c.split(':')[2]||0,gemMk=(c,p)=>c.split(
 const gemName=c=>GEM.tier[gemT(c)]+' '+GEM.k[c.split(':')[0]][0]+(gemP(c)?' +'+gemP(c):''),gemPow=c=>Math.round(GEM.up[gemT(c)]*GEM.k[c.split(':')[0]][2]*(1+.1*gemP(c))*10)/10,gemSay=c=>GEM.k[c.split(':')[0]][1]+' +'+gemPow(c)+'%';
 // ---- 보석 그림(56칸): 거친 돌 → 작은 결정 → 깎은 보석 → 은테 → 금테와 별빛 ----
 const gemPx=memo(c=>{const px=new Array(N*N).fill(null),set=(x,y,v)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<N&&y<N)px[y*N+x]=v},C=28;
-  if(c=='?'){['..kkkk..','.kggggk.','kggkkggk','kkk.kggk','...kggk.','..kggk..','..kggk..','...kk...','..kggk..','..kggk..','...kk...'].forEach((r,j)=>[...r].forEach((h,i)=>{if(h!='.')for(let a=0;a<3;a++)for(let b=0;b<3;b++)set(16+i*3+a,11+j*3+b,h=='k'?'#8fa3b3':'#d5e0e8')}));return px}
+  if(c.indexOf('ch:')==0)return charmPx(c);if(c=='?'){['..kkkk..','.kggggk.','kggkkggk','kkk.kggk','...kggk.','..kggk..','..kggk..','...kk...','..kggk..','..kggk..','...kk...'].forEach((r,j)=>[...r].forEach((h,i)=>{if(h!='.')for(let a=0;a<3;a++)for(let b=0;b<3;b++)set(16+i*3+a,11+j*3+b,h=='k'?'#8fa3b3':'#d5e0e8')}));return px}
   const v=c.split(':'),t=+v[1],P=GEM.k[v[0]][3],n=[7,6,8,10,12][t],RR=[12,13,16,17,18][t],wob=a=>t?1:.84+.16*Math.sin(a*3+1.3)*Math.cos(a*2),dull=q=>t?q:mix(q,'#8b8f98',.42);
   const edge=(a,R)=>{const w=2*PI/n,q=md(a+PI/2,w)-w/2;return R*Math.cos(w/2)/Math.cos(q)*wob(a)},light=a=>(Math.cos(a+PI*.75)+1)/2;
   if(t>2){const B=t>3?['#8a5a08','#f0b428','#fff0a0']:['#5b6b82','#a9b8ca','#f2f7fb'],R=RR+5;
@@ -5484,7 +5489,7 @@ Object.assign(World.prototype,{
   gemText(){const n=this.gems().on.length;return'보석'+(n?' '+n+' / '+GEM.slots:'')},
   gemTotal(){const L=GEM_K.filter(k=>GEM_UP[k]>0).map(k=>GEM.k[k][1]+' +'+Math.round(GEM_UP[k]*1000)/10+'%'+(k=='life'&&GEM_UP.life>GEM.coinMax?' (코인은 '+GEM.coinMax*100+'%까지)':''));return L.length?L.join(' · '):''},
   // 창: 끼운 보석, 가방, 섞어서 합치기
-  gem(){const M=this.gems(),B=M.bag,L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),full=M.on.length>=GEM.slots,card=(c,t,b)=>L.push({k:'P',gem:c,t,d:gemSay(c),b});
+  gem(){const M=this.gems(),B=M.bag,L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),full=M.on.length>=GEM.slots,card=(c,t,b)=>L.push({k:'P',gem:c,t,d:gemSay(c),b}),ch=!this.phone&&this.gmTab=='charm';if(!this.phone)L.push({k:'N',b:[[ch?'tab:gem':'','보석'],[ch?'':'tab:charm','화석 부적']]});if(ch)return L.concat(this.charm());
     S('끼운 보석 '+M.on.length+' / '+GEM.slots);const sum=this.gemTotal();T(sum?'지금 받는 힘: '+sum:'보석을 끼우면 힘이 나요. 3개까지 끼울 수 있어요.');M.on.forEach((c,i)=>card(c,gemName(c),[['gm:off:'+i,'빼기']]));if(!this.phone)L.push({k:'N',b:[['gm:forge','보석 강화하러 가기']]});
     const l=gemList(B);S('보석 가방 '+l.reduce((s,c)=>s+B[c],0)+'개');T('아이가 주워 온 보석 오늘 '+this.gemToday()+' / '+GEM.day+' · 같은 보석 3개를 합치면 한 등급 올라가요.');
     if(l.some(c=>B[c]>=3&&gemT(c)<4&&!gemP(c)))L.push({k:'N',b:[['gm:all','같은 보석끼리 모두 합치기']]});
@@ -5493,7 +5498,7 @@ Object.assign(World.prototype,{
   // 섞을 3개: 많이 가진 것부터. 한 종류로 3개가 되면 그냥 합치면 되니 두 종류 이상일 때만
   gemMix(t){const B=this.gems().bag,h={},L=[];GEM_K.forEach(k=>{h[k]=B[k+':'+t]||0});if(GEM_K.filter(k=>h[k]).length<2)return null;for(let i=0;i<3;i++){let b=null;GEM_K.forEach(k=>{if(h[k]>0&&(!b||h[k]>h[b]))b=k});if(!b)return null;h[b]--;L.push(b)}if(L.every(k=>k==L[0])){const o=GEM_K.find(k=>k!=L[0]&&h[k]>0);L[2]=o}return L},
   gemDo(w){const M=this.gems(),B=M.bag,v=w.split(':'),c=v.slice(2).join(':');if((this.gaFx||this.fuseFx)&&/^(up|mix|all)$/.test(v[1]))return'장면이 끝나면 할 수 있어요';
-    if(v[1]=='forge'){if(this.phone)return'';this.reopen='forge';return'#close'}
+    if(v[0]=='tab'){this.gmTab=v[1];return''}if(v[0]=='ch')return this.charmDo(w);if(v[1]=='forge'){if(this.phone)return'';this.fgTab='gem';this.reopen='forge';return'#close'}
     if(v[1]=='on'){if(!B[c]||M.on.length>=GEM.slots)return'';this.gemAdd(c,-1);M.on.push(c);this.gemSum();this.ding('pop');return'보석을 끼웠어요. '+gemName(c)+', '+gemSay(c)}
     if(v[1]=='off'){const q=M.on[+v[2]];if(!q)return'';M.on.splice(+v[2],1);this.gemAdd(q,1);this.gemSum();return'보석을 뺐어요. '+gemName(q)}
     const made=q=>{this.gemAdd(q,1);M.made++;M.best=Math.max(M.best||0,+q.split(':')[1])};
@@ -5538,7 +5543,7 @@ BADGES.push({t:'유전자'},
 
 // 뽑기, 보석 강화, 탐험(2026-12-22). 코인은 게임 안에서만 벌고 쓴다. 확률은 모두 화면에 적는다
 // 알 뽑기와 보석 뽑기는 꽝이 없어 두 판 모두에, 잃을 수 있는 강화는 컴퓨터판에만 둔다(휴대폰판은 조카들이 한다)
-const GACHA={one:100,ten:900,egg:[50,30,15,4.5,.5],gem:[80,15.5,3.7,.7,.1],pity:50,box:30,back:[5,10,25],
+const GACHA={one:100,ten:900,egg:[50,30,15,4.5,.5],gem:[80,15.5,3.7,.7,.1],pity:50,back:[5,10,25],
   col:['#ffffff','#5aa8ff','#b37bff','#ffcd40','#ff6ad0'],start:1.5,gap:.55};
 // 강화: ok 성공 확률, 3까지는 코인만, 4~6은 한 단계 내려감, 7부터는 실패의 10%가 깨짐. 값은 등급마다 다르고 단계마다 10%씩 비싸진다
 const FORGE={ok:[1,.95,.9,.85,.8,.75,.65,.55,.4,.1],coin:[10,25,50,100,200],step:.1,crack:.1,max:10,dust:[1,3,9,27,81],worth:5};
@@ -5553,10 +5558,11 @@ const step47=World.prototype.step,view47=World.prototype.view,juice47=World.prot
 Object.assign(World.prototype,{
   prep(){prep47.call(this);this.ga()},
   ga(){const G=this.G;if(!G.luck)G.luck={n:0,eggs:0,gems:0,box:[],dust:0,up:0,crack:0,trip:0};return G.luck},
-  shop(){const L=shop47.call(this);if(this.shopTab!=4)return L;const G=this.G,B=this.gems().bag,buy=(n,c)=>[G.coin<c?'':'ga:gem:'+n,n+'번 뽑기 · '+c+'코인'];
+  shop(){const L=shop47.call(this);if(this.shopTab==5)return this.gachaEgg(L);if(this.shopTab!=4)return L;const G=this.G,B=this.gems().bag,buy=(n,c)=>[G.coin<c?'':'ga:gem:'+n,n+'번 뽑기 · '+c+'코인'];
     L.push({k:'S',t:'보석 뽑기'});L.push({k:'T',t:GEM.tier.map((x,i)=>x+' '+GACHA.gem[i]+'%').join(' · ')});L.push({k:'N',b:[buy(1,GACHA.one),buy(10,GACHA.ten)]});
+    const l=(this.gaLast||[]).filter(q=>q.gem);if(l.length){L.push({k:'S',t:'방금 나온 보석'});l.forEach(q=>L.push({k:'P',gem:q.gem,t:gemName(q.gem),d:gemSay(q.gem),b:[]}))}
     GEM_SHOP.forEach((c,t)=>{L.push({k:'S',t:GEM.tier[t]+' 보석'});GEM_K.forEach(k=>{const q=k+':'+t;L.push({k:'P',gem:q,t:gemName(q),d:gemSay(q)+'\n가진 것 '+(B[q]||0)+'개',b:[[G.coin<c?'':'gems:'+q,G.coin<c?(c-G.coin)+' 코인 모자라요':'사기 ('+c+')']]})})});return L},
-  shopDo(w){const G=this.G;if(w.indexOf('ga:gem:')==0){const s=this.gachaDo(w);if(this.gaFx)this.gaFx.back='shop';return s}if(w.indexOf('gems:')==0){const q=w.slice(5),c=GEM_SHOP[gemT(q)];if(!c||!GEM.k[q.split(':')[0]])return'';if(G.coin<c)return'코인이 모자라요';G.coin-=c;this.gemAdd(q,1);this.ding('ask');return gemName(q)+'을 샀어요. 보석 창에서 끼울 수 있어요'}return shopDo47.call(this,w)},
+  shopDo(w){const G=this.G;if(w.indexOf('ga:')==0)return this.gachaDo(w);if(w.indexOf('gems:')==0){const q=w.slice(5),c=GEM_SHOP[gemT(q)];if(!c||!GEM.k[q.split(':')[0]])return'';if(G.coin<c)return'코인이 모자라요';G.coin-=c;this.gemAdd(q,1);this.ding('ask');return gemName(q)+'을 샀어요. 보석 창에서 끼울 수 있어요'}return shopDo47.call(this,w)},
   // 보석 합치기 장면: 세 칸의 보석이 돌다가 가운데로 빨려 들어가고, 증기가 뿜으며 새 보석이 나온다. n은 합친 횟수(여러 번이면 가장 좋은 것만 보여 준다)
   gemShow(mats,to,n){const r=gemT(to);this.gaFx={t:0,k:'merge',mats,L:[{r,gem:to}],top:r,n,go:2.7,T:4.9,back:'gem'};this.ding('fzScan');return this.phone?'':'#close'},
   // ---- 뽑기 ----
@@ -5566,32 +5572,28 @@ Object.assign(World.prototype,{
       if(kind=='egg'){let r=gaRoll(GACHA.egg);if(M.n>=GACHA.pity&&r<3)r=R()*(GACHA.egg[3]+GACHA.egg[4])<GACHA.egg[4]?4:3;if(r>=3)M.n=0;else M.n++;const i=this.gaEgg(r);M.box.push({ind:i,r});M.eggs++;L.push({r,ind:i});if(r>=3&&this.snap)this.snap(i,-1,false,'뽑기로 만난 '+RN[r]+' 알')}
       else{const r=gaRoll(GACHA.gem),c=pick(GEM_K)+':'+r;this.gemAdd(c,1);M.gems++;L.push({r,gem:c})}}
     this.dirty=true;return L},
-  gachaTab(){return this.gaT=='gem'?'gem':'egg'},
-  gacha(){const G=this.G,M=this.ga(),k=this.gachaTab(),L=[],egg=k=='egg',B=M.box,full=n=>egg&&B.length+n>GACHA.box,buy=(n,c)=>[G.coin<c||full(n)?'':'ga:'+k+':'+n,n+'번 뽑기 · '+c+'코인'];
-    L.push({k:'N',b:[[egg?'':'tab:egg','알 뽑기'],[egg?'tab:gem':'','보석 뽑기']]});
-    L.push({k:'S',t:(egg?'알 뽑기':'보석 뽑기')+' · 코인 '+G.coin});const P=GACHA[k],nm=egg?RN:GEM.tier;L.push({k:'T',t:nm.map((x,i)=>x+' '+P[i]+'%').join(' · ')});
-    if(egg)L.push({k:'T',t:'늦어도 '+(GACHA.pity+1-M.n)+'번째 알은 전설 이상이에요.'});L.push({k:'N',b:[buy(1,GACHA.one),buy(10,GACHA.ten)]});
-    if(G.coin<GACHA.one)L.push({k:'T',t:'코인이 모자라요. 오늘의 할 일과 탐험으로 모을 수 있어요.'});else if(full(1))L.push({k:'T',t:'알이 가득 찼어요. 아래에서 자리를 비워 주세요.'});
-    if(!egg){const l=(this.gaLast||[]).filter(q=>q.gem);if(l.length){L.push({k:'S',t:'방금 나온 보석'});l.forEach(q=>L.push({k:'P',gem:q.gem,t:gemName(q.gem),d:gemSay(q.gem),b:[]}))}return L}
-    L.push({k:'S',t:'뽑은 알 '+B.length+' / '+GACHA.box});if(!B.length){L.push({k:'T',t:'뽑은 알은 여기에 모여요. 바구니로 옮기면 키울 수 있어요.'});return L}
-    const low=[0,1].filter(r=>B.some(q=>q.r==r));if(low.length)L.push({k:'N',b:low.map(r=>['ga:all:'+r,RN[r]+' 알 모두 보내기 · +'+B.filter(q=>q.r==r).length*GACHA.back[r]+'코인'])});const room=G.eggs.length<BASKET;
-    B.map((q,i)=>[q,i]).sort((a,b)=>b[0].r-a[0].r||b[1]-a[1]).forEach(([q,i])=>{const b=[[room?'ga:put:'+i:'',room?'바구니로':'바구니가 가득']];if(q.r<3)b.push(['ga:free:'+i,'보내기 · +'+GACHA.back[q.r]+'코인']);L.push({k:'P',s:spriteOf(q.ind,-1,false),t:RN[q.r]+' 알',d:nameOf(q.ind),b})});return L},
-  gachaDo(w){const G=this.G,M=this.ga(),v=w.split(':');if(v[0]=='tab'){this.gaT=v[1];return''}
-    if(v[1]=='egg'||v[1]=='gem'){const n=v[2]=='10'?10:1,c=n>1?GACHA.ten:GACHA.one;if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';if(G.coin<c)return'코인이 모자라요';if(v[1]=='egg'&&M.box.length+n>GACHA.box)return'뽑은 알이 가득 찼어요';
-      G.coin-=c;const L=this.gachaPull(v[1],n),top=L.reduce((a,q)=>Math.max(a,q.r),0),go=v[1]=='egg'?GACHA.start+top*GACHA.gap+.7:3;this.gaLast=L;this.gaFx={t:0,k:v[1],L,top,go,T:go+(n>1?4:2.8),back:'gacha'};this.ding('gaDrop');return this.phone?'':'#close'}
-    const q=M.box[+v[2]];
-    if(v[1]=='put'){if(!q)return'';if(G.eggs.length>=BASKET)return'바구니가 가득 찼어요';M.box.splice(+v[2],1);this.enroll(q.ind,-1,false,[]);this.store({ind:q.ind});this.dirty=true;return'알을 바구니에 넣었어요'}
-    if(v[1]=='free'){if(!q||q.r>2)return'';M.box.splice(+v[2],1);G.coin+=GACHA.back[q.r];this.dirty=true;return'알을 바다로 보냈어요. 코인 +'+GACHA.back[q.r]}
-    if(v[1]=='all'){const r=+v[2];if(r>1)return'';const n=M.box.filter(q=>q.r==r).length;M.box=M.box.filter(q=>q.r!=r);G.coin+=n*GACHA.back[r];this.dirty=true;return n+'개를 바다로 보냈어요. 코인 +'+n*GACHA.back[r]}return''},
+  // 상점의 '알 뽑기' 갈래
+  gachaEgg(L){const G=this.G,M=this.ga(),B=M.box,full=n=>G.eggs.length+n>BASKET,buy=(n,c)=>[G.coin<c||full(n)?'':'ga:egg:'+n,n+'번 뽑기 · '+c+'코인'];
+    L.push({k:'S',t:'알 뽑기'});L.push({k:'T',t:RN.map((x,i)=>x+' '+GACHA.egg[i]+'%').join(' · ')});
+    L.push({k:'T',t:'늦어도 '+(GACHA.pity+1-M.n)+'번째 알은 전설 이상이에요.'});L.push({k:'N',b:[buy(1,GACHA.one),buy(10,GACHA.ten)]});
+    if(G.coin<GACHA.one)L.push({k:'T',t:'코인이 모자라요. 오늘의 할 일과 탐험으로 모을 수 있어요.'});else if(full(1))L.push({k:'T',t:"바구니가 가득 찼어요. '아이와 알'에서 자리를 비워 주세요."});
+    L.push({k:'S',t:'뽑은 알은 바구니로 · '+G.eggs.length+' / '+BASKET});L.push({k:'T',t:"'아이와 알'에서 키우거나, 합성하거나, 보내고 코인을 받아요."+(B.length?' 자리가 나면 기다리는 알 '+B.length+'개도 들어가요.':'')});if(!this.phone)L.push({k:'N',b:[['ga:nest','아이와 알 보러 가기']]});
+    const l=(this.gaLast||[]).filter(q=>q.ind);if(l.length){L.push({k:'S',t:'방금 나온 알'});l.forEach(q=>L.push({k:'P',s:spriteOf(q.ind,-1,false),t:RN[q.r]+' 알',d:nameOf(q.ind),b:[]}))}return L},
+  // 뽑은 알을 바구니로 옮긴다(예전에 따로 모아 둔 알도)
+  gaMove(){const B=this.ga().box,E=this.G.eggs;let n=0;while(B.length&&E.length<BASKET){const q=B.shift();this.enroll(q.ind,-1,false,[]);this.store({ind:q.ind});E[E.length-1].ga=q.r;n++}if(n)this.dirty=true;return n},
+  gachaDo(w){const G=this.G,M=this.ga(),v=w.split(':');
+    if(v[1]=='egg'||v[1]=='gem'){const n=v[2]=='10'?10:1,c=n>1?GACHA.ten:GACHA.one;if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';if(G.coin<c)return'코인이 모자라요';if(v[1]=='egg'&&G.eggs.length+n>BASKET)return'바구니에 자리가 모자라요';
+      G.coin-=c;const L=this.gachaPull(v[1],n),mv=this.gaMove(),top=L.reduce((a,q)=>Math.max(a,q.r),0),go=v[1]=='egg'?GACHA.start+top*GACHA.gap+.7:3;this.gaLast=L;this.gaFx={t:0,k:v[1],L,top,go,T:go+(n>1?4:2.8),back:'shop'};this.ding('gaDrop');return this.phone?'':'#close'}
+    if(v[1]=='nest'&&!this.phone){this.reopen='basket';return'#close'}return''},
   // 건너뛰기: 바로 결과로
   gaSkip(){const F=this.gaFx;if(F&&F.t<F.go)F.t=F.go-.001;else if(F)F.t=F.T},
   click(w){if(this.gaFx&&w=='hitpearl'){this.gaSkip();return}return click47.call(this,w)},
   gaC(){return[(this.W||800)/2,(this.H||600)*.42]},
   step(dt,e,fast){if(this.gaPearl!==undefined){this.pearl=this.gaPearl;this.gaPearl=undefined}step47.call(this,dt,e,fast);
-    this.quT=(this.quT||0)-dt;if(this.quT<=0){this.quT=5;this.G.tank.forEach(q=>{if(q.out&&!q.out.n&&Date.now()>=q.out.e){q.out.n=1;this.dirty=true;this.note(nameOf(q.ind,q.neo)+' 탐험에서 돌아왔어요. 선물을 받아 주세요')}})}
+    this.quT=(this.quT||0)-dt;if(this.quT<=0){this.quT=5;const mv=this.gaMove();if(mv)this.note('뽑은 알 '+mv+'개가 바구니로 들어왔어요');this.G.tank.forEach(q=>{if(q.out&&!q.out.n&&Date.now()>=q.out.e){q.out.n=1;this.dirty=true;this.note(nameOf(q.ind,q.neo)+' 탐험에서 돌아왔어요. 선물을 받아 주세요')}})}
     const F=this.gaFx;if(!F)return;const t0=F.t;F.t+=dt;const at=x=>t0<x&&F.t>=x;
     if(F.k=='egg'){if(at(.9))this.ding('gaUp');for(let r=1;r<=F.top;r++)if(at(GACHA.start+r*GACHA.gap)&&F.t<F.go+.2)this.ding('gaRank')}else if(F.k=='forge'){F.hits.forEach((h,i)=>{if(at(h)){this.ding('fgHit');const J=this.fxs();J.shake=Math.max(J.shake,(i==F.hits.length-1?5:3)+F.lv*2)}});if(at(F.go+.14)&&F.how!='same'&&F.how!='down'){const J=this.fxs();J.shake=Math.max(J.shake,F.how=='ok'?6+F.lv*4:12)}if(F.lv&&at(F.hits[F.hits.length-1]+.25))this.ding('gaUp')}else if(F.k=='merge'){if(at(.5))this.ding('fzMix');if(at(F.go-.35))this.ding('fzSteam')}else{if(at(.7)||at(1.3)||at(1.9))this.ding('gaClam')}
-    if(at(F.go)&&F.k=='forge'){this.ding(F.how=='ok'?F.lv?'evolve':'hatch':'fgBad');const c=this.gaC();if(F.how=='ok')this.blast(c[0],c[1],[['#9ad8ff','#c08cff','#ffcd40','#ff6ad0'][F.lv],'#ffffff','#9af0f8'],1+F.lv*.4);this.note('보석 강화: '+F.say)}
+    if(at(F.go)&&F.k=='forge'){this.ding(F.how=='ok'?F.lv?'evolve':'hatch':'fgBad');const c=this.gaC();if(F.how=='ok')this.blast(c[0],c[1],[['#9ad8ff','#c08cff','#ffcd40','#ff6ad0'][F.lv],'#ffffff','#9af0f8'],1+F.lv*.4);this.note((F.what||'보석')+' 강화: '+F.say)}
     else if(at(F.go)){this.ding('hatch');const c=this.gaC();this.blast(c[0],c[1],[GACHA.col[F.top],'#ffffff','#ffcd40'],F.top>2?1.6:1);const b=F.L.find(q=>q.r==F.top);this.note(F.k=='egg'?RN[F.top]+' 알을 뽑았어요! '+nameOf(b.ind)+(F.L.length>1?' (모두 '+F.L.length+'개)':''):F.k=='merge'?'보석을 '+(F.n>1?F.n+'번 ':'')+'합쳐서 '+gemName(b.gem)+'이 나왔어요!':gemName(b.gem)+'을 뽑았어요!'+(F.L.length>1?' (모두 '+F.L.length+'개)':''))}
     // 끝나면 보던 창을 다시 연다. 그사이 타자를 치고 있으면 방해하지 않는다
     if(F.t>F.T){this.gaFx=null;if(F.back&&!e.typing)this.reopen=F.back;return}
@@ -5638,10 +5640,11 @@ Object.assign(World.prototype,{
   // ---- 보석 강화(컴퓨터판만) ----
   forgeSel(){const M=this.gems(),s=this.fgS||'',on=s[0]=='o',c=on?M.on[+s.slice(1)]:s.slice(1);if(!c||!on&&!M.bag[c]){this.fgS='';return null}return{c,on,i:+s.slice(1)}},
   forgeCost(c){const M=this.ga(),t=gemT(c),p=gemP(c),all=Math.round(FORGE.coin[t]*(1+FORGE.step*p)),d=this.fgD===false?0:Math.min(M.dust,Math.floor(all/2/FORGE.worth));return{all,dust:d,coin:all-d*FORGE.worth}},
-  forge(){const G=this.G,M=this.gems(),K=this.ga(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),q=this.forgeSel();
+  forge(){const G=this.G,M=this.gems(),K=this.ga(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),q=this.forgeSel(),ch=this.fgTab=='charm';
+    L.push({k:'N',b:[[ch?'tab:gem':'','보석 강화'],[ch?'':'tab:charm','화석 부적 강화']]});if(ch)return L.concat(this.charm(true));
     S('보석 강화 · 코인 '+G.coin+' · 보석 가루 '+K.dust);
     if(!q)T('아래에서 강화할 보석을 골라 주세요. 한 단계마다 힘이 10%씩 늘고, +10이면 두 배가 돼요.');
-    else{const p=gemP(q.c),c=this.forgeCost(q.c),n=p+1,done=p>=FORGE.max,ok=Math.round(FORGE.ok[p]*100);
+    else{const p=gemP(q.c),c=this.forgeCost(q.c),n=p+1,done=p>=FORGE.max,ok=Math.round(this.fgOk(p)*1000)/10;
       const lose=n<4?'실패하면 코인만 잃어요.':n<7?'실패하면 한 단계 내려가요.':'실패하면 한 단계 내려가고, 실패 10번 중 1번은 보석이 깨져요.';
       T(done?'끝까지 강화했어요! 이보다 더 셀 수는 없어요.':'+'+n+' 성공 확률 '+ok+'% · '+(ok==100?'꼭 성공해요.':lose));
       L.push({k:'P',gem:q.c,t:gemName(q.c),d:gemSay(q.c)+(done?'':'\n성공하면 +'+gemPow(gemMk(q.c,n))+'%'),b:done?[]:[[G.coin<c.coin?'':n>=7?'fg:risk':'fg:go',G.coin<c.coin?'코인이 모자라요':'강화 · '+c.coin+'코인'+(c.dust?' + 가루 '+c.dust:'')],['fg:dust','가루 쓰기: '+(this.fgD===false?'끔':'켬')],['fg:fx','강화 장면: '+(K.nofx?'끔':'켬')]]});
@@ -5650,17 +5653,18 @@ Object.assign(World.prototype,{
     const l=gemList(M.bag);S('보석 가방');T('필요 없는 보석을 갈면 가루가 나와요. 가루 하나가 강화 코인 '+FORGE.worth+'개를 대신하고, 값의 절반까지 넣을 수 있어요.');
     const low=[0,1].filter(t=>l.some(c=>gemT(c)==t&&!gemP(c)));if(low.length)L.push({k:'N',b:low.map(t=>['fg:all:'+t,GEM.tier[t]+' 모두 갈기 · 가루 +'+l.filter(c=>gemT(c)==t&&!gemP(c)).reduce((s,c)=>s+M.bag[c],0)*FORGE.dust[t]])});
     l.forEach(c=>L.push({k:'P',gem:c,t:gemName(c)+' ×'+M.bag[c],d:gemSay(c),b:[[this.fgS=='b'+c?'':'fg:sel:b'+c,this.fgS=='b'+c?'고른 보석':'고르기'],['fg:grind:'+c,'1개 갈기 · 가루 +'+FORGE.dust[gemT(c)]]]}));return L},
-  forgeDo(w){const G=this.G,M=this.gems(),K=this.ga(),v=w.split(':'),rest=v.slice(2).join(':');if(this.phone)return'';
+  forgeDo(w){const G=this.G,M=this.gems(),K=this.ga(),v=w.split(':'),rest=v.slice(2).join(':');if(this.phone)return'';if(v[0]=='tab'){this.fgTab=v[1];return''}if(v[0]=='ch')return this.charmDo(w);
     if(v[1]=='sel'){this.fgS=rest;this.fgR='';return''}if(v[1]=='fx'){K.nofx=K.nofx?0:1;this.dirty=true;return''}if(v[1]=='dust'){this.fgD=this.fgD===false;return''}
     if(v[1]=='grind'){if(!M.bag[rest])return'';const n=FORGE.dust[gemT(rest)];this.gemAdd(rest,-1);K.dust+=n;this.ding('pop');return'가루 '+n+'개가 나왔어요'}
     if(v[1]=='all'){const t=+v[2];if(!(t<2))return'';let n=0;gemList(M.bag).forEach(c=>{if(gemT(c)==t&&!gemP(c)){n+=M.bag[c]*FORGE.dust[t];this.gemAdd(c,-M.bag[c])}});K.dust+=n;if(n)this.ding('pop');return n?'가루 '+n+'개가 나왔어요':''}
     if(v[1]!='go'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const q=this.forgeSel();if(!q)return'보석을 먼저 골라 주세요';const p=gemP(q.c),n=p+1;if(p>=FORGE.max)return'끝까지 강화했어요';if(n>=7&&v[1]!='risk')return'';const c=this.forgeCost(q.c);if(G.coin<c.coin)return'코인이 모자라요';
-    G.coin-=c.coin;K.dust-=c.dust;K.up++;let to,s,how='ok',snd=n>6?'evolve':'fgHit';if(R()<FORGE.ok[p]){to=gemMk(q.c,n);K.best=Math.max(K.best||0,n);s='성공! 이제 '+gemName(to)+'예요'.replace('예요',[2,4,5,9].indexOf(n)>=0?'예요':'이에요')}
-    else{snd='fgBad';how=n<4?'same':'down';if(n<4){to=q.c;s='실패했어요. 보석은 그대로예요'}else if(n>=7&&R()<FORGE.crack){to=null;how='crack';K.crack++;s='보석이 깨졌어요... 가루 '+FORGE.dust[gemT(q.c)]+'개가 남았어요';K.dust+=FORGE.dust[gemT(q.c)]}else{to=gemMk(q.c,p-1);s='실패했어요. +'+(p-1)+(p==4||p==7?'으로':'로')+' 내려갔어요'}}
+    G.coin-=c.coin;K.dust-=c.dust;K.up++;let to,s,how='ok',snd=n>6?'evolve':'fgHit';if(R()<this.fgOk(p)){to=gemMk(q.c,n);K.best=Math.max(K.best||0,n);s='성공! 이제 '+gemName(to)+'예요'.replace('예요',[2,4,5,9].indexOf(n)>=0?'예요':'이에요')}
+    else{snd='fgBad';how=n<4?'same':'down';if(n<4){to=q.c;s='실패했어요. 보석은 그대로예요'}else if(n>=7&&R()<FORGE.crack&&!(R()<CH_UP.guard)){to=null;how='crack';K.crack++;s='보석이 깨졌어요... 가루 '+FORGE.dust[gemT(q.c)]+'개가 남았어요';K.dust+=FORGE.dust[gemT(q.c)]}else{to=gemMk(q.c,p-1);s='실패했어요. +'+(p-1)+(p==4||p==7?'으로':'로')+' 내려갔어요'}}
     if(q.on){if(to)M.on[q.i]=to;else{M.on.splice(q.i,1);this.fgS=''}}else{this.gemAdd(q.c,-1);if(to){this.gemAdd(to,1);this.fgS='b'+to}else this.fgS=''}
     this.gemSum();this.dirty=true;this.fgR=s;if(K.nofx){this.ding(snd);return s}
     // 장면: 높은 단계일수록 망치질이 늘고 뜸을 들인다
-    const lv=n>=10?3:n>=7?2:n>=5?1:0,go=[1.2,2.1,2.9,3.8][lv];this.gaFx={t:0,k:'forge',L:[{r:gemT(q.c),gem:to||q.c}],top:gemT(q.c),c:q.c,to,how,n,lv,snd,say:s,hits:[[.45,.8],[.45,.85,1.25],[.45,.85,1.2,1.5],[.45,.85,1.2,1.5,1.75,1.95]][lv],go,T:go+(how=='ok'?[1.7,2.2,2.9,4.6][lv]:1.9),back:'forge'};return'#close'},
+    return this.fgScene({c:q.c,to,how,n,snd,say:s,top:gemT(q.c)})},
+  fgScene(o){const n=o.n,how=o.how,lv=n>=10?3:n>=7?2:n>=5?1:0,go=[1.2,2.1,2.9,3.8][lv];this.gaFx=Object.assign({t:0,k:'forge',L:[{r:o.top,gem:o.to||o.c}],lv,hits:[[.45,.8],[.45,.85,1.25],[.45,.85,1.2,1.5],[.45,.85,1.2,1.5,1.75,1.95]][lv],go,T:go+(how=='ok'?[1.7,2.2,2.9,4.6][lv]:1.9),back:'forge'},o);return'#close'},
   // 강화 장면 그리기. lv 0: +1~4, 1: +5~6 더 화려하게, 2: +7~9 매우 화려하게, 3: +10 아주 영롱하게(무지개)
   forgeArt(L,F,{poly,show,cx,cy,t,rain,end}){const{go,lv,hits,n}=F,col=lv>2?rain:['#9ad8ff','#c08cff','#ffcd40'][lv],hue=x=>lv>2?rainOf(md(x+t*.35,1)):x%.5<.25?col:'#ffffff',a0=Math.min(1,t/.25)*end,star=(x,y,z,c,a)=>L.push(['s',x,y,z,c,a]),glow=(x,y,r,c,a)=>L.push(['g',x,y,r,c,a]),spike=(x,y,r,n,c,a,o)=>{const p=[];for(let i=0;i<n*2;i++){const q=o+i*PI/n,z=i%2?r*.34:r*(.72+.28*ab(Math.sin(i*7.3)));p.push([x+Math.cos(q)*z,y+Math.sin(q)*z])}poly(p,c,a)},ring=(r,w,c,a)=>L.push(['o',cx,cy,r,w,c,a]),ray=(a,len,w,c,al)=>L.push(['r',cx,cy,a,len,w,c,al]);
     const anvil=(y,a)=>{poly([[cx-62,y],[cx+62,y],[cx+52,y+15],[cx+20,y+17],[cx+22,y+34],[cx+44,y+44],[cx-44,y+44],[cx-22,y+34],[cx-20,y+17],[cx-52,y+15]],INK,a);poly([[cx-59,y+2],[cx+59,y+2],[cx+50,y+13],[cx-50,y+13]],'#8ea0b6',a);poly([[cx-59,y+2],[cx+59,y+2],[cx+58,y+5],[cx-58,y+5]],'#e2eaf2',a);poly([[cx-18,y+15],[cx+18,y+15],[cx+20,y+34],[cx-20,y+34]],'#56667c',a);poly([[cx-20,y+34],[cx+20,y+34],[cx+38,y+42],[cx-38,y+42]],'#6d7f96',a)};
@@ -5692,9 +5696,9 @@ Object.assign(World.prototype,{
       glow(cx,cy,60+lv*7+6*Math.sin(t*6),col,1.5*a);show({gem:F.to},cx,cy,(1.3+lv*.08)*(u<.14?1+(1.1+lv*.35)*(1-u/.14):1-.22*Math.max(0,1-(u-.14)*7))+.05*Math.sin(t*5),a);
       for(let i=0;i<6+lv*9;i++){const q=t*(i%2?.9:-.6)+i*2.399,r=60+(i%4)*(14+lv*7),Y=cy+Math.sin(q)*r*.92;if(Y<cy+78||Y>cy+150+lv*4)star(cx+Math.cos(q)*r,Y,3+(i%3)*1.5+lv*.6,hue(i*.11),a*(.45+.55*ab(Math.sin(t*4+i))))}
       if(lv)for(let i=0;i<lv*14;i++){const w=md(u*.45+i*.071,1);L.push(['d',cx+Math.sin(i*5.1)*(120+lv*25)+Math.sin(t*3+i)*6,cy-150+w*300,3+i%3,hue(i*.17),a*(1-w)*.9])}
-      say(cy+102+lv*3,26+lv*5,col,(lv>2?'전설의 +10 완성!':'+'+n+' 성공!'));say(cy+133+lv*6,18,'#23476f',gemSay(F.to))}
-    else if(F.how=='crack'){const P=GEM.k[F.c.split(':')[0]][3];if(u<.3)glow(cx,cy,200,'#ff5a6a',3.4*(1-u/.3));if(u<.22){spike(cx,cy,190*(.6+u*3),13,'#ff5a6a',1-u/.22,.3);spike(cx,cy,115*(.6+u*3),13,'#ffffff',1-u/.22,.3)}if(u<.55)ring(30+u*330,10*(1-u/.55)+1,'#ff8a96',1-u/.55);for(let i=0;i<18;i++){const q=i*2.399,v=70+i%5*26,x=cx+Math.cos(q)*v*u*1.3,y=cy+Math.sin(q)*v*u-40*u+150*u*u,z=5+i%4*3,o=t*5+i;poly([0,1,2].map(k=>[x+Math.cos(o+k*2.1)*z,y+Math.sin(o+k*2.1)*z]),P[i%4],Math.max(0,1-u/1.5)*end)}anvil(cy+34,a);say(cy+104,24,'#ff5a6a','보석이 깨졌어요...');say(cy+132,16,'#5f7896','가루 '+FORGE.dust[gemT(F.c)]+'개가 남았어요')}
-    else{if(u<.25)glow(cx,cy,130,'#8fa0b4',2.6*(1-u/.25));anvil(cy+34,a);show({gem:F.to},cx+Math.sin(u*40)*6*Math.max(0,1-u*2),cy,1,a);for(let i=0;i<7;i++){const w=clamp(u-i*.05,0,1.4);if(w>0)glow(cx+(i-3)*17,cy+10-w*60,12+w*16,'#7c8ba0',1.5*Math.max(0,1-w/1.4)*end)}say(cy+104,24,'#7d92aa','실패...');say(cy+132,16,'#5f7896',F.how=='same'?'보석은 그대로예요':'+'+(n-1)+' → '+(n>2?'+'+(n-2):'0'))}},
+      say(cy+102+lv*3,26+lv*5,col,(lv>2?'전설의 +10 완성!':'+'+n+' 성공!'));say(cy+133+lv*6,18,'#23476f',F.sub||gemSay(F.to))}
+    else if(F.how=='crack'){const P=F.pal||GEM.k[F.c.split(':')[0]][3];if(u<.3)glow(cx,cy,200,'#ff5a6a',3.4*(1-u/.3));if(u<.22){spike(cx,cy,190*(.6+u*3),13,'#ff5a6a',1-u/.22,.3);spike(cx,cy,115*(.6+u*3),13,'#ffffff',1-u/.22,.3)}if(u<.55)ring(30+u*330,10*(1-u/.55)+1,'#ff8a96',1-u/.55);for(let i=0;i<18;i++){const q=i*2.399,v=70+i%5*26,x=cx+Math.cos(q)*v*u*1.3,y=cy+Math.sin(q)*v*u-40*u+150*u*u,z=5+i%4*3,o=t*5+i;poly([0,1,2].map(k=>[x+Math.cos(o+k*2.1)*z,y+Math.sin(o+k*2.1)*z]),P[i%4],Math.max(0,1-u/1.5)*end)}anvil(cy+34,a);say(cy+104,24,'#ff5a6a',(F.what?josa(F.what,'이','가'):'보석이')+' 깨졌어요...');say(cy+132,16,'#5f7896','가루 '+(F.dust||FORGE.dust[gemT(F.c)])+'개가 남았어요')}
+    else{if(u<.25)glow(cx,cy,130,'#8fa0b4',2.6*(1-u/.25));anvil(cy+34,a);show({gem:F.to},cx+Math.sin(u*40)*6*Math.max(0,1-u*2),cy,1,a);for(let i=0;i<7;i++){const w=clamp(u-i*.05,0,1.4);if(w>0)glow(cx+(i-3)*17,cy+10-w*60,12+w*16,'#7c8ba0',1.5*Math.max(0,1-w/1.4)*end)}say(cy+104,24,'#7d92aa','실패...');say(cy+132,16,'#5f7896',F.how=='same'?(F.what||'보석')+'은 그대로예요':'+'+(n-1)+' → '+(n>2?'+'+(n-2):'0'))}},
   // ---- 탐험: 다 키운 수족관 아이를 보내면 몇 시간 뒤 코인과 보석을 가져온다 ----
   questCan(q){return!q.out&&(q.neo||q.g>=Math.min(2,this.top(q)))},questPay(q,h){return Math.round(QUEST.coin[h]*(1+.1*rankOf(q.ind,q.neo)))},
   questText(){const n=this.G.tank.filter(gaOut),d=n.filter(q=>Date.now()>=q.out.e).length;return'탐험'+(d?' · 선물 '+d:n.length?' '+n.length+' / '+QUEST.slots:'')},
@@ -5716,6 +5720,80 @@ Object.assign(World.prototype,{
 BADGES.push({t:'뽑기와 탐험'},
   {id:'ga100',name:'단골 손님',d:'뽑기 100번 하기',n:100,f:w=>w.G.luck?w.G.luck.eggs+w.G.luck.gems:0,m:2,g:'star',coin:TIERS[2][3]},
   {id:'trip30',name:'탐험 대장',d:'탐험 30번 다녀오기',n:30,f:w=>w.G.luck?w.G.luck.trip:0,m:2,g:'star',coin:TIERS[2][3]});
+
+// 화석 부적(2026-12-22): 바다에 가라앉는 것을 줍는다(컴퓨터판만). 하나만 찬다
+// 등급은 능력 개수를 정한다(노말 1 ~ 신화 5). 능력과 수치는 최저~최고 사이에서 무작위. 강화하면 +3, +6, +9에서 크게 오른다
+const CHARM={tier:['노말','레어','에픽','전설','신화'],odds:[60,27,10,2.7,.3],cost:1000,max:30,day:5,gap:[1800,3600],
+  up:[0,.03,.06,.2,.23,.26,.45,.48,.51,.8,1],
+  look:['암모나이트','삼엽충','상어 이빨','호박','물고기 뼈'],
+  // 능력: [이름, 최저, 최고, 간격]
+  o:{coin:['버는 코인',3,15,1],forge:['강화 성공',.5,3,.5],guard:['깨짐 막기',5,25,1],quest:['탐험 보상',5,25,1],hatch:['알 깨우기',3,15,1],gem:['보석 찾기',5,25,1],dig:['화석 찾기',5,25,1]}};
+const CH_K=Object.keys(CHARM.o),CH_UP={};CH_K.forEach(k=>CH_UP[k]=0);   // 지금 찬 부적의 힘(0~1)
+const chR1=x=>Math.round(x*10)/10,chName=c=>CHARM.tier[c.r]+' '+CHARM.look[c.f]+' 부적'+(c.p?' +'+c.p:''),chCode=(c,p)=>'ch:'+c.f+':'+c.r+':'+(p==null?c.p:p),chPow=(c,q,p)=>chR1(q[1]*(1+CHARM.up[p==null?c.p:p]));
+const chSay=c=>c.o.map(q=>{const d=CHARM.o[q[0]],m=1+CHARM.up[c.p];return(q[1]>=d[2]?'★ ':'')+d[0]+' +'+chPow(c,q)+'% ('+chR1(d[1]*m)+'~'+chR1(d[2]*m)+')'}).join('\n');
+const chMake=r=>{r=r==null?gaRoll(CHARM.odds):r;const l=CH_K.slice(),o=[];while(o.length<=r){const k=l.splice(Math.floor(R()*l.length),1)[0],d=CHARM.o[k];o.push([k,chR1(d[1]+Math.floor(R()*(Math.round((d[2]-d[1])/d[3])+1))*d[3])])}return{f:Math.floor(R()*CHARM.look.length),r,p:0,o}};
+Object.assign(ICON,{charm:['...kkk...','..k...k..','..k...k..','...kyk...','..kyyyk..','.kyowwyk.','kyowyyoyk','kyoyoyoyk','kyyoooyyk','.kyyyyyk.','..kkkkk..']});
+// ---- 부적 그림(56칸): 끈에 매단 둥근 돌에 화석. 테두리 색이 등급이다 ----
+const CH_ART=[['...aaaaa...','..abbbbba..','.abaaaaaba.','abaabbbaaba','abaabaabaab','abaababaaba','abaabbbbaba','.abaaaaaba.','..abbbbba..','...aaaaaa..','.........aa'],
+  ['...aaaaa...','..abbbbba..','.abababbba.','.aaaaaaaaa.','a.abbabba.a','.aaaaaaaaa.','a.abbabba.a','.aaaaaaaaa.','..abbabba..','...aabaa...','....aaa....'],
+  ['aaaaaaaaaaa','abbbbbbbbba','.aaaaaaaaa.','.abccccbba.','.abccbbbba.','..abccbba..','..abcbbba..','...abcba...','...abbba...','....aba....','.....a.....'],
+  ['...aaaaa...','..acccbba..','.accbbbbba.','.acbbabbba.','abbbaaabbba','abbabababba','abbbaaabbba','.abbabbbba.','.abbbbbbba.','..abbbbba..','...aaaaa...'],
+  ['...........','....a.a...a','.aa.a.a..aa','abbaa.a.aba','acbbaaaaaba','abbbbbbbbb.','abbbaaaaaba','abbaa.a.aba','.aa.a.a..aa','....a.a...a','...........']];
+const CH_COL=[['#6a4a2c','#c49a62','#f0d8a8'],['#3f4a50','#8c9a9a','#dbe4e0'],['#4a4d58','#a7a9b2','#f3f1e8'],['#8a4a10','#eaa030','#ffe39a'],['#4a3520','#8f7048','#fffaf0']],
+  CH_RIM=[['#6d6257','#a89a8a','#d6cbbd'],['#1f5aa8','#5aa8ff','#cfe6ff'],['#5a2f9e','#b37bff','#ecdcff'],['#9a6408','#ffcd40','#fff3b8'],['#b02a7a','#ff6ad0','#ffe0f5']];
+const charmPx=c=>{const v=c.split(':'),f=+v[1],r=+v[2],p=+v[3]||0,P=CH_COL[f],B=CH_RIM[r],px=new Array(N*N).fill(null),C=28,Y=31,set=(x,y,q)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<N&&y<N)px[y*N+x]=q},star=(x,y,k)=>{for(let i=-k;i<=k;i++){set(x+i,y,'#ffffff');set(x,y+i,'#ffffff')}};
+  for(let a=0;a<60;a++){const q=a*PI/30,x=C+Math.cos(q)*9,y=8+Math.sin(q)*7;for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]])set(x+i-.5,y+j-.5,a%6<3?'#8a4a34':'#c9785a')}
+  // 등급이 높으면 테두리에 장식이 붙는다
+  const n=[0,0,4,8,12][r];for(let k=0;k<n;k++){const a=k*2*PI/n-PI/2+PI/n;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(ab(i)+ab(j)<4)set(C+Math.cos(a)*20+i,Y+Math.sin(a)*20+j,ab(i)+ab(j)>2?INK:ab(i)+ab(j)<1?B[2]:B[1])}
+  for(let y=-20;y<=20;y++)for(let x=-20;x<=20;x++){const d=Math.hypot(x,y),l=(Math.cos(Math.atan2(y,x)+PI*.75)+1)/2;if(d<=19.6)set(C+x,Y+y,d>18.5||d>14.6&&d<=15.6?INK:d>15.6?l>.72?B[2]:l>.3?B[1]:B[0]:mix('#efe6d2','#b9a98c',clamp((x+y)/34+.45,0,1)))}
+  CH_ART[f].forEach((s,j)=>[...s].forEach((h,i)=>{if(h!='.')for(let a=0;a<2;a++)for(let b=0;b<2;b++)set(C-11+i*2+a,Y-11+j*2+b,P['abc'.indexOf(h)])}));
+  set(C-9,Y-15,B[2]);if(p>2)star(45,17,2);if(p>5)star(10,45,2);if(p>8){star(9,19,3);star(47,46,3)}return px};
+const step48=World.prototype.step,pay48=World.prototype.pay,prep48=World.prototype.prep,gather48=World.prototype.gather,questPay48=World.prototype.questPay,questDo48=World.prototype.questDo;
+Object.assign(World.prototype,{
+  prep(){prep48.call(this);this.charms()},
+  charms(){const G=this.G;if(!G.charm)G.charm={l:[],on:0,id:0,day:0,n:0,t:0,need:CHARM.gap[0],up:0,best:0};if(this.chOk!==G.charm)this.chSum();return G.charm},
+  chOn(){const M=this.G.charm;return M.on&&M.l.find(c=>c.id==M.on)||null},
+  chSum(){this.chOk=this.G.charm;CH_K.forEach(k=>CH_UP[k]=0);const c=this.phone?null:this.chOn();if(c)c.o.forEach(q=>CH_UP[q[0]]+=chPow(c,q)/100)},
+  chAdd(c){const M=this.charms();c.id=++M.id;M.l.push(c);this.dirty=true;return c},
+  // 강화 성공 확률(부적의 힘까지)
+  fgOk(p){return Math.min(1,FORGE.ok[p]+CH_UP.forge)},
+  step(dt,e,fast){step48.call(this,dt,e,fast);if(this.phone)return;const G=this.G,M=this.charms(),r=dt*(fast||1),a=G.me;
+    if(CH_UP.hatch>0){for(const q of this.everyone())if(q.g<0&&!q.stall&&!(q.away>0)&&q.gr<100)q.gr+=r*CH_UP.hatch/RULE.stage[0]*100;if(G.kid&&G.kid.g<0&&G.kid.gr<100)G.kid.gr+=r*CH_UP.hatch/RULE.stage[0]*100}
+    if(a.g<0||a.away>0)return;if(CH_UP.gem>0)this.gems().t+=dt*CH_UP.gem;if(CH_UP.dig>0&&G.nextFossil>0)G.nextFossil-=r*CH_UP.dig;
+    // 부적이 바다에 나타난다. 다른 볼거리가 있거나 타자를 치는 동안에는 기다린다
+    const d=dayNow();if(M.day!=d){M.day=d;M.n=0}if(M.n>=CHARM.day||M.l.length>=CHARM.max)return;M.t+=dt;
+    if(M.t<M.need||this.pearl||this.drake||this.serp||e.idle>=60||this.quiet(e)||this.flow||this.guest||this.show||this.gaFx||this.fuseFx)return;
+    M.t=0;M.need=CHARM.gap[0]+R()*(CHARM.gap[1]-CHARM.gap[0]);M.n++;this.dirty=true;this.pearl={x:this.W*(.2+R()*.6),y:90,t:0,k:'charm',ic:'charm'};this.ding('ask');this.tell(this.pearl.x,150,'부적이 떠내려와요!','#ffd35a',22,2.6)},
+  gather(self){const p=this.pearl;if(!p||p.k!='charm')return gather48.call(this,self);this.pearl=null;const c=this.chAdd(chMake()),col=GACHA.col[c.r];this.blast(p.x,p.y,[col,'#ffffff','#ffcd40'],1+c.r*.25);this.tell(p.x,Math.max(60,p.y-70),chName(c)+'!',col,22+c.r*3,2.8);this.ding(c.r>2?'evolve':'ask');this.note((self?'아이가 부적을 주워 왔어요: ':'부적을 주웠어요: ')+chName(c)+' (능력 '+c.o.length+'개)')},
+  pay(n,why){if(n>0&&CH_UP.coin>0){this.chF=(this.chF||0)+n*CH_UP.coin;const x=Math.floor(this.chF+1e-6);this.chF-=x;n+=x}return pay48.call(this,n,why)},
+  questPay(q,h){return Math.round(questPay48.call(this,q,h)*(1+CH_UP.quest))},
+  questDo(w){const n=this.ga().trip,s=questDo48.call(this,w);if(this.ga().trip>n&&R()<CH_UP.quest){const g=pick(GEM_K)+':'+(R()<.2?1:0);this.gemAdd(g,1);return s+' 부적 덕분에 '+gemName(g)+'도 하나 더!'}return s},
+  // ---- 창 ----
+  // fg가 참이면 강화 창, 아니면 장비 창에 넣는다
+  charm(fg){const G=this.G,M=this.charms(),K=this.ga(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),on=this.chOn();
+    S('화석 부적 '+M.l.length+' / '+CHARM.max+' · 코인 '+G.coin);if(fg&&this.chR)T(this.chR);
+    T(on?'차고 있는 부적: '+chName(on):'부적은 하나만 찰 수 있어요. 마음에 드는 것을 골라 차 보세요.');
+    if(fg)T('강화는 한 번에 '+CHARM.cost+'코인. +3, +6, +9에서 힘이 크게 올라요(+10이면 두 배).');if(fg)T('실패하면 +4부터 한 단계 내려가고, +7부터는 실패 10번 중 1번은 깨져요.'+(CH_UP.guard>0?' (찬 부적이 깨짐을 '+chR1(CH_UP.guard*100)+'% 막아 줘요)':''));
+    L.push({k:'N',b:[fg?['ch:fx','강화 장면: '+(K.nofx?'끔':'켬')]:['ch:forge','부적 강화하러 가기']]});
+    if(!M.l.length)T('아직 부적이 없어요. 바다에 떠내려오는 부적을 눌러 주워 보세요.');
+    const rows=M.l.reduce((m,c)=>Math.max(m,c.o.length),1);M.l.slice().sort((a,b)=>(fg?(b.id==this.chL)-(a.id==this.chL):0)||(b.id==M.on)-(a.id==M.on)||b.r-a.r||b.p-a.p||a.id-b.id).forEach(c=>{const n=c.p+1,worn=c.id==M.on,b=[[worn?'ch:off':'ch:on:'+c.id,worn?'빼기':'차기']];
+      if(fg){if(c.p<FORGE.max)b.unshift([G.coin<CHARM.cost?'':(n>=7?'ch:risk:':'ch:up:')+c.id,G.coin<CHARM.cost?'코인이 모자라요':'+'+n+' 강화 · 성공 '+chR1(this.fgOk(c.p)*100)+'%']);
+      else b.unshift(['','끝까지 강화했어요'])}else b.push(worn?['','차고 있어요']:['ch:grind:'+c.id,'갈기 · 가루 +'+FORGE.dust[c.r]]);L.push({k:'P',gem:chCode(c),t:(worn?'✔ ':'')+chName(c),d:chSay(c)+'\n '.repeat(rows-c.o.length),b})});
+    if(fg)return L;S('부적이 나올 확률');T('알 깨우기, 보석 찾기, 화석 찾기는 그만큼 빨라져요. 탐험 보상은 코인이 늘고 가끔 보석을 하나 더 가져와요.');T(CHARM.tier.map((t,i)=>t+' '+CHARM.odds[i]+'% (능력 '+(i+1)+'개)').join(' · '));T('30분에서 1시간에 하나쯤, 하루 '+CHARM.day+'개까지 떠내려와요. ★은 가장 높은 수치예요.');return L},
+  charmDo(w){const G=this.G,M=this.charms(),K=this.ga(),v=w.split(':'),i=M.l.findIndex(c=>c.id==+v[2]),c=M.l[i];if(this.phone)return'';
+    if(v[1]=='forge'){this.fgTab='charm';this.reopen='forge';return'#close'}if(v[1]=='fx'){K.nofx=K.nofx?0:1;this.dirty=true;return''}
+    if(v[1]=='off'){M.on=0;this.chSum();this.dirty=true;this.ding('pop');return'부적을 뺐어요'}if(!c)return'';
+    if(v[1]=='on'){M.on=c.id;this.chSum();this.dirty=true;this.ding('pop');return chName(c)+'을 찼어요'.replace('을',c.p&&[2,4,5,9].indexOf(c.p)>=0?'를':'을')}
+    if(v[1]=='grind'){if(c.id==M.on)return'';M.l.splice(i,1);K.dust+=FORGE.dust[c.r];this.dirty=true;this.ding('pop');return'보석 가루 '+FORGE.dust[c.r]+'개가 나왔어요'}
+    if(v[1]!='up'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const p=c.p,n=p+1;if(p>=FORGE.max||n>=7&&v[1]!='risk')return'';if(G.coin<CHARM.cost)return'코인이 모자라요';
+    G.coin-=CHARM.cost;M.up++;const c0=chCode(c);let how='ok',to,s,sub;this.chL=c.id;
+    if(R()<this.fgOk(p)){c.p=n;M.best=Math.max(M.best,n);const big=n%3==0||n==10;s='성공! 이제 +'+n+([2,4,5,9].indexOf(n)>=0?'예요':'이에요')+(big?'. 힘이 크게 올랐어요!':'');sub='힘 +'+Math.round(CHARM.up[p]*100)+'% → +'+Math.round(CHARM.up[n]*100)+'%'}
+    else if(n<4){how='same';s='실패했어요. 부적은 그대로예요'}
+    else if(n>=7&&R()<FORGE.crack&&!(R()<CH_UP.guard)){how='crack';M.l.splice(i,1);if(M.on==c.id)M.on=0;this.chL=0;K.dust+=FORGE.dust[c.r];s='부적이 깨졌어요... 보석 가루 '+FORGE.dust[c.r]+'개가 남았어요'}
+    else{how='down';c.p=p-1;s='실패했어요. +'+c.p+([3,6].indexOf(c.p)>=0?'으로':'로')+' 내려갔어요'}
+    to=how=='crack'?null:chCode(c);this.chSum();this.dirty=true;this.chR=s;const snd=how=='ok'?n>6?'evolve':'fgHit':'fgBad';if(K.nofx){this.ding(snd);return s}
+    return this.fgScene({c:c0,to,how,n,snd,say:s,top:c.r,back:'forge',what:'부적',sub,pal:CH_COL[c.f].concat('#ffffff'),dust:FORGE.dust[c.r]})}
+});
 
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
@@ -5822,7 +5900,7 @@ function cardStep(a){const v=a.split(',');return SEA.cardStep(v[0],+v[1],BOOK)}
 function tankHas(){const k=SEA.tk;return k&&k.sel!=null&&k.L[k.sel]?'1':''}function fuseDo(w){return SEA.fuseDo(w)}
 
 function gemDo(w){return SEA.gemDo(w)}function gdexDo(w){return SEA.gdexDo(w)}
-function gachaDo(w){return SEA.gachaDo(w)}function forgeDo(w){return SEA.forgeDo(w)}function questDo(w){return SEA.questDo(w)}
+function gachaDo(w){return SEA.gachaDo(w)}function forgeDo(w){return SEA.forgeDo(w)}function questDo(w){return SEA.questDo(w)}function charmDo(w){return SEA.charmDo(w)}
 
 </script><script>
 (()=>{
@@ -5942,12 +6020,12 @@ const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk.
 function pixIcon(rows,k){const c=document.createElement('canvas'),w=Math.max(...rows.map(r=>r.length));c.width=w*k;c.height=rows.length*k;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i*k,j*k,k,k)}}));c.className='px';return c}
 // 도크에는 자주 쓰는 것만. 여행과 연구실은 누르면 그 안에서 고른다
 const TRIP=[['map1',PIX.map,()=>world.mapText(0)],['map2',PIX.map,()=>world.mapText(1)],['map3',PIX.map,()=>world.mapText(2)],['friend',ICON.mail,()=>world.friendText()]],
- STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['breed',HT,()=>'자동 키우기: '+world.breedText()],['fuse',['...kkk...','..kyyyk..','.kywwyk..','kyyyyyyk.','kyywyyyk.','kyyyyyyk.','.kyyyyk..','..kkkk...'],()=>'알 합성'],['gacha',['...kkk...','.kkyyykk.','kyywwyyyk','kywyyyyyk','kkkkkkkkk','kwwwkwwwk','kwwkwkwwk','.kkwwwkk.','...kkk...'],()=>'뽑기'],['quest',['..kkkkk..','.kwwkwwk.','kwwwkwwwk','kwwwrwwwk','kkkrkbkkk','kwwwbwwwk','kwwwkwwwk','.kwwkwwk.','..kkkkk..'],()=>world.questText()],['gem',['..kkkkk..','.kwmmmbk.','kmwmmmbbk','kmmmmbbbk','.kmmmbbk.','..kmmbk..','...kbk...','....k....'],()=>world.gemText()],['gdex',['k..kk..k','kr.yb.rk','.kr..bk.','..kyyk..','..kbbk..','.kr..yk.','kb.ry.bk','k..kk..k'],()=>'유전자 도감'],['night',['..kkk.','.kyyk.','kyyk..','kyyk..','kyyyk.','.kyyyk','..kkk.'],()=>world.nightText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
+ STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['breed',HT,()=>'자동 키우기: '+world.breedText()],['fuse',['...kkk...','..kyyyk..','.kywwyk..','kyyyyyyk.','kyywyyyk.','kyyyyyyk.','.kyyyyk..','..kkkk...'],()=>'알 합성'],['quest',['..kkkkk..','.kwwkwwk.','kwwwkwwwk','kwwwrwwwk','kkkrkbkkk','kwwwbwwwk','kwwwkwwwk','.kwwkwwk.','..kkkkk..'],()=>world.questText()],['gem',['..kkkkk..','.kwmmmbk.','kmwmmmbbk','kmmmmbbbk','.kmmmbbk.','..kmmbk..','...kbk...','....k....'],()=>world.gemText()],['gdex',['k..kk..k','kr.yb.rk','.kr..bk.','..kyyk..','..kbbk..','.kr..yk.','kb.ry.bk','k..kk..k'],()=>'유전자 도감'],['night',['..kkk.','.kyyk.','kyyk..','kyyk..','kyyyk.','.kyyyk','..kkk.'],()=>world.nightText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
 const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['basket',PIX.basket,()=>'아이와 알'],['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['daily',PIX.daily,()=>world.dailyText()],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
 const ICONS={};MENU.concat(TRIP,STUDY).forEach(q=>ICONS[q[0]]=q[1]);
-const TITLE={gacha:'뽑기',quest:'탐험',gem:'보석',gdex:'유전자 도감',col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',night:'자는 시간',fuse:'알 합성',album:'사진 앨범',dna:'유전자',crispr:'크리스퍼 가위'};
+const TITLE={quest:'탐험',gem:'보석',gdex:'유전자 도감',col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',night:'자는 시간',fuse:'알 합성',album:'사진 앨범',dna:'유전자',crispr:'크리스퍼 가위'};
 const MB={};MENU.forEach(([w,ic])=>{const b=el('button',$('menu'),'mb');b.append(pixIcon(ic,Math.max(3,Math.floor(30/Math.max(ic.length,ic[0].length)))));el('span',b);b.onclick=()=>run(w);MB[w]=b});
 function menuText(){MENU.forEach(([w,ic,f])=>{let t=txt(f);const b=MB[w];t=t.replace(/\s*\(.*\)$/,'');if(b.lastChild.textContent!=t)b.lastChild.textContent=t;b.hidden=!t;b.classList.toggle('hot',w=='care'&&!!t)})}
 function run(w){if(w=='pet'){world.click('me');return}if(w=='aqua'){aqua(true);return}if(TITLE[w]){panel(w);return}say(act(w))}
@@ -5973,7 +6051,7 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
  sec('색 변이 도감 · '+D.colorN.map(x=>x[0]+' '+x[1]).join(', '));if(!D.colors.length)el('p',c).textContent='알비노, 백색증, 황금색, 이로치, 유생선숙 아이를 만나면 여기에 모여요';D.colors.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;const ch=el('div',r,'chips');q.t.forEach(t=>{el('i',ch).textContent=t})});
  sec('바다 보물 · '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);el('p',c).textContent='놀고 있으면 가끔 바닥에 보물이 떨어져요. 톡 해서 주우세요';el('p',c).textContent=world.treText();const tg=el('div',c,'tregrid');D.treasure.forEach(t=>{const x=el('div',tg,'tre'+(t.n?'':' no'));x.append(pixIcon(t.n?ICON[t.ic]:ICON[t.ic].map(r=>r.replace(/[^.]/g,'g')),4));el('span',x).textContent=t.n?t.name:'???';el('small',x).textContent=t.zone+(t.n?' · '+t.n+'개':'')});
  sec('크기 기록');if(!D.sizes.length)el('p',c).textContent='데리고 있는 아이의 몸길이를 재서 종마다 가장 큰 아이와 가장 작은 아이를 기록해요';D.sizes.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;el('small',b).textContent='가장 작은 '+q.lo;el('em',r).textContent='가장 큰 '+q.hi})}
-function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):w=='fuse'?world.fuseDo(w2):w=='gacha'?world.gachaDo(w2):w=='quest'?world.questDo(w2):w=='gem'?world.gemDo(w2):w=='gdex'?world.gdexDo(w2):world.basketDo(w2));panel(w2=='fz:go'||world.gaFx?null:w)}})}
+function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm(w2.startsWith('freeall')?'이 등급의 뽑은 알을 모두 보낼까요? 되돌릴 수 없어요.':'이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):w=='fuse'?world.fuseDo(w2):w=='quest'?world.questDo(w2):w=='gem'?world.gemDo(w2):w=='gdex'?world.gdexDo(w2):world.basketDo(w2));panel(w2=='fz:go'||world.gaFx?null:w)}})}
 $('px').onclick=()=>{if(open_=='fuse')world.fzPick=null;panel(null)};
 // 알 합성 창 위쪽: 세 자리(삼각형)와 돕는 자리 둘에 놓인 알
 function fuseDraw(c){const e=world.fuseEgg();acts(el('div',c,'row'),[[e?'fz:mode:kid':'',(e?'':'● ')+'수족관 아이로'],[e?'':'fz:mode:egg',(e?'● ':'')+'바구니 알로']],'fuse');const p=world.fusePic(),k=3,v=el('canvas',c,'fzcv');v.width=p.w*k;v.height=p.h*k;v.style.cssText='width:100%;max-width:250px;display:block;margin:4px auto 8px;image-rendering:auto';const g=v.getContext('2d'),d=g.createImageData(p.w*k,p.h*k);
