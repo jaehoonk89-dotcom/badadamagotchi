@@ -5244,33 +5244,64 @@ Object.assign(World.prototype,{
   col(){const L=col43.call(this);if(this.phone)return L;L.push({k:'S',t:'사진 앨범'});return L.concat(this.album().slice(0,13))}
 });
 
-// 알 합성(2026-12-22): 수족관 아이를 북쪽·동남쪽·서남쪽 세 자리에 알 모양으로 놓고(돕는 자리 2개는 골라서), 합성하면 희귀한 알 하나가 된다
-// 알 등급(희귀·레어·전설·신화) 확률은 재료 등급(F~SSSSS) 평균으로 정하고, 돕는 자리에 하나 놓을 때마다 조금 오른다
+// 알 합성(2026-12-22): 삼각형 인큐베이터의 세 칸(북쪽·동남쪽·서남쪽)에 수족관 아이를 알 모양으로 넣고 돌리면 희귀한 알 하나가 된다
+// 양옆 연료통 2개에도 넣을 수 있고, 넣을 때마다 좋은 알 확률이 조금 오른다
+// 알 등급(희귀·레어·전설·신화) 확률은 재료 등급(F~SSSSS) 평균으로 정한다
 // 알 속 아이는 그 등급의 종이고, 재료가 가진 특별한 유전자·변이·하늘 형질을 가끔 물려받는다. 재료는 수족관에서 사라진다. 횟수 제한은 없다
-const FUSE={slots:['북쪽','동남쪽','서남쪽','돕는 자리 1','돕는 자리 2'],need:3,extra:.8,al:.4,mu:.3,sky:.3,
+const FUSE={slots:['북쪽','동남쪽','서남쪽','연료통 1','연료통 2'],need:3,extra:.8,al:.4,mu:.3,sky:.3,
   // 재료 점수(등급 번호 평균)별 [희귀, 레어, 전설, 신화] 확률. 사이 값은 이어 붙인다
-  table:[[0,[70,25,5,0]],[4,[40,40,17,3]],[7,[15,40,35,10]],[10,[5,25,45,25]]],col:['#9af0f8','#7fb2ff','#ffcd40','#ff7ad9'],T:5};
+  table:[[0,[70,25,5,0]],[4,[40,40,17,3]],[7,[15,40,35,10]],[10,[5,25,45,25]]],col:['#9af0f8','#7fb2ff','#ffcd40','#ff7ad9'],T:5.4,
+  // 인큐베이터 도트 그림(가로 160, 세로 112)에서 칸의 자리와 크기
+  W:160,H:112,pods:[[80,24,16],[126,84,16],[34,84,16],[11,64,12],[149,64,12]],core:[80,64]};
+// 인큐베이터 그림: 칸마다 넣은 알이 보인다. 두 판이 같은 그림을 쓴다
+function fusePic(S){const W=FUSE.W,H=FUSE.H,px=new Array(W*H).fill(null),P=FUSE.pods,C=FUSE.core,ready=S.slice(0,3).every(q=>q);
+  const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)px[y*W+x]=c};
+  const disc=(cx,cy,r,c)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.6)set(cx+x,cy+y,c)};
+  const ring=(cx,cy,r,w,c)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.sqrt(x*x+y*y);if(d<=r+.4&&d>r-w+.4)set(cx+x,cy+y,c)}};
+  const line=(a,b,c,d,t,col)=>{const n=Math.ceil(Math.hypot(c-a,d-b));for(let i=0;i<=n;i++)disc(a+(c-a)*i/n,b+(d-b)*i/n,t,col)};
+  const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
+  const egg=(q,cx,cy,s)=>{const e=litPx(spriteOf(q.ind,-1,false)),o=N/s/2;for(let y=0;y<N;y+=s)for(let x=0;x<N;x+=s){const c=e[y*N+x];if(c)set(cx-o+x/s,cy-o+y/s-1,c.length>7?c.slice(0,7):c)}};
+  // 받침대와 다리
+  rect(20,98,120,8,'#4a5568');rect(20,98,120,1,'#8a9bb0');rect(26,106,10,4,'#3b4a60');rect(124,106,10,4,'#3b4a60');
+  // 연료통 관
+  line(11,86,24,99,1,'#8a9bb0');line(149,86,136,99,1,'#8a9bb0');
+  // 삼각형 몸통: 안은 어두운 유리, 테두리는 쇠
+  const [A,B,D]=[P[0],P[1],P[2]],inT=(x,y)=>{const s=(p,q)=>(q[0]-p[0])*(y-p[1])-(q[1]-p[1])*(x-p[0]);const a=s(A,B),b=s(B,D),c=s(D,A);return a>=0&&b>=0&&c>=0||a<=0&&b<=0&&c<=0};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inT(x,y))set(x,y,y%6==0?'#26395c':'#1f2f4d');
+  [[A,B],[B,D],[D,A]].forEach(([p,q])=>{line(p[0],p[1],q[0],q[1],3,'#5b6b82');line(p[0],p[1],q[0],q[1],1,'#9fb0c4')});
+  // 칸에서 가운데로 가는 관. 알이 들어가면 노랗게 빛난다
+  for(let k=0;k<3;k++)line(P[k][0],P[k][1],C[0],C[1],1,S[k]?'#ffd86a':'#6b7c93');
+  disc(C[0],C[1],10,'#2b3c5c');ring(C[0],C[1],10,2,'#9fb0c4');disc(C[0],C[1],6,ready?'#ffcd40':'#46597a');if(ready)disc(C[0]-2,C[1]-2,2,'#fff4c0');
+  // 세 칸: 유리 칸 안에 알
+  for(let k=0;k<3;k++){const[x,y,r]=P[k];disc(x,y,r,'#3b4a60');disc(x,y,r-1,S[k]?'#d9f3fb':'#a9c4d4');ring(x,y,r-1,2,S[k]?'#ffcd40':'#c3cfdb');if(S[k])egg(S[k],x,y,2);else{disc(x,y,3,'#8aa6b8')}set(x-r+5,y-r+6,'#ffffff');set(x-r+6,y-r+5,'#ffffff')}
+  // 연료통 둘: 넣으면 초록 연료가 차고 작은 알이 떠 있다
+  for(let k=3;k<5;k++){const[x,y]=P[k],x0=x-7,y0=y-22;rect(x0,y0,15,44,'#3b4a60');rect(x0+1,y0+5,13,38,S[k]?'#d9f3fb':'#a9c4d4');rect(x0-1,y0,17,5,'#7d8ea6');rect(x0-1,y0,17,1,'#b9c6d6');
+    if(S[k]){rect(x0+1,y0+14,13,29,'#7fe3a0');rect(x0+1,y0+14,13,1,'#c4f7da');egg(S[k],x,y+6,4)}rect(x0+2,y0+7,1,10,'#ffffff')}
+  return{w:W,h:H,px}}
 Object.assign(World.prototype,{
   fuseSlots(){if(!this.fz)this.fz=[null,null,null,null,null];const T=this.G.tank;for(let k=0;k<5;k++)if(this.fz[k]&&T.indexOf(this.fz[k])<0)this.fz[k]=null;return this.fz},
   fuseOdds(){const S=this.fuseSlots(),m=S.filter(q=>q);if(S.slice(0,3).some(q=>!q))return null;let s=0;m.forEach(q=>{try{s+=gradeOf(q.ind,q.neo)[1]}catch(e){}});s=s/m.length+(m.length-3)*FUSE.extra;
     const t=FUSE.table;let w=t[t.length-1][1];for(let k=0;k<t.length-1;k++)if(s<t[k+1][0]){const u=Math.max(0,(s-t[k][0])/(t[k+1][0]-t[k][0]));w=t[k][1].map((v,j)=>v+(t[k+1][1][j]-v)*u);break}
     const sum=w.reduce((a,b)=>a+b,0);const p=w.map(v=>Math.round(v/sum*100));p[0]+=100-p.reduce((a,b)=>a+b,0);return p},
-  fuse(){const G=this.G,S=this.fuseSlots(),L=[],T=t=>L.push({k:'T',t});
-    // 자리에는 알 그림만. 휴대폰은 위쪽 삼각형 그림에서 보여 주고, 컴퓨터판은 자리마다 알 그림 한 줄
-    if(!this.phone)S.forEach((q,k)=>{if(q)L.push({k:'P',s:spriteOf(q.ind,-1,false),t:FUSE.slots[k],d:'',b:[['fz:out:'+k,'빼기']]})});
-    if(this.phone&&S.some(q=>q))T('놓인 알을 톡 누르면 자리에서 빠져요.');
-    const p=this.fuseOdds();if(p){T('나올 알: '+RN.slice(1).map((n,j)=>n+' '+p[j]+'%').join(' · '));L.push({k:'N',b:[[G.eggs.length<BASKET?'fz:go':'','합성하기']]});if(G.eggs.length>=BASKET)T('알 바구니가 가득 찼어요. 자리를 비운 다음 합성해요.')}
-    else T('세 자리를 채우면 합성할 수 있어요. 등급이 높을수록 좋은 알이 나와요.');
+  fusePic(){return fusePic(this.fuseSlots())},
+  fuse(){const G=this.G,S=this.fuseSlots(),L=[],T=t=>L.push({k:'T',t}),R0=this.fuseRes;
+    // 방금 나온 알을 맨 위에 알려 준다
+    if(R0)L.push({k:'P',s:spriteOf(R0.ind,-1,false),t:RN[R0.r]+' 알이 나왔어요!',d:nameOf(R0.ind)+'\n바구니에 들어갔어요',b:[]});
+    // 인큐베이터 그림(휴대폰은 창 위쪽 캔버스에 따로 그린다)
+    if(!this.phone){const p=this.fusePic();L.push({k:'I',w:p.w,h:p.h,px:p.px});const out=[];S.forEach((q,k)=>{if(q)out.push(['fz:out:'+k,FUSE.slots[k]+' 빼기'])});if(out.length)L.push({k:'N',b:out})}
+    else if(S.some(q=>q))T('칸에 든 알을 톡 누르면 빠져요.');
+    const p=this.fuseOdds();if(p){T('나올 알: '+RN.slice(1).map((n,j)=>n+' '+p[j]+'%').join(' · '));L.push({k:'N',b:[[G.eggs.length<BASKET?'fz:go':'','인큐베이터 돌리기']]});if(G.eggs.length>=BASKET)T('알 바구니가 가득 찼어요. 자리를 비운 다음 돌려요.')}
+    else T('세 칸에 알을 넣으면 돌릴 수 있어요. 양옆 연료통에 더 넣으면 좋은 알이 잘 나와요.');
     L.push({k:'S',t:'수족관 아이들 ('+G.tank.length+')'});if(!G.tank.length)T('수족관에 아이가 없어요. 다 자란 아이가 다음 세대를 남기면 수족관으로 와요.');
-    const full=S.every(q=>q);G.tank.forEach((q,i)=>{if(S.indexOf(q)>=0)return;L.push({k:'P',s:spriteOf(q.ind,q.g,q.neo),t:nameOf(q.ind,q.neo),d:this.fuseGrade(q)+'급 · '+(ST[q.g]||''),b:[[full?'':'fz:in:'+i,'올리기']]})});return L},
+    const full=S.every(q=>q);G.tank.forEach((q,i)=>{if(S.indexOf(q)>=0)return;L.push({k:'P',s:spriteOf(q.ind,q.g,q.neo),t:nameOf(q.ind,q.neo),d:this.fuseGrade(q)+'급 · '+(ST[q.g]||''),b:[[full?'':'fz:in:'+i,'넣기']]})});return L},
   fuseGrade(q){try{return gradeOf(q.ind,q.neo)[0]}catch(e){return'?'}},
   fuseDo(w){const G=this.G,S=this.fuseSlots(),v=w.split(':');
-    if(v[1]=='in'){const q=G.tank[+v[2]];if(!q||S.indexOf(q)>=0)return'';const k=S.indexOf(null);if(k<0)return'자리가 다 찼어요';S[k]=q;this.ding('pop');return''}
+    if(v[1]=='in'){this.fuseRes=null;const q=G.tank[+v[2]];if(!q||S.indexOf(q)>=0)return'';const k=S.indexOf(null);if(k<0)return'칸이 다 찼어요';S[k]=q;this.ding('pop');return''}
     if(v[1]=='out'){const k=+v[2];if(!S[k])return'';S[k]=null;return''}
-    if(v[1]=='go'){const p=this.fuseOdds();if(!p)return'세 자리를 먼저 채워요';if(G.eggs.length>=BASKET)return'알 바구니가 가득 찼어요';
-      let x=R()*100,r=1;for(let j=0;j<4;j++){if(x<p[j]){r=j+1;break}x-=p[j]}const m=S.filter(q=>q),i=this.fuseChild(m,r);
-      G.tank=G.tank.filter(q=>m.indexOf(q)<0);this.fz=null;this.enroll(i,-1,false,m.map(q=>q.ind.no).filter(n=>n!=null));G.eggs.push({ind:i,bond:BOND.start,gr:0});G.fused=(G.fused||0)+1;this.dirty=true;
-      this.fuseFx={t:0,mats:m.map(q=>q.ind),ind:i,r};this.ding('evolve');this.note('합성! '+RN[r]+' 알이 태어났어요: '+nameOf(i));if(this.snap)this.snap(i,-1,false,'합성으로 태어난 '+RN[r]+' 알');return RN[r]+' 알이 나왔어요!'}
+    if(v[1]=='go'){const p=this.fuseOdds();if(!p)return'세 칸을 먼저 채워요';if(G.eggs.length>=BASKET)return'알 바구니가 가득 찼어요';
+      let x=R()*100,r=1;for(let j=0;j<4;j++){if(x<p[j]){r=j+1;break}x-=p[j]}const m=S.slice(),i=this.fuseChild(m.filter(q=>q),r);
+      G.tank=G.tank.filter(q=>m.indexOf(q)<0);this.fz=null;this.enroll(i,-1,false,m.filter(q=>q).map(q=>q.ind.no).filter(n=>n!=null));G.eggs.push({ind:i,bond:BOND.start,gr:0});G.fused=(G.fused||0)+1;this.dirty=true;
+      this.fuseRes={ind:i,r};this.fuseFx={t:0,mats:m.map(q=>q?q.ind:null),ind:i,r};this.ding('evolve');if(this.snap)this.snap(i,-1,false,'합성으로 태어난 '+RN[r]+' 알');return''}
     return''},
   // 그 등급의 종을 고른다. 재료와 같은 사는 곳의 종을 먼저 찾는다
   fuseChild(m,r){const zs=m.map(q=>zoneOf(q.ind.id)),ok=s=>s.id<MYST0&&opened().indexOf(zoneOf(s.id))>=0;let id=-1;
@@ -5279,25 +5310,35 @@ Object.assign(World.prototype,{
     const mus=m.map(q=>q.ind.mu).filter(x=>x&&MUT[x]);if(mus.length&&R()<FUSE.mu){const u=pick(mus);if(visible(i,u)){i.mu=u;i.gn=1}else i.h=u}
     const sk=m.map(q=>q.ind.sx).filter(x=>x);if(sk.length&&R()<FUSE.sky){i.sx=pick(sk);i.sg=1}return tempered(i)}
 });
-// 합성 장면: 바다 화면 가운데에서 세 알이 삼각형으로 놓였다가, 빛줄기로 이어지고, 소용돌이치며 모여 번쩍인 뒤 새 알이 나타난다
+// 합성 장면(바다 화면 가운데): 인큐베이터가 나타나고, 알이 든 채로 점점 빨리 돌다가, 번쩍이며 가운데서 새 알이 나온다. 알 등급과 종 이름을 띄운다
 const step44=World.prototype.step,juice44=World.prototype.juice,view44=World.prototype.view;
 Object.assign(World.prototype,{
-  step(dt,e,fast){step44.call(this,dt,e,fast);const F=this.fuseFx;if(!F)return;const t0=F.t;F.t+=dt;if(t0<3&&F.t>=3){this.ding('hatch');const c=this.fuseC();this.blast(c[0],c[1],[FUSE.col[F.r-1],'#ffffff','#ffcd40'],1.4)}if(F.t>FUSE.T)this.fuseFx=null},
+  step(dt,e,fast){step44.call(this,dt,e,fast);const F=this.fuseFx;if(!F)return;const t0=F.t;F.t+=dt;if(t0<3.2&&F.t>=3.2){this.ding('hatch');this.note(RN[F.r]+' 알이 나왔어요! '+nameOf(F.ind)+' (바구니로)');const c=this.fuseC();this.blast(c[0],c[1],[FUSE.col[F.r-1],'#ffffff','#ffcd40'],1.4)}if(F.t>FUSE.T)this.fuseFx=null},
   // 장면 동안에는 생물들을 잠깐 숨겨 무대를 비운다(휴대폰은 효과를 생물보다 먼저 그려서 가려지기 때문)
   view(){const L=view44.apply(this,arguments);return this.fuseFx&&this.fuseFx.t<FUSE.T-.3?[]:L},
   fuseC(){return[(this.W||800)/2,(this.H||600)*.42]},
-  juice(){const L=juice44.call(this),F=this.fuseFx;if(!F)return L;const[cx,cy]=this.fuseC(),t=F.t,col=FUSE.col[F.r-1],R0=Math.min(110,(this.W||800)*.2);
+  juice(){const L=juice44.call(this),F=this.fuseFx;if(!F)return L;const[cx,cy]=this.fuseC(),t=F.t,col=FUSE.col[F.r-1],R0=Math.min(105,(this.W||800)*.19);
     const egg=(ind,x,y,a,sc)=>{const s=spriteOf(ind,-1,false);s.x=x;s.y=y;CAST.push(s);let z=1;try{z=sizeOf(ind.id)||1}catch(e){}L.push(['p',x,y,frameKey(s),'x'+(CAST.length-1),z*(sc||1),1,1,0,a,0])};
-    const pos=k=>{const ang=k<3?-Math.PI/2+k*2*Math.PI/3:k==3?-Math.PI*.85:-Math.PI*.15,rr=k<3?R0:R0*1.55;return[ang,rr]};
-    const fade=Math.min(1,t/.4);L.push(['g',cx,cy,R0*1.7,'#0d1b33',.35*fade*(t<4?1:Math.max(0,(FUSE.T-t)/1)) ]);
-    if(t<3){const spin=t<.9?0:Math.pow((t-.9)/2.1,1.6)*Math.PI*5,shrink=t<.9?1:Math.max(0,1-Math.pow((t-.9)/2.1,1.3));
-      const P=F.mats.map((ind,k)=>{const[a,rr]=pos(k),r2=rr*shrink;return[cx+Math.cos(a+spin)*r2,cy+Math.sin(a+spin)*r2]});
-      if(t>.5&&P.length>=3){const pts=P.slice(0,3).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');L.push(['v',0,0,0,col,Math.min(.5,(t-.5)*.8),pts])}
-      P.forEach((p,k)=>{L.push(['g',p[0],p[1],34,col,.5+.3*Math.sin(t*9+k)]);egg(F.mats[k],p[0],p[1],t<.3?t/.3:1,k<3?1:.8)});
-      if(t>.9)L.push(['g',cx,cy,20+60*(t-.9)/2.1,'#ffffff',.25+.5*(t-.9)/2.1])}
-    else{const u=t-3;if(u<.35)L.push(['g',cx,cy,R0*1.6*(1-u/.35*.4),'#ffffff',.95-u*1.5]);
+    const f2=(a,b)=>a.toFixed(1)+','+b.toFixed(1),poly=(pts,c,a)=>L.push(['v',0,0,0,c,a,pts.map(p=>f2(p[0],p[1])).join(' ')]);
+    const bar=(p,q,w,c,a)=>{const dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1,ox=-dy/n*w/2,oy=dx/n*w/2;poly([[p[0]+ox,p[1]+oy],[q[0]+ox,q[1]+oy],[q[0]-ox,q[1]-oy],[p[0]-ox,p[1]-oy]],c,a)};
+    const show=t<3.2?Math.min(1,t/.4):Math.max(0,1-(t-3.2)/.35);
+    // 0.8초부터 점점 빨리 돈다
+    const spin=t<.8?0:Math.pow(Math.min(t,3.2)-.8,2)*2.2,V=[0,1,2].map(k=>{const a=-Math.PI/2+k*2*Math.PI/3+spin;return[cx+Math.cos(a)*R0,cy+Math.sin(a)*R0]});
+    L.push(['g',cx,cy,R0*1.8,'#0d1b33',.4*Math.min(1,t/.4)*(t<4.4?1:Math.max(0,(FUSE.T-t)))]);
+    if(show>0){
+      // 받침과 연료통(돌지 않는다)
+      poly([[cx-R0*1.15,cy+R0*.72],[cx+R0*1.15,cy+R0*.72],[cx+R0*1.05,cy+R0*.86],[cx-R0*1.05,cy+R0*.86]],'#4a5568',show);
+      [-1,1].forEach((s,j)=>{const q=F.mats[3+j],x=cx+s*R0*1.45,y=cy;poly([[x-9,y-26],[x+9,y-26],[x+9,y+26],[x-9,y+26]],'#3b4a60',show);poly([[x-7,y-18],[x+7,y-18],[x+7,y+24],[x-7,y+24]],q?'#7fe3a0':'#a9c4d4',show*.9);if(q&&t<3)L.push(['g',x,y,20,'#7fe3a0',.4+.3*Math.sin(t*8)])});
+      // 삼각형 몸통과 쇠 테두리
+      poly(V,'#1f2f4d',show*.92);[[0,1],[1,2],[2,0]].forEach(([a,b])=>bar(V[a],V[b],7,'#7d8ea6',show));
+      // 관과 가운데 심장
+      V.forEach(p=>bar(p,[cx,cy],3,t>.8?'#ffd86a':'#6b7c93',show));L.push(['g',cx,cy,14+(t>.8?Math.min(46,(t-.8)*22):0),t>.8?'#ffcd40':'#46597a',show*.9]);
+      // 세 칸과 알(돌면서 빛난다)
+      V.forEach((p,k)=>{L.push(['o',p[0],p[1],24,4,t>.8?col:'#c3cfdb',show]);if(t>.8&&t<3.2)L.push(['g',p[0],p[1],30,col,.35+.25*Math.sin(t*10+k)]);const q=F.mats[k];if(q&&t<3.05)egg(q,p[0],p[1],show,.62)});
+      if(t>2.4&&t<3.2)L.push(['g',cx,cy,R0*(t-2.4)*1.6,'#ffffff',(t-2.4)*1.1])}
+    if(t>=3.2){const u=t-3.2;if(u<.35)L.push(['g',cx,cy,R0*1.6*(1-u/.35*.4),'#ffffff',.95-u*1.5]);
       L.push(['g',cx,cy,70+8*Math.sin(t*6),col,.7]);for(let k=0;k<6;k++){const a=t*1.5+k*Math.PI/3;L.push(['s',cx+Math.cos(a)*62,cy+Math.sin(a)*62,6,col,.9])}
-      egg(F.ind,cx,cy,1,1.4+.1*Math.sin(t*5));L.push(['t',cx,cy+78,22,col,Math.min(1,u*3),RN[F.r]+' 알!'])}
+      const a=Math.min(1,u*3);egg(F.ind,cx,cy,1,1.4+.1*Math.sin(t*5));L.push(['t',cx,cy+80,24,col,a,RN[F.r]+' 알!']);L.push(['t',cx,cy+108,17,'#ffffff',a,nameOf(F.ind)])}
     return L}
 });
 
@@ -5358,7 +5399,7 @@ let TREE=null;
 function treeOpen(tab){TREE=SEA.treeArt(tab||'family');const f=v=>typeof v=='number'?String(Math.round(v*10)/10):clean(v);return[TREE.w,TREE.h,TREE.fit,TREE.tab,clean(TREE.info)].join('\t')+'\n'+TREE.D.map(q=>q.map(f).join('\t')).join('\n')}
 function treePic(i){return pack(litPx(TREE.S[+i]))}
 // 유전자 창과 알 바구니 창. 한 줄에 하나: S 제목, T 글, G 이중나선과 글, P 그림 카드와 버튼
-function cards(w){return SEA[w]().map(q=>(q.k=='N'?['N',q.b.map(b=>b.join('=')).join(',')]:q.k=='G'?['G',helix(q.n,q.c).join('/'),q.t,(q.b||[]).map(b=>b.join('=')).join(',')]:q.k=='P'?['P',pack(cardPx(q)),q.t,q.d.replace(/\n/g,'|'),q.b.map(b=>b.join('=')).join(',')]:[q.k,q.t]).map(clean).join('\t')).join('\n')}
+function cards(w){return SEA[w]().map(q=>(q.k=='N'?['N',q.b.map(b=>b.join('=')).join(',')]:q.k=='G'?['G',helix(q.n,q.c).join('/'),q.t,(q.b||[]).map(b=>b.join('=')).join(',')]:q.k=='I'?['I',q.w,q.h,pack(q.px)]:q.k=='P'?['P',pack(cardPx(q)),q.t,q.d.replace(/\n/g,'|'),q.b.map(b=>b.join('=')).join(',')]:[q.k,q.t]).map(clean).join('\t')).join('\n')}
 function basketDo(w){return SEA.basketDo(w)}
 function crisprDo(w){return SEA.crisprDo(w)}
 function labDo(w){return SEA.labDo(w)}
@@ -5555,14 +5596,10 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
 function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):w=='fuse'?world.fuseDo(w2):world.basketDo(w2));panel(w2=='fz:go'?null:w)}})}
 $('px').onclick=()=>panel(null);
 // 알 합성 창 위쪽: 세 자리(삼각형)와 돕는 자리 둘에 놓인 알
-function fuseDraw(c){const v=el('canvas',c,'fzcv'),W2=300,H2=230;v.width=W2*2;v.height=H2*2;v.style.cssText='width:100%;max-width:300px;display:block;margin:4px auto 8px;image-rendering:pixelated';const g=v.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=false;
-  const cx=W2/2,cy=H2/2+8,R=78,S=world.fuseSlots(),P=[0,1,2].map(k=>{const a=-Math.PI/2+k*2*Math.PI/3;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R]}).concat([[cx-R*1.45,cy-R*.55],[cx+R*1.45,cy-R*.55]]);
-  g.strokeStyle='#5fb7d8';g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();P.slice(0,3).forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();g.setLineDash([]);
-  g.fillStyle='rgba(255,205,64,.25)';g.beginPath();g.arc(cx,cy,14,0,7);g.fill();
-  P.forEach((p,k)=>{const r=k<3?30:22;g.fillStyle=k<3?'#e8f6fb':'#f3f6f9';g.strokeStyle=S[k]?'#ffcd40':'#9fb1bf';g.lineWidth=k<3?3:2;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill();g.stroke();
-    if(S[k]){const q=S[k],im=img(spriteOf(q.ind,-1,false)),z=k<3?1:.75;g.drawImage(im,p[0]-N*z/2,p[1]-N*z/2-4,N*z,N*z)}g.fillStyle='#53606f';g.font='700 11px '+FONT;g.textAlign='center';g.fillText(FUSE.slots[k].replace('돕는 자리 ','돕기 '),p[0],p[1]+r+13)});
-  // 놓인 알을 톡 누르면 자리에서 빠진다
-  v.onclick=ev=>{const b=v.getBoundingClientRect(),x=(ev.clientX-b.left)*W2/b.width,y=(ev.clientY-b.top)*H2/b.height;const k=P.findIndex((p,j)=>Math.hypot(p[0]-x,p[1]-y)<(j<3?32:24));if(k>=0&&S[k]){world.fuseDo('fz:out:'+k);panel('fuse')}}}
+function fuseDraw(c){const p=world.fusePic(),k=3,v=el('canvas',c,'fzcv');v.width=p.w*k;v.height=p.h*k;v.style.cssText='width:100%;max-width:340px;display:block;margin:4px auto 8px;image-rendering:pixelated';const g=v.getContext('2d'),d=g.createImageData(p.w*k,p.h*k);
+  p.px.forEach((col,i)=>{if(!col)return;const n=parseInt(col.slice(1,7),16),x=i%p.w,y=(i/p.w)|0;for(let j=0;j<k;j++)for(let q=0;q<k;q++){const o=((y*k+j)*p.w*k+x*k+q)*4;d.data[o]=n>>16;d.data[o+1]=n>>8&255;d.data[o+2]=n&255;d.data[o+3]=255}});g.putImageData(d,0,0);
+  // 칸에 든 알을 톡 누르면 빠진다
+  v.onclick=ev=>{const b=v.getBoundingClientRect(),x=(ev.clientX-b.left)*p.w/b.width,y=(ev.clientY-b.top)*p.h/b.height,S=world.fuseSlots();const k2=FUSE.pods.findIndex(q=>Math.abs(q[0]-x)<q[2]+2&&Math.abs(q[1]-y)<(q[2]>12?q[2]+2:24));if(k2>=0&&S[k2]){world.fuseDo('fz:out:'+k2);panel('fuse')}}}
 // ---- 처음 안내: 버튼을 하나씩 짚어 주는 5단계. 짚은 버튼을 누르거나 '다음'으로 넘어간다 ----
 const TUT=[['pet','아이를 쓰다듬어 봐요. 자주 쓰다듬으면 더 친해져요!'],['care','배고프거나 아프면 이 자리에 밥·약 버튼이 나와요. 눌러서 챙겨 줘요.'],['basket','아이와 알: 함께 사는 아이들과 바구니 속 알을 봐요.'],['play','놀이터: 미니게임을 하면 코인을 받아요.'],['study','연구실: 도감, 가계도, 유전자, 자동 키우기가 있어요.']];
 let tutI=-1,tutBox=null,tutWait=false,tutOn=null;
