@@ -5554,7 +5554,7 @@ Object.assign(World.prototype,{
   ga(){const G=this.G;if(!G.luck)G.luck={n:0,eggs:0,gems:0,box:[],dust:0,up:0,crack:0,trip:0};return G.luck},
   shop(){const L=shop47.call(this);if(this.shopTab!=4)return L;const G=this.G,B=this.gems().bag,buy=(n,c)=>[G.coin<c?'':'ga:gem:'+n,n+'번 뽑기 · '+c+'코인'];
     L.push({k:'S',t:'보석 뽑기'});L.push({k:'T',t:GEM.tier.map((x,i)=>x+' '+GACHA.gem[i]+'%').join(' · ')});L.push({k:'N',b:[buy(1,GACHA.one),buy(10,GACHA.ten)]});
-    GEM_SHOP.map((c,t)=>[c,t]).reverse().forEach(([c,t])=>{L.push({k:'S',t:GEM.tier[t]+' 보석'});GEM_K.forEach(k=>{const q=k+':'+t;L.push({k:'P',gem:q,t:gemName(q),d:gemSay(q)+'\n가진 것 '+(B[q]||0)+'개',b:[[G.coin<c?'':'gems:'+q,G.coin<c?(c-G.coin)+' 코인 모자라요':'사기 ('+c+')']]})})});return L},
+    GEM_SHOP.forEach((c,t)=>{L.push({k:'S',t:GEM.tier[t]+' 보석'});GEM_K.forEach(k=>{const q=k+':'+t;L.push({k:'P',gem:q,t:gemName(q),d:gemSay(q)+'\n가진 것 '+(B[q]||0)+'개',b:[[G.coin<c?'':'gems:'+q,G.coin<c?(c-G.coin)+' 코인 모자라요':'사기 ('+c+')']]})})});return L},
   shopDo(w){const G=this.G;if(w.indexOf('ga:gem:')==0)return this.gachaDo(w);if(w.indexOf('gems:')==0){const q=w.slice(5),c=GEM_SHOP[gemT(q)];if(!c||!GEM.k[q.split(':')[0]])return'';if(G.coin<c)return'코인이 모자라요';G.coin-=c;this.gemAdd(q,1);this.ding('ask');return gemName(q)+'을 샀어요. 보석 창에서 끼울 수 있어요'}return shopDo47.call(this,w)},
   // ---- 뽑기 ----
   // 그 등급의 종 하나. 열린 바다에서 찾고, 없으면 그 등급 전체에서 찾아 등급 약속을 지킨다. 해룡은 용의 비늘로만 얻는다
