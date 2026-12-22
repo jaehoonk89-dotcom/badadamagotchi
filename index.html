@@ -2323,7 +2323,7 @@ Object.assign(World.prototype,{
     f.genes.forEach(q=>L.push({k:'G',n:q.show?2:1,c:GENES[q.t][1],t:GENES[q.t][0]+': 나타남 '+pct(q.show)+', 숨음 '+pct(q.hide)}));
     HEIRS.forEach(m=>{const p=strands(me.ind,m)/2,q=strands(g.ind,m)/2;if(me.ind.mu!=m&&g.ind.mu!=m&&p+q>0)L.push({k:'G',n:p&&q?2:1,c:'o',t:MUT[m][0]+': 나타남 '+pct(p*q)+', 숨음 '+pct(p*(1-q)+q*(1-p))})});
     L.push({k:'T',t:'새 종이 될 확률 '+pct(f.fresh)+' · 여기에 없는 우연한 돌연변이 '+pct(this.chance(me.ind,g.ind))})}return L},
-  basket(){const G=this.G,k=G.kid,L=[],carry=i=>TR.filter(t=>i.al[t]).map(t=>GENES[t][0]+(i.al[t]==2?'':'(숨음)')).concat(i.mu?[MUT[i.mu][0]+' 변이']:[],i.h?[MUT[i.h][0]+'(숨음)']:[],i.dv?['???']:[]),who=i=>{const r=this.rec(i.no),n=(r?r.pa:[]).map(p=>this.rec(p)).filter(q=>q).map(q=>nameOf(q.ind,q.neo));return n.length?n.join(' + '):i.id>=POND&&i.id<OLDER?'바다 연구소에서 부화시킨 알':'부모 기록 없음'};
+  basket(){const G=this.G,k=G.kid,L=[],carry=i=>TR.filter(t=>i.al[t]).map(t=>GENES[t][0]+(i.al[t]==2?'':'(숨음)')).concat(i.mu?[MUT[i.mu][0]+' 변이']:[],i.h?[MUT[i.h][0]+'(숨음)']:[],i.dv?['???']:[]),who=i=>{const r=this.rec(i.no);if(r&&r.fu)return'없음 (인큐베이터 합성으로 태어났어요)';const n=(r?r.pa:[]).map(p=>this.rec(p)).filter(q=>q).map(q=>nameOf(q.ind,q.neo));return n.length?n.join(' + '):i.id>=POND&&i.id<OLDER?'바다 연구소에서 부화시킨 알':'부모 기록 없음'};
     L.push({k:'S',t:'곁에 있는 알'});
     if(k&&k.g<0){const h=G.me.g>=0?broodOf(G.me.ind.id):'';L.push({k:'P',s:spriteOf(k.ind,-1),t:EGGS[eggKind(k.ind.id)],d:'부모: '+who(k.ind)+(h?'\n'+BROOD[h]:''),b:[['put','바구니에 넣기']]})}else L.push({k:'T',t:k?'새끼가 이미 태어났어요.':'지금은 없어요.'});
     L.push({k:'S',t:'바구니 ('+G.eggs.length+' / '+BASKET+')'});if(!G.eggs.length)L.push({k:'T',t:'비어 있어요.'});const wait=k&&k.g>=0||G.me.g<0||G.me.away>0;
@@ -5345,7 +5345,7 @@ function fusePic(S){const W=FUSE.W,H=FUSE.H,px=new Array(W*H).fill(null),P=FUSE.
     if(v[1]=='go'){const p=this.fuseOdds();if(!p)return'세 칸을 먼저 채워요';if(!egg&&G.eggs.length>=BASKET)return'알 바구니가 가득 찼어요';
       let x=R()*100,r=1;for(let j=0;j<4;j++){if(x<p[j]){r=j+1;break}x-=p[j]}const m=S.slice(),mm=m.filter(q=>q),i=this.fuseChild(mm,r,egg);
       if(egg)G.eggs=G.eggs.filter(q=>m.indexOf(q)<0);else G.tank=G.tank.filter(q=>m.indexOf(q)<0);if(egg)this.fze=null;else this.fz=null;
-      this.enroll(i,-1,false,mm.map(q=>q.ind.no).filter(n=>n!=null));G.eggs.push({ind:i,bond:BOND.start,gr:0});G.fused=(G.fused||0)+1;this.dirty=true;
+      this.enroll(i,-1,false,[]).fu=1;G.eggs.push({ind:i,bond:BOND.start,gr:0});G.fused=(G.fused||0)+1;this.dirty=true;
       this.fuseRes={ind:i,r};this.fuseFx={t:0,mats:m.map(q=>q?q.ind:null),ind:i,r};this.ding('evolve');if(this.snap)this.snap(i,-1,false,(egg?'알 합성':'합성')+'으로 태어난 '+RN[r]+' 알');return this.phone?'':'#close'}
     return''},
   // 그 등급의 종을 고른다. 재료와 같은 사는 곳의 종을 먼저 찾는다. 알 합성은 유전자가 훨씬 잘 이어지고, 알 3개 이상이면 특별 유전자 하나는 꼭 붙는다
@@ -5368,7 +5368,10 @@ Object.assign(SFX,{fzScan:[[1320,0,.08,0,2,.3],[1760,.12,.1,0,2,.3],[1200,.3,.7,
 // 증기 구름 하나하나: [나오는 때, 나오는 곳(0 왼쪽 받침, 1 오른쪽 받침, 2 꼭대기), 방향 흔들림, 크기]
 FUSE.puffs=(()=>{const L=[];let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;for(let k=0;k<26;k++)L.push([3.35+r()*.5,k%3,r()*2-1,.7+r()*.6]);for(let k=0;k<6;k++)L.push([1.7+k*.32,k%2,r()*2-1,.45]);return L})();
 Object.assign(World.prototype,{
-  step(dt,e,fast){step44.call(this,dt,e,fast);const F=this.fuseFx;if(!F)return;const t0=F.t,g=FUSE.go;F.t+=dt;
+  step(dt,e,fast){step44.call(this,dt,e,fast);
+    // 합성으로 나온 아이는 가계도에서 따로 선다: 예전에 재료 3~5마리를 부모로 적어 둔 기록도 한 번만 정리한다(보통 부모는 둘까지)
+    const G=this.G;if(G&&G.kin&&!G.fuKin){G.kin.forEach(k=>{if(k.pa&&k.pa.length>=3){k.pa=[];k.fu=1}});G.fuKin=1;this.dirty=true}
+    const F=this.fuseFx;if(!F)return;const t0=F.t,g=FUSE.go;F.t+=dt;
     if(t0<.6&&F.t>=.6)this.ding('fzScan');if(t0<1.6&&F.t>=1.6)this.ding('fzMix');if(t0<3.35&&F.t>=3.35)this.ding('fzSteam');
     if(t0<g&&F.t>=g){this.ding('hatch');const c=this.fuseC();this.blast(c[0],c[1],[FUSE.col[F.r-1],'#ffffff','#ffcd40'],1.4);this.note(RN[F.r]+' 알이 나왔어요! '+nameOf(F.ind)+' (바구니로)')}
     if(F.t>FUSE.T)this.fuseFx=null},
