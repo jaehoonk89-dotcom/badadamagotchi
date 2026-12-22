@@ -4969,8 +4969,9 @@ Object.assign(World.prototype,{
 
 // 자동 키우기(컴퓨터판): 켜 두면 누르지 않아도 스스로 짝을 고르고, 알을 낳고, 대를 이어 새 종 쪽으로 나아간다
 // 속도와 보상은 그대로. 바뀌는 것: 새 종이 나올 짝을 더 자주 고른다, 모인 가위를 알에 쓴다, 조르면 스스로 해결한다, 새 종·도감 알림만 띄운다
-const AUTO_B={wait:60,cutGap:90,log:40,pick:3,loud:/새로운 종 탄생|도감 등록/,away:3*3600,awayEggs:3,awayGap:40*60};
-const wake37=World.prototype.wake,note37=World.prototype.note,invite37=World.prototype.invite,odds37=World.prototype.odds,step37=World.prototype.step,found37=World.prototype.found;
+const AUTO_B={wait:60,cutGap:90,log:40,pick:3,loud:/새로운 종 탄생|도감 등록/,away:3*3600,awayEggs:3,awayGap:40*60,grow:3,ready:2*60,alone:4*60};
+const GEN_0={ready:GEN_.ready,alone:GEN_.alone};
+const juice37=World.prototype.juice,wake37=World.prototype.wake,note37=World.prototype.note,invite37=World.prototype.invite,odds37=World.prototype.odds,step37=World.prototype.step,found37=World.prototype.found;
 Object.assign(World.prototype,{
   breedData(){const G=this.G;if(!G.breed)G.breed={on:false,log:[],born:0,ns:0,dex:0,cut:0,since:0,v:2};if(G.breed.v!=2){G.breed.v=2;G.breed.log=[];G.breed.seen={}}return G.breed},
   breedOn(){return!!(this.G&&this.G.breed&&this.G.breed.on)},
@@ -4991,18 +4992,30 @@ Object.assign(World.prototype,{
   autoCut(){const G=this.G;if(!this.canCut())return;const ok=i=>i&&i.ns==null&&!i.mu;let w=null;
     if(G.kid&&G.kid.g<0&&ok(G.kid.ind))w='kid';else{const t=G.team.findIndex(q=>q.g<0&&ok(q.ind));if(t>=0)w='t'+t;else if(G.me.g<0&&ok(G.me.ind))w='me';else{const e=G.eggs.findIndex(q=>ok(q.ind));if(e>=0)w=String(e)}}
     if(w==null)return;const ks=Object.keys(CUTS),k=ks[Math.floor(R()*ks.length)],old=this.aim,s=this.cut(w,k);this.aim=old;this.G.breed.cut++;this.note('자동 가위: '+(s||CUTS[k]+' 변이를 넣었어요'))},
-  step(dt,e,fast){step37.call(this,dt,e,fast);if(!this.breedOn())return;const r=dt*(fast||1);
+  step(dt,e,fast){const on=this.breedOn();GEN_.ready=on?AUTO_B.ready:GEN_0.ready;GEN_.alone=on?AUTO_B.alone:GEN_0.alone;step37.call(this,dt,e,fast);if(!on)return;const r=dt*(fast||1);
+    // 자라는 것만 3배(코인·배고픔·하늘 이벤트는 그대로)
+    const x=r*(AUTO_B.grow-1),G=this.G;for(const a of this.everyone())if(!a.stall&&!(a.away>0)&&(a.g<0||a.g<this.top(a))&&a.gr<100)a.gr+=x/RULE.stage[a.g+1]*100;
+    if(G.kid&&G.kid.gr<100)G.kid.gr+=x/(G.kid.g<0?RULE.stage[0]:RULE.child)*100;
     for(const a of this.everyone()){if(a.stall)a.stall=false;if(a.need&&a.wait>AUTO_B.wait&&a.b&&!a.b.drag&&!a.b.evo){if(a.need=='bye')this.solve(a);else this.solve(a,true)}}
     this.cutT=(this.cutT||0)+r;if(this.cutT>=AUTO_B.cutGap){this.cutT=0;this.autoCut()}},
   // 컴퓨터판 목록 창
   breed(){const B=this.breedData(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t});
     L.push({k:'G',n:B.on?2:0,c:'m',t:'자동 키우기: '+(B.on?'켜짐':'꺼짐'),b:[['breed:'+(B.on?'off':'on'),B.on?'끄기':'켜기']]});
     T(B.on?'스스로 짝을 찾고 알을 낳아 새 종을 향해 대를 이어요.':'켜 두면 누르지 않아도 번식하고 새 종을 만들어요.');T('꺼 둔 동안은 3시간까지, 알 3개까지만 이어져요.');
+    if(B.on){S('지금 하는 일');this.everyone().forEach(a=>T(nameOf(a.ind,a.neo)+'  ·  '+(this.ready_&&this.ready_(a)?'짝을 찾는 중':a.g<0||a.g<this.top(a)?stageName(a)+' '+Math.floor(a.gr)+'%, 자라는 중':'다 자람, 짝 찾을 준비 중')));
+      S('다음 새 종까지');const P=this.breedNext();if(!P.length)T('아직 새 종이 될 아이가 없어요. 변이가 생기면 여기에 나와요.');P.forEach(T)}
     if(B.since){S('켠 뒤로');T('태어난 아이 '+B.born+'  ·  새 종 '+B.ns+'  ·  도감 +'+B.dex+'  ·  가위 '+B.cut+'번')}
     S('특별한 아이들');if(!B.log.length)T('아직 없어요. 새 종이나 귀한 아이가 나오면 여기에 남아요.');B.log.slice(0,20).forEach(T);return L},
   breedDo(w){const B=this.breedData();if(w=='breed:on'&&!B.on){B.on=true;B.since=Date.now();B.born=B.ns=B.dex=B.cut=0;B.log=[];B.seen={};this.cutT=0;this.dirty=true;note37.call(this,'자동 키우기를 켰어요');return'켰어요'}
     if(w=='breed:off'&&B.on){B.on=false;this.dirty=true;note37.call(this,'자동 키우기를 껐어요');return'껐어요'}return''},
   breedText(){return this.breedOn()?'켜짐':'꺼짐'},
+  // 새 종에 가까운 아이들: 변이는 2대, 하늘 형질은 3대, 자라는 특징은 3단계면 새 종
+  breedNext(){const G=this.G,L=[],seen={};const add=(i,where)=>{if(!i||i.ns!=null)return;const n=nameOf(i),p=[];
+      if(i.mu&&MUT[i.mu])p.push(MUT[i.mu][0]+' '+(i.gn||1)+' / '+GENE.species+'대');if(i.sx)p.push((SKYX.name[i.sx]||'')+' '+(i.sg||1)+' / '+SKYX.fix+'대');if(i.ev&&i.ev.s&&EV_S[i.ev.s])p.push(EV_S[i.ev.s][0]+' '+(i.ev.lv||1)+' / '+EV.fix+'단계');
+      if(!p.length)return;const k=n+p.join();if(seen[k])return;seen[k]=1;L.push(n+(where?' ('+where+')':'')+'  ·  '+p.join(' · '))};
+    this.everyone().forEach(a=>add(a.ind,''));if(G.kid)add(G.kid.ind,'새끼');G.eggs.forEach(q=>add(q.ind,'바구니'));return L.slice(0,6)},
+  // 켜져 있으면 아이 머리 위에 작게 '자동 ▶'
+  juice(){const L=juice37.call(this);if(!this.breedOn())return L;const b=this.G.me&&this.G.me.b;if(!this.phone&&b&&!(this.G.me.away>0)&&!b.ufo){let z=1;try{z=sizeOf(this.G.me.ind.id)||1}catch(e){}L.push(['t',b.x,b.y-26-36*z,13,'#5fd08a',.9,'자동 ▶'])}return L},
   // 꺼 둔 동안: 3시간까지만 따진다. 40분에 알 하나, 최대 3개, 바구니가 차거나 새 종이 될 알이 나오면 멈춘다
   wake(){const G=this.G,on=this.breedOn(),t0=G&&G.seen,sec=wake37.call(this);if(!on||!sec||!t0)return sec;
     const B=G.breed,n=Math.min(AUTO_B.awayEggs,Math.floor(Math.min(AUTO_B.away,sec)/AUTO_B.awayGap));let got=0,star=false;
@@ -5621,7 +5634,7 @@ function gameDraw(D){const x=$('gc').getContext('2d');x.setTransform(2,0,0,2,0,0
 function keep(){try{localStorage[KEY]=world.save()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keep();else{world.wake();lt=performance.now()}});addEventListener('pagehide',keep);
 // ---- 위쪽 정보 ----
-let lastFace='';function head(){const a=world.G.me,egg=a.g<0,i=info().split('\t');$('nm').textContent=i[1];$('st').textContent=egg?'알 · '+i[4]:stageName(a)+', '+i[4];[...$('seg').children].forEach((s,n)=>s.classList.toggle('on',n<Math.round(+i[3]/10)));$('coinN').textContent=world.G.coin.toLocaleString();// 알아야 할 일이 있을 때만 말풍선을 띄운다
+let lastFace='';function head(){const a=world.G.me,egg=a.g<0,i=info().split('\t');$('nm').textContent=i[1];$('st').textContent=(egg?'알 · '+i[4]:stageName(a)+', '+i[4])+(world.breedOn()?'  ·  자동 ▶':'');[...$('seg').children].forEach((s,n)=>s.classList.toggle('on',n<Math.round(+i[3]/10)));$('coinN').textContent=world.G.coin.toLocaleString();// 알아야 할 일이 있을 때만 말풍선을 띄운다
  const busy=!egg&&(a.need||a.away>0||world.flow||world.guest);$('mood').hidden=!busy;if(busy)$('mood').textContent=i[5];
  if(i[0]!=lastFace){lastFace=i[0];const x=$('face').getContext('2d');x.clearRect(0,0,56,56);x.drawImage(pxCanvas(egg?eggPx(a.ind.id,0):shine(drawPx(kindOf(a.ind,a.neo),stageOf(a),6*PI/16,2,''),auraOf(a.ind,a.neo),2,5)),0,0)}}
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
