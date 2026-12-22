@@ -4923,7 +4923,7 @@ Object.assign(World.prototype,{
    S('무리 세트');D.sets.forEach(q=>T((q.done?'✓ ':'○ ')+q.name+'  '+q.n+' / '+q.all+'  ·  칭호 「'+q.title+'」'));
    S('성장 단계 도감 · 다 키운 종 '+D.full);if(!D.stages.length)T('아이를 키우면 별이 채워져요');D.stages.forEach(q=>T([0,1,2,3].map(g=>q.m>>g&1?'★':'☆').join('')+'  '+q.name));
    S('색 변이 도감');T(D.colorN.map(x=>x[0]+' '+x[1]).join('  ·  '));D.colors.forEach(q=>T(q.name+'  ·  '+q.t.join(', ')));
-   S('바다 보물 '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);T('바닥에 떨어진 보물을 눌러서 주워요');D.treasure.forEach(t=>T((t.n?'◆ '+t.name+' ×'+t.n:'◇ ???')+'  ·  '+t.zone));
+   S('바다 보물 '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);T('바닥에 떨어진 보물을 눌러서 주워요');if(this.treText)T(this.treText());D.treasure.forEach(t=>T((t.n?'◆ '+t.name+' ×'+t.n:'◇ ???')+'  ·  '+t.zone));
    S('크기 기록');if(!D.sizes.length)T('아이를 키우면 몸길이가 기록돼요');D.sizes.forEach(q=>T(q.name+'  ·  가장 작은 '+q.lo+'  ·  가장 큰 '+q.hi));return L},
   colFull(id){const C=this.G.col;return!!(C&&C.gs[id]==15)}
 });
@@ -5197,6 +5197,20 @@ Object.assign(World.prototype,{
   nightText(){const n=this.nightData();return'자는 시간 '+(n.from>12?n.from-12:n.from)+'시~'+n.to+'시'}
 });
 
+// 보물 이자(2026-12-22): 켜 둔 동안 10분마다, 모은 바다 보물 종류마다 코인이 들어온다. 하루 500코인까지
+// 같은 보물을 5개 모으면 2단계, 10개면 3단계: 그 보물이 내는 코인이 1 → 2 → 3으로 커진다
+const TRE_B={gap:600,cap:500,step:5,max:3};
+const step42=World.prototype.step;
+Object.assign(World.prototype,{
+  treLv(n){return n>0?Math.min(TRE_B.max,1+Math.floor(n/TRE_B.step)):0},
+  treRate(){const C=this.G&&this.G.col;if(!C||!C.tre)return 0;return TREASURE.reduce((s,q)=>s+this.treLv(C.tre[q[0]]||0),0)},
+  treToday(){const C=this.G.col,d=dayNow();if(C.tiDay!=d){C.tiDay=d;C.tiN=0}return C.tiN},
+  treText(){const r=this.treRate();if(!r)return'보물을 모으면 10분마다 코인이 들어와요.';return'보물 이자: 10분마다 +'+r+' 코인 · 오늘 '+this.treToday()+' / '+TRE_B.cap+' · 같은 보물 5개마다 한 단계 올라가요'},
+  step(dt,e,fast){step42.call(this,dt,e,fast);const C=this.G&&this.G.col;if(!C||this.W==null)return;this.tiT=(this.tiT||0)+dt;if(this.tiT<TRE_B.gap)return;this.tiT=0;
+    const r=this.treRate();if(!r)return;const got=this.treToday(),n=Math.min(r,TRE_B.cap-got);if(n<=0)return;C.tiN=got+n;this.pay(n,'보물 이자');
+    const b=this.G.me&&this.G.me.b;if(b&&!(this.G.me.away>0))this.tell(b.x,Math.max(60,b.y-70),'보물 +'+n,'#ffcd40',20,2)}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -5445,7 +5459,7 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
  sec('무리 세트');D.sets.forEach(q=>{const r=row(q.done?'done':''),b=el('b',r);b.textContent=q.name;el('small',b).textContent=q.done?'칭호 「'+q.title+'」':'다 모으면 칭호 「'+q.title+'」';el('em',r).textContent=q.n+' / '+q.all});
  sec('성장 단계 도감 · 다 키운 종 '+D.full);if(!D.stages.length)el('p',c).textContent='아이를 키우면 유어·성어·성숙체·궁극체 별이 채워져요';D.stages.forEach(q=>{const r=row(q.m==15?'done':''),b=el('b',r);b.textContent=q.name;el('small',b).textContent=q.m==15?'모두 키웠어요! 도감 칸이 반짝여요':'유어 · 성어 · 성숙체 · 궁극체';const s=el('span',r,'stars');[0,1,2,3].forEach(g=>{const x=el(q.m>>g&1?'span':'s',s);x.textContent='★'})});
  sec('색 변이 도감 · '+D.colorN.map(x=>x[0]+' '+x[1]).join(', '));if(!D.colors.length)el('p',c).textContent='알비노, 백색증, 황금색, 이로치, 유생선숙 아이를 만나면 여기에 모여요';D.colors.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;const ch=el('div',r,'chips');q.t.forEach(t=>{el('i',ch).textContent=t})});
- sec('바다 보물 · '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);el('p',c).textContent='놀고 있으면 가끔 바닥에 보물이 떨어져요. 톡 해서 주우세요';const tg=el('div',c,'tregrid');D.treasure.forEach(t=>{const x=el('div',tg,'tre'+(t.n?'':' no'));x.append(pixIcon(t.n?ICON[t.ic]:ICON[t.ic].map(r=>r.replace(/[^.]/g,'g')),4));el('span',x).textContent=t.n?t.name:'???';el('small',x).textContent=t.zone+(t.n?' · '+t.n+'개':'')});
+ sec('바다 보물 · '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);el('p',c).textContent='놀고 있으면 가끔 바닥에 보물이 떨어져요. 톡 해서 주우세요';el('p',c).textContent=world.treText();const tg=el('div',c,'tregrid');D.treasure.forEach(t=>{const x=el('div',tg,'tre'+(t.n?'':' no'));x.append(pixIcon(t.n?ICON[t.ic]:ICON[t.ic].map(r=>r.replace(/[^.]/g,'g')),4));el('span',x).textContent=t.n?t.name:'???';el('small',x).textContent=t.zone+(t.n?' · '+t.n+'개':'')});
  sec('크기 기록');if(!D.sizes.length)el('p',c).textContent='데리고 있는 아이의 몸길이를 재서 종마다 가장 큰 아이와 가장 작은 아이를 기록해요';D.sizes.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;el('small',b).textContent='가장 작은 '+q.lo;el('em',r).textContent='가장 큰 '+q.hi})}
 function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):world.basketDo(w2));panel(w)}})}
 $('px').onclick=()=>panel(null);
