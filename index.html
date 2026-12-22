@@ -5341,38 +5341,66 @@ function fusePic(S){const W=FUSE.W,H=FUSE.H,px=new Array(W*H).fill(null),P=FUSE.
     const mus=m.map(q=>q.ind.mu).filter(x=>x&&MUT[x]);if(mus.length&&R()<FUSE.mu){const u=pick(mus);if(visible(i,u)){i.mu=u;i.gn=1}else i.h=u}
     const sk=m.map(q=>q.ind.sx).filter(x=>x);if(sk.length&&R()<FUSE.sky){i.sx=pick(sk);i.sg=1}return tempered(i)}
 });
-// 합성 장면(바다 화면 가운데): 인큐베이터가 나타나고, 알이 든 채로 점점 빨리 돌다가, 번쩍이며 가운데서 새 알이 나온다. 알 등급과 종 이름을 띄운다
+// 합성 장면(바다 화면 가운데) — 생명공학 연구실 느낌
+// 0~0.5초 인큐베이터 등장 → 1.6초까지 '유전자 분석 중' 스캔 빛줄 → 3.6초까지 돌면서 칸마다 DNA 이중 나선이 가운데로 흘러가고 진행 막대가 찬다
+// → 3.4초부터 받침 양옆과 꼭대기에서 증기가 '푸쉭' 뿜어져 나오고 → 3.9초에 번쩍이며 새 알, 등급과 종 이름. 증기는 천천히 걷힌다
 const step44=World.prototype.step,juice44=World.prototype.juice,view44=World.prototype.view;
+FUSE.T=6.4;FUSE.go=3.9;
+// 소리: 삐빅 스캔, 우우웅 섞기, 푸쉭 증기(높은 네모 음을 빠르게 미끄러뜨려 '쉭' 소리처럼)
+Object.assign(SFX,{fzScan:[[1320,0,.08,0,2,.3],[1760,.12,.1,0,2,.3],[1200,.3,.7,2000,1,.25]],fzMix:[[180,0,1.6,520,1,.5],[270,.1,1.5,780,0,.35]],fzSteam:[[3200,0,.5,900,2,.22],[2600,.03,.45,700,2,.2],[3800,.06,.4,1500,2,.15],[2200,.1,.55,600,2,.18]]});
+// 증기 구름 하나하나: [나오는 때, 나오는 곳(0 왼쪽 받침, 1 오른쪽 받침, 2 꼭대기), 방향 흔들림, 크기]
+FUSE.puffs=(()=>{const L=[];let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;for(let k=0;k<26;k++)L.push([3.35+r()*.5,k%3,r()*2-1,.7+r()*.6]);for(let k=0;k<6;k++)L.push([1.7+k*.32,k%2,r()*2-1,.45]);return L})();
 Object.assign(World.prototype,{
-  step(dt,e,fast){step44.call(this,dt,e,fast);const F=this.fuseFx;if(!F)return;const t0=F.t;F.t+=dt;if(t0<3.2&&F.t>=3.2){this.ding('hatch');this.note(RN[F.r]+' 알이 나왔어요! '+nameOf(F.ind)+' (바구니로)');const c=this.fuseC();this.blast(c[0],c[1],[FUSE.col[F.r-1],'#ffffff','#ffcd40'],1.4)}if(F.t>FUSE.T)this.fuseFx=null},
+  step(dt,e,fast){step44.call(this,dt,e,fast);const F=this.fuseFx;if(!F)return;const t0=F.t,g=FUSE.go;F.t+=dt;
+    if(t0<.6&&F.t>=.6)this.ding('fzScan');if(t0<1.6&&F.t>=1.6)this.ding('fzMix');if(t0<3.35&&F.t>=3.35)this.ding('fzSteam');
+    if(t0<g&&F.t>=g){this.ding('hatch');const c=this.fuseC();this.blast(c[0],c[1],[FUSE.col[F.r-1],'#ffffff','#ffcd40'],1.4);this.note(RN[F.r]+' 알이 나왔어요! '+nameOf(F.ind)+' (바구니로)')}
+    if(F.t>FUSE.T)this.fuseFx=null},
   // 장면 동안에는 생물들을 잠깐 숨겨 무대를 비운다(휴대폰은 효과를 생물보다 먼저 그려서 가려지기 때문)
   view(){const L=view44.apply(this,arguments);return this.fuseFx&&this.fuseFx.t<FUSE.T-.3?[]:L},
   fuseC(){return[(this.W||800)/2,(this.H||600)*.42]},
-  juice(){const L=juice44.call(this),F=this.fuseFx;if(!F)return L;const[cx,cy]=this.fuseC(),t=F.t,col=FUSE.col[F.r-1],R0=Math.min(105,(this.W||800)*.19);
+  juice(){const L=juice44.call(this),F=this.fuseFx;if(!F)return L;const[cx,cy]=this.fuseC(),t=F.t,G0=FUSE.go,col=FUSE.col[F.r-1],R0=Math.min(100,(this.W||800)*.18);
     const egg=(ind,x,y,a,sc)=>{const s=spriteOf(ind,-1,false);s.x=x;s.y=y;CAST.push(s);let z=1;try{z=sizeOf(ind.id)||1}catch(e){}L.push(['p',x,y,frameKey(s),'x'+(CAST.length-1),z*(sc||1),1,1,0,a,0])};
     const f2=(a,b)=>a.toFixed(1)+','+b.toFixed(1),poly=(pts,c,a)=>L.push(['v',0,0,0,c,a,pts.map(p=>f2(p[0],p[1])).join(' ')]);
+    const box=(x,y,w,h,c,a)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],c,a);
     const bar=(p,q,w,c,a)=>{const dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1,ox=-dy/n*w/2,oy=dx/n*w/2;poly([[p[0]+ox,p[1]+oy],[q[0]+ox,q[1]+oy],[q[0]-ox,q[1]-oy],[p[0]-ox,p[1]-oy]],c,a)};
-    const show=t<3.2?Math.min(1,t/.4):Math.max(0,1-(t-3.2)/.35);
-    // 0.8초부터 점점 빨리 돈다
-    const spin=t<.8?0:Math.pow(Math.min(t,3.2)-.8,2)*2.2,V=[0,1,2].map(k=>{const a=-Math.PI/2+k*2*Math.PI/3+spin;return[cx+Math.cos(a)*R0,cy+Math.sin(a)*R0]});
-    L.push(['g',cx,cy,R0*1.8,'#0d1b33',.4*Math.min(1,t/.4)*(t<4.4?1:Math.max(0,(FUSE.T-t)))]);
+    const show=t<G0?Math.min(1,t/.4):Math.max(0,1-(t-G0)/.35),run=t>.8&&t<G0;
+    const spin=t<1.6?0:Math.pow(Math.min(t,G0)-1.6,2)*1.9,V=[0,1,2].map(k=>{const a=-Math.PI/2+k*2*Math.PI/3+spin;return[cx+Math.cos(a)*R0,cy+Math.sin(a)*R0]});
+    const base=cy+R0*.78;
+    // 어두운 연구실 조명
+    L.push(['g',cx,cy,R0*2,'#0a1426',.5*Math.min(1,t/.4)*(t<G0+.8?1:Math.max(0,(FUSE.T-t)/(FUSE.T-G0-.8)))]);
     if(show>0){
-      // 받침과 연료통(돌지 않는다)
-      poly([[cx-R0*1.15,cy+R0*.72],[cx+R0*1.15,cy+R0*.72],[cx+R0*1.05,cy+R0*.86],[cx-R0*1.05,cy+R0*.86]],'#4a5568',show);
-      [-1,1].forEach((s,j)=>{const q=F.mats[3+j],x=cx+s*R0*1.45,y=cy;poly([[x-9,y-26],[x+9,y-26],[x+9,y+26],[x-9,y+26]],'#3b4a60',show);poly([[x-7,y-18],[x+7,y-18],[x+7,y+24],[x-7,y+24]],q?'#7fe3a0':'#a9c4d4',show*.9);if(q&&t<3)L.push(['g',x,y,20,'#7fe3a0',.4+.3*Math.sin(t*8)])});
+      // 받침(양옆에 증기 구멍)과 연료통: 돌지 않는다
+      poly([[cx-R0*1.2,base],[cx+R0*1.2,base],[cx+R0*1.1,base+R0*.16],[cx-R0*1.1,base+R0*.16]],'#4a5568',show);box(cx-R0*1.2,base,R0*2.4,2,'#c3d0de',show);
+      [-1,1].forEach(s=>{box(cx+s*R0*1.02-6,base+3,12,6,'#1c2333',show)});
+      [-1,1].forEach((s,j)=>{const q=F.mats[3+j],x=cx+s*R0*1.5,y=cy+4;box(x-10,y-30,20,60,'#3b4a60',show);box(x-8,y-22,16,48,q?'#7fe3a0':'#a9c4d4',show*.9);box(x-11,y-32,22,8,'#a7b6c8',show);
+        if(q){for(let b=0;b<4;b++){const u=((t*.7+b*.27)%1);L.push(['d',x-4+((b*7)%9),y+24-u*44,2.5,'#e6fff2',show*(1-u)])}if(run)L.push(['g',x,y,22,'#7fe3a0',.35+.25*Math.sin(t*8)])}});
       // 삼각형 몸통과 쇠 테두리
-      poly(V,'#1f2f4d',show*.92);[[0,1],[1,2],[2,0]].forEach(([a,b])=>bar(V[a],V[b],7,'#7d8ea6',show));
-      // 관과 가운데 심장
-      V.forEach(p=>bar(p,[cx,cy],3,t>.8?'#ffd86a':'#6b7c93',show));L.push(['g',cx,cy,14+(t>.8?Math.min(46,(t-.8)*22):0),t>.8?'#ffcd40':'#46597a',show*.9]);
-      // 세 칸과 알(돌면서 빛난다)
-      V.forEach((p,k)=>{L.push(['o',p[0],p[1],24,4,t>.8?col:'#c3cfdb',show]);if(t>.8&&t<3.2)L.push(['g',p[0],p[1],30,col,.35+.25*Math.sin(t*10+k)]);const q=F.mats[k];if(q&&t<3.05)egg(q,p[0],p[1],show,.62)});
-      if(t>2.4&&t<3.2)L.push(['g',cx,cy,R0*(t-2.4)*1.6,'#ffffff',(t-2.4)*1.1])}
-    if(t>=3.2){const u=t-3.2;if(u<.35)L.push(['g',cx,cy,R0*1.6*(1-u/.35*.4),'#ffffff',.95-u*1.5]);
+      poly(V,'#1a2a47',show*.94);[[0,1],[1,2],[2,0]].forEach(([a,b])=>bar(V[a],V[b],8,'#7d8ea6',show));[[0,1],[1,2],[2,0]].forEach(([a,b])=>bar(V[a],V[b],2,'#d5dee8',show*.8));
+      // DNA 이중 나선: 칸에서 가운데로 두 가닥이 꼬이며 흘러간다(1.6초부터)
+      if(t>1.6&&t<G0){const a=Math.min(1,(t-1.6)*2);V.forEach((p,k)=>{const dx=cx-p[0],dy=cy-p[1],n=Math.hypot(dx,dy)||1,nx=-dy/n,ny=dx/n;for(let i=1;i<12;i++){const u=i/12,ph=u*Math.PI*3-t*9+k,w=7*Math.sin(u*Math.PI),x=p[0]+dx*u,y=p[1]+dy*u,s1=Math.sin(ph)*w,s2=-s1;
+        L.push(['d',x+nx*s1,y+ny*s1,3,'#7fe3ff',a*show]);L.push(['d',x+nx*s2,y+ny*s2,3,'#ff9de0',a*show]);if(i%2==0)bar([x+nx*s1,y+ny*s1],[x+nx*s2,y+ny*s2],1,'#ffffff',a*.45*show)}})}
+      else V.forEach(p=>bar(p,[cx,cy],3,'#6b7c93',show));
+      // 가운데 심장: 점점 밝아진다
+      L.push(['g',cx,cy,14+(t>1.6?Math.min(46,(t-1.6)*20):0),t>.8?'#ffcd40':'#46597a',show*.9]);
+      // 세 칸과 알
+      V.forEach((p,k)=>{L.push(['o',p[0],p[1],24,4,run?col:'#c3cfdb',show]);if(run)L.push(['g',p[0],p[1],30,col,.3+.25*Math.sin(t*10+k)]);const q=F.mats[k];if(q&&t<G0-.15)egg(q,p[0],p[1],show,.62)});
+      // 유전자 분석 스캔 빛줄(0.6~1.6초): 위에서 아래로 훑는다
+      if(t>.6&&t<1.6){const u=(t-.6)/1,y=cy-R0*1.1+u*R0*2;box(cx-R0*1.3,y-1,R0*2.6,3,'#7fe3ff',.85);L.push(['g',cx,y,R0*.9,'#7fe3ff',.18])}
+      if(t>3.1&&t<G0)L.push(['g',cx,cy,R0*(t-3.1)*2,'#ffffff',(t-3.1)*1.1]);
+      // 연구 모니터 글자와 진행 막대
+      if(t>.6&&t<G0){const msg=t<1.6?'유전자 분석 중...':t<3.35?'유전자 섞는 중...':'푸쉭!',pr=Math.min(1,(t-.6)/(3.35-.6)),by=cy+R0*1.42,bw=R0*1.8;
+        L.push(['t',cx,by-6,t<3.35?15:24,t<3.35?'#bff3ff':'#ffffff',show,msg]);
+        if(t<3.35){box(cx-bw/2-2,by+2,bw+4,10,'#1c2333',show);box(cx-bw/2,by+4,bw*pr,6,'#7fe3a0',show);L.push(['t',cx+bw/2+22,by+12,12,'#bff3ff',show,Math.round(pr*100)+'%'])}}}
+    // 증기 '푸쉭': 받침 양옆과 꼭대기에서 뿜어져 나와 부풀며 올라가 걷힌다(합성 전 작은 김도 가끔)
+    FUSE.puffs.forEach(([b,w,j,z])=>{const u=t-b;if(u<0||u>2.2)return;const e=1-Math.pow(1-Math.min(1,u/1.4),2),
+        ox=w==2?cx+j*10:cx+(w?1:-1)*R0*1.02,oy=w==2?cy-R0-6:base+6,dx=w==2?j*50:(w?1:-1)*(60+40*j*j)+j*14,dy=w==2?-70:-30-50*u,
+        x=ox+dx*e,y=oy+dy*e,r=(10+34*e)*z,a=(u<.15?u/.15:1)*Math.max(0,1-u/2.2)*.85;
+      L.push(['g',x,y,r,'#eef3f8',a]);L.push(['g',x+r*.25,y-r*.2,r*.6,'#ffffff',a*.8])});
+    if(t>=G0){const u=t-G0;if(u<.35)L.push(['g',cx,cy,R0*1.6*(1-u/.35*.4),'#ffffff',.95-u*1.5]);
       L.push(['g',cx,cy,70+8*Math.sin(t*6),col,.7]);for(let k=0;k<6;k++){const a=t*1.5+k*Math.PI/3;L.push(['s',cx+Math.cos(a)*62,cy+Math.sin(a)*62,6,col,.9])}
-      const a=Math.min(1,u*3);egg(F.ind,cx,cy,1,1.4+.1*Math.sin(t*5));L.push(['t',cx,cy+80,24,col,a,RN[F.r]+' 알!']);L.push(['t',cx,cy+108,17,'#ffffff',a,nameOf(F.ind)])}
+      const a=Math.min(1,u*3);egg(F.ind,cx,cy,1,1.4+.1*Math.sin(t*5));L.push(['t',cx,cy+80,24,col,a,RN[F.r]+' 알 탄생!']);L.push(['t',cx,cy+108,17,'#ffffff',a,nameOf(F.ind)])}
     return L}
 });
-
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
