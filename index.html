@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gene{display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px 10px;background:#fff;border:2px solid var(--ink);border-radius:14px}.gene canvas{width:21px;height:48px;image-rendering:pixelated}.gene span{flex:1;font-size:14px}.gene button{border:2px solid var(--ink);border-radius:10px;background:var(--coral);color:#fff;font-weight:800;padding:5px 10px}
 .hub{display:grid;gap:10px;padding-top:12px}.hub button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;background:#fff;color:var(--ink);font-size:16px;text-align:left}
 .hub button canvas{flex:none}
+.colsec{margin:16px 0 6px;font-size:15px}.colrow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 0 var(--ink)}.colrow.off{opacity:.55}.colrow.done{background:#fff8e0}.colrow b{flex:1;min-width:0;font-size:14px}.colrow small{display:block;font-size:12px;color:var(--soft);font-weight:700}.colrow em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--soft)}.stamps{display:flex;gap:4px;flex:none}.stamps i{width:26px;height:26px;border-radius:50%;border:2px dashed #b9c6d2;display:grid;place-items:center;font-size:9px;font-style:normal;font-weight:900;color:#b9c6d2}.stamps i.on{border:2px solid #d2452f;color:#d2452f;background:#ffe9e2;transform:rotate(-12deg)}.stars{flex:none;color:#ffb400;font-size:14px;letter-spacing:1px}.stars s{color:#d5dde5;text-decoration:none}.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.chips i{font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:9px;background:#f0e6ff;color:#6a3fb0}.tregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tre{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:800;box-shadow:0 2px 0 var(--ink)}.tre.no{opacity:.45}.tre canvas{display:block;margin:0 auto 4px}.tre small{display:block;color:var(--soft);font-size:11px}.dexcell.full{border-color:#f0b400!important;box-shadow:0 0 0 2px #ffe27a,0 0 12px #ffd23a!important;animation:fullglow 1.6s ease-in-out infinite}@keyframes fullglow{50%{box-shadow:0 0 0 2px #fff3b8,0 0 18px #ffe066}}@media (prefers-reduced-motion:reduce){.dexcell.full{animation:none}}
 .dl{display:grid;gap:10px;padding-top:12px}.dlr{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:0 3px 0 var(--ink)}.dlr.on{background:#eafbf0}.dlm{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:900;color:#fff}.dlr.on .dlm{background:#3fb86a}.dlt{flex:1;min-width:0}.dlt b{display:block;font-size:15px}.dlt small{display:block;font-size:12px;color:var(--soft);font-weight:700}.dlb{height:8px;border-radius:4px;background:#e4ebf2;margin-top:6px;overflow:hidden}.dlb i{display:block;height:100%;background:var(--coral);border-radius:4px}.dlr.on .dlb i{background:#3fb86a}.dlr em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--soft)}
 html[data-skin] .dlr{border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,30,45,.06),0 6px 16px -8px rgba(15,30,45,.18)}
 /* 수족관 */
@@ -4820,6 +4821,107 @@ Object.assign(World.prototype,{
   dailyText(){const D=this.G.daily;if(!D||D.day!=mgDay())return'할 일';const n=D.list.filter(q=>q.done).length;return D.all?'할 일 끝!':'할 일 '+n+'/'+D.list.length}
 });
 
+// ---- 모음집: 바다별 도장, 무리 세트, 성장 단계 별, 색 변이, 바다 보물, 크기 기록 ----
+// 도감(G.dex)은 그대로 두고, 새로 세는 것만 G.col에 둔다. 옛 저장도 그대로 열린다.
+const COL={tier:[.25,.5,.75,1],tierRw:[{coin:50},{coin:100},{coin:100,egg:2},{coin:300,egg:3}],treGap:[150,330],treDay:5,treNew:30,treOld:5};
+// 무리 세트: 이름으로 묶는다(헷갈리는 이름은 뺀다)
+const COL_SETS=[
+  ['shark','상어들','상어 박사',s=>/상어$/.test(s)&&s!='빨판상어'],
+  ['jelly','해파리들','해파리 박사',s=>/해파리$/.test(s)],
+  ['crab','게들','꽃게 대장',s=>/게$/.test(s)&&!/(멍게|성게)$/.test(s)],
+  ['shrimp','새우·가재들','새우 대장',s=>/(새우|가재)$/.test(s)],
+  ['turtle','바다거북들','거북 친구',s=>/(바다거북|장수거북)$/.test(s)],
+  ['whale','고래들','고래 박사',s=>/(고래|돌고래)$/.test(s)],
+  ['ray','가오리들','가오리 대장',s=>/가오리$/.test(s)||s=='홍어'],
+  ['squid','문어·오징어들','먹물 박사',s=>/(문어|오징어|낙지)$/.test(s)||s=='주꾸미'],
+  ['horse','해마·해룡들','해마 지킴이',s=>/(해마|해룡|실고기)$/.test(s)],
+  ['star','불가사리·성게들','별바다 탐험가',s=>/(불가사리|성게|해삼)$/.test(s)],
+  ['slug','갯민숭달팽이들','알록달록 박사',s=>/갯민숭/.test(s)],
+  ['clam','조개들','조개 줍는 아이',s=>/(조개|가리비)$/.test(s)&&s!='앵무조개'||s=='굴'],
+  ['coral','산호·말미잘들','산호 정원사',s=>/(산호|말미잘)$/.test(s)],
+  ['eel','장어들','장어 대장',s=>/장어$/.test(s)||s=='곰치'],
+  ['frog','개구리·도롱뇽들','개굴개굴 박사',s=>/(개구리|도롱뇽|영원)$/.test(s)]];
+const colSetIds=memo(k=>{const q=COL_SETS.find(x=>x[0]==k);return SP.filter(s=>s.id<MYST0&&q[3](s.name)).map(s=>s.id)});
+// 바다 보물: 바다마다 다르다. r: 0 흔함, 1 드묾, 2 아주 드묾
+const TREASURE=[
+  ['shell','분홍 소라 껍데기','sea',0],['glass','바다 유리 조각','sea',0],['pearl','하얀 진주','sea',2],['sand','별 모래 한 줌','sea',1],
+  ['mang','망간 덩어리','deep',0],['glow','빛나는 돌','deep',1],['bone','고래 뼈 조각','deep',2],
+  ['pebble','반들반들 조약돌','fresh',0],['feather','물총새 깃털','fresh',1],['acorn','떠내려온 도토리','fresh',0],
+  ['amm','암모나이트 화석','old',0],['tooth','메갈로돈 이빨 화석','old',2],['amber','호박 조각','old',1]];
+Object.assign(ICON,{
+  tre_shell:['....kk....','...kppk...','..kpwppk..','.kppwpppk.','.kpppwppk.','kppppwpppk','kpppppwppk','.kpppppppk','..kkkpppk.','.....kkk..'],
+  tre_glass:['..........','...kkkk...','..kmmwmk..','.kmmmwmmk.','.kmmmmmmk.','.kmmmmmk..','..kmmmk...','...kkk....','..........','..........'],
+  tre_pearl:['..........','...kkkk...','..kwwwgk..','.kwwwwwgk.','.kwwwwwgk.','.kwwwwggk.','..kgwggk..','...kkkk...','..........','..........'],
+  tre_sand:['..........','....k.....','...kyk....','.kkyyykk..','..kyyyk...','.kyk.kyk.y','..k...k.yk','.y.......y','..yy..y...','..........'],
+  tre_mang:['..........','...kkkk...','..kgkkgk..','.kkgkkkkk.','.kkkkgkkk.','.kgkkkkgk.','..kkgkkk..','...kkkk...','..........','..........'],
+  tre_glow:['..........','....kk....','...kmmk...','..kmwmmk..','.kmwmmmmk.','.kmmmmmmk.','..kmmmmk..','...kmmk...','....kk....','..........'],
+  tre_bone:['..........','.kk....kk.','kwwk..kwwk','kwwwkkwwwk','.kwwwwwwk.','.kwwwwwwk.','kwwwkkwwwk','kwwk..kwwk','.kk....kk.','..........'],
+  tre_pebble:['..........','..........','...kkkk...','..kgwggk..','.kgggggbk.','.kggggbbk.','..kbbbbk..','...kkkk...','..........','..........'],
+  tre_feather:['........kk','.......kbk','......kbmk','.....kbmk.','....kbmk..','...kbbk...','..kbbk....','.kbkk.....','.kk.......','k.........'],
+  tre_acorn:['....k.....','..kkkkk...','.kooooook.','.kkkkkkkk.','..kpppppk.','..kpppppk.','..kpppppk.','...kpppk..','....kkk...','..........'],
+  tre_amm:['...kkkk...','..kppppk..','.kpkkkppk.','kpkppkppk.','kpkpkkpkpk','kpkppppkpk','kppkkkkppk','.kppppppk.','..kkkkkk..','..........'],
+  tre_tooth:['..........','.kkkkkkkk.','.kggwwwgk.','.kgwwwwgk.','..kwwwwk..','..kwwwwk..','...kwwk...','...kwwk...','....kk....','..........'],
+  tre_amber:['..........','...kkkk...','..kooyok..','.kooyyook.','.kookoook.','.kooooook.','..kooook..','...kkkk...','..........','..........']});
+const COL_TR=['albino','leuc','gold','shiny','neo'];
+// 몸길이(cm): 종의 크기 무리에 따라, 아이마다 조금씩 다르고 자랄수록 길어진다
+const colFrac=x=>{const v=Math.sin(x)*43758.5453;return v-Math.floor(v)};
+const COL_LEN=[[2,14],[15,90],[120,1200]],COL_GROW=[.3,.55,.8,1];
+const colLen=(ind,g)=>{const id=ind.id,q=COL_LEN[sizeOf(id)],b=q[0]+(q[1]-q[0])*colFrac(id*91.7+3),f=.8+.4*colFrac((ind.no!=null?ind.no:id)*12.9898+id*.37);return Math.round(b*COL_GROW[clamp(g,0,3)]*f*10)/10};
+const colCm=v=>v>=100?(Math.round(v)/100).toFixed(2).replace(/\.?0+$/,'')+' m':(v>=10?Math.round(v):v.toFixed(1))+' cm';
+const prep35=World.prototype.prep,grow35=World.prototype.grow,found35=World.prototype.found,labs35=World.prototype.labs,dragonStep35=World.prototype.dragonStep,gather35=World.prototype.gather;
+Object.assign(World.prototype,{
+  prep(){prep35.call(this);const G=this.G;if(!G.col)G.col={stp:{},set:{},gs:{},sz:{},tre:{},tday:0,tn:0,treAll:0,wait:[]};const C=G.col;
+    // 지금 데리고 있는 아이들은 지나온 단계까지 별을 채운다
+    for(const a of[G.me].concat(G.team||[]))if(a&&a.ind&&a.g>=0)this.colStage(a,true);this.treT=COL.treGap[0];this.colQ=1},
+  colStage(a,quiet){const C=this.G.col,id=a.ind.id;let m=C.gs[id]||0;const old=m;for(let g=0;g<=a.g&&g<4;g++)m|=1<<g;if(m!=old){C.gs[id]=m;this.dirty=true;if(!quiet&&m==15&&old!=15)this.note(josa(SP[id].name,'을','를')+' 유어부터 궁극체까지 모두 키웠어요! 도감 칸이 반짝여요')}this.colSize(a)},
+  colSize(a){if(!a||a.g<0||!a.ind)return;const C=this.G.col,id=a.ind.id,v=colLen(a.ind,a.g),r=C.sz[id];
+    if(!r){C.sz[id]=[v,v];this.dirty=true;return}let msg='';if(v>r[1]){r[1]=v;msg='가장 큰'}else if(v<r[0]){r[0]=v;msg='가장 작은'}
+    if(msg){this.dirty=true;if(this.colQ||a!=this.G.me)return;this.note('새 기록! '+msg+' '+SP[id].name+' '+colCm(v));const b=a.b;if(b&&a==this.G.me)this.tell(b.x,b.y-110,'새 기록!','#ff8fb1',24,2)}},
+  grow(a){grow35.call(this,a);if(a&&a.g>=0&&(a==this.G.me||(this.G.team||[]).indexOf(a)>=0))this.colStage(a)},
+  found(ind,neo,g,how){found35.call(this,ind,neo,g,how);this.colT=0},
+  // 도감에서 만난 종(같은 종의 다른 모습도 하나로 센다)
+  colMet(){const D=this.G.dex,s={};for(const k in D){const d=D[k];if(d&&d.ind)s[d.ind.id]=1}return s},
+  colZone(z){return SP.filter(s=>s.id<MYST0&&zoneOf(s.id)==z).map(s=>s.id)},
+  colEgg(z,r){const G=this.G;if(G.eggs.length>=BASKET){G.col.wait.push([z,r]);this.dirty=true;this.note('상으로 알이 왔어요. 알 바구니에 자리를 비워 주세요');return}
+    let id=-1;for(let q=r;q>=0&&id<0;q--){const l=SP.filter(s=>s.id<MYST0&&s.r==q&&(z?zoneOf(s.id)==z:opened().indexOf(zoneOf(s.id))>=0));if(l.length)id=pick(l).id}if(id<0)id=0;
+    const i=tempered(plainInd(id,{al:wildOne().al}));if(i.al.neo>1)i.al.neo=1;this.enroll(i,-1,false,[]);this.store({ind:i});this.dirty=true;this.ding('evolve');this.note('상으로 '+RN[SP[id].r]+' 알을 받았어요! 알 바구니를 보세요')},
+  // 도장과 세트는 가끔 한 번에 살핀다
+  colCheck(){const G=this.G,C=G.col,met=this.colMet(),b=G.me.b;
+    if(C.wait.length&&G.eggs.length<BASKET){const w=C.wait.shift();this.colEgg(w[0],w[1])}
+    for(const z of opened()){const L=this.colZone(z);if(!L.length)continue;const n=L.filter(id=>met[id]).length,got=C.stp[z]||0;let t=got;while(t<4&&n>=Math.ceil(L.length*COL.tier[t]))t++;
+      for(let k=got;k<t;k++){const w=COL.tierRw[k];C.stp[z]=k+1;this.dirty=true;this.pay(w.coin,ZONES[z].name+' 도장');this.note(ZONES[z].name+' 도감 '+Math.round(COL.tier[k]*100)+'% 도장을 받았어요! 코인 +'+w.coin);if(b)this.tell(b.x,b.y-120,ZONES[z].name+' '+Math.round(COL.tier[k]*100)+'% 도장!','#ffcd40',24,2.4);this.ding('species');if(w.egg!=null)this.colEgg(z,w.egg)}}
+    for(const q of COL_SETS){if(C.set[q[0]])continue;const L=colSetIds(q[0]);if(L.length<3||!L.every(id=>met[id]))continue;const c=Math.min(300,15*L.length);C.set[q[0]]=dayNow();this.dirty=true;this.pay(c,q[1]+' 세트');
+      this.note(q[1]+' 세트를 모두 모았어요! 칭호 「'+q[2]+'」, 코인 +'+c);if(b)this.tell(b.x,b.y-120,'세트 완성!','#ff8fb1',28,2.4);this.ding('species')}
+    for(const a of[G.me].concat(G.team||[]))if(a&&a.g>=0&&a.ind)this.colSize(a);this.colQ=0},
+  labs(a,b,e,dt,r){labs35.call(this,a,b,e,dt,r);this.colT=(this.colT||0)-dt;if(this.colT>0)return;this.colT=10;this.colCheck()},
+  // 바다 보물: 놀고 있을 때 가끔 바닥으로 떨어진다. 톡 하거나 아이가 주워 온다
+  dragonStep(dt,e){dragonStep35.call(this,dt,e);const G=this.G,C=G.col,a=G.me;if(!C)return;const L=TREASURE.filter(t=>t[2]==HERE);if(!L.length)return;
+    if(this.pearl||this.drake||this.serp||e.idle>=60||this.quiet(e)||a.g<0||a.away>0||this.flow||this.guest||this.show)return;
+    const d=dayNow();if(C.tday!=d){C.tday=d;C.tn=0}if(C.tn>=COL.treDay)return;this.treT-=dt;if(this.treT>0)return;
+    this.treT=COL.treGap[0]+R()*(COL.treGap[1]-COL.treGap[0]);const w=L.map(t=>[6,3,1][t[3]]);let x=R()*w.reduce((p,q)=>p+q,0),n=0;while(n<L.length-1&&(x-=w[n])>=0)n++;
+    C.tn++;this.dirty=true;this.pearl={x:this.W*(.2+R()*.6),y:90,t:0,k:'tre',tre:L[n][0],ic:'tre_'+L[n][0]}},
+  gather(self){const p=this.pearl;if(!p||p.k!='tre')return gather35.call(this,self);this.pearl=null;const C=this.G.col,k=p.tre,t=TREASURE.find(q=>q[0]==k),first=!C.tre[k];C.tre[k]=(C.tre[k]||0)+1;this.dirty=true;
+    const n=TREASURE.filter(q=>C.tre[q[0]]).length;this.pay(first?COL.treNew:COL.treOld,first?'새 보물':'보물');this.blast(p.x,p.y,['#ffcd40','#ffffff','#9af0f8'],1);
+    this.tell(p.x,Math.max(60,p.y-70),first?'새 보물! '+t[1]:t[1],first?'#ffcd40':'#9af0f8',first?24:20,2.4);this.ding('pop');
+    this.note((self?'아이가 주워 왔어요: ':'')+t[1]+(first?' (새 보물 '+n+' / '+TREASURE.length+')':''));
+    if(n>=TREASURE.length&&!C.treAll){C.treAll=1;this.note('바다 보물을 모두 모았어요! 상으로 전설 알이 와요');this.colEgg('',3)}},
+  // 휴대폰판 모음집 창에 쓰는 것
+  colData(){const G=this.G,C=G.col,met=this.colMet(),D=G.dex;
+    const zones=Object.keys(ZONES).filter(z=>z!='land'&&this.colZone(z).length).map(z=>{const L=this.colZone(z);return{z,name:ZONES[z].name,open:opened().indexOf(z)>=0,n:L.filter(id=>met[id]).length,all:L.length,stp:C.stp[z]||0}});
+    const sets=COL_SETS.map(q=>{const L=colSetIds(q[0]);return{name:q[1],title:q[2],n:L.filter(id=>met[id]).length,all:L.length,done:!!C.set[q[0]]}}).filter(s=>s.all>=3);
+    const stages=Object.keys(C.gs).map(Number).map(id=>({id,name:SP[id].name,m:C.gs[id]})).sort((a,b)=>(b.m==15)-(a.m==15)||a.name.localeCompare(b.name));
+    const tr={};for(const k in D){const d=D[k];if(!d||!d.ind)continue;const t=d.neo?'neo':traitOf(d.ind);if(t&&COL_TR.indexOf(t)>=0){const id=d.ind.id;(tr[id]=tr[id]||{})[t]=1}}
+    const colors=Object.keys(tr).map(Number).map(id=>({id,name:SP[id].name,t:COL_TR.filter(t=>tr[id][t]).map(t=>SPEC[t][0])}));
+    const treasure=TREASURE.map(q=>({k:q[0],name:q[1],zone:ZONES[q[2]].name,n:C.tre[q[0]]||0,ic:'tre_'+q[0]}));
+    const sizes=Object.keys(C.sz).map(Number).map(id=>({id,name:SP[id].name,lo:colCm(C.sz[id][0]),hi:colCm(C.sz[id][1]),v:C.sz[id][1]})).sort((a,b)=>b.v-a.v);
+    return{zones,sets,stages,colors,colorN:COL_TR.map(t=>[SPEC[t][0],colors.filter(c=>tr[c.id][t]).length]),treasure,sizes,full:stages.filter(s=>s.m==15).length}},
+  colFull(id){const C=this.G.col;return!!(C&&C.gs[id]==15)}
+});
+BADGES.push({t:'모음집'},
+  {id:'tre13',name:'보물 사냥꾼',d:'바다 보물 '+TREASURE.length+'가지 모두 모으기',n:TREASURE.length,f:w=>w.G.col?TREASURE.filter(q=>w.G.col.tre[q[0]]).length:0,m:3,g:'star',coin:TIERS[3][3]},
+  {id:'set3',name:'세트 수집가',d:'무리 세트 3개 완성하기',n:3,f:w=>w.G.col?Object.keys(w.G.col.set).length:0,m:2,g:'star',coin:TIERS[2][3]},
+  {id:'gs10',name:'키움의 달인',d:'유어부터 궁극체까지 모두 키운 종 10종',n:10,f:w=>w.G.col?Object.keys(w.G.col.gs).filter(k=>w.G.col.gs[k]==15).length:0,m:4,g:'crown',coin:TIERS[4][3]});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -5043,7 +5145,7 @@ const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['basket',PIX.basket,()=>'아이와 알'],['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['daily',PIX.daily,()=>world.dailyText()],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
 const ICONS={};MENU.concat(TRIP,STUDY).forEach(q=>ICONS[q[0]]=q[1]);
-const TITLE={daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',dna:'유전자',crispr:'크리스퍼 가위'};
+const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',dna:'유전자',crispr:'크리스퍼 가위'};
 const MB={};MENU.forEach(([w,ic])=>{const b=el('button',$('menu'),'mb');b.append(pixIcon(ic,Math.max(3,Math.floor(30/Math.max(ic.length,ic[0].length)))));el('span',b);b.onclick=()=>run(w);MB[w]=b});
 function menuText(){MENU.forEach(([w,ic,f])=>{let t=txt(f);const b=MB[w];t=t.replace(/\s*\(.*\)$/,'');if(b.lastChild.textContent!=t)b.lastChild.textContent=t;b.hidden=!t;b.classList.toggle('hot',w=='care'&&!!t)})}
 function run(w){if(w=='pet'){world.click('me');return}if(w=='aqua'){aqua(true);return}if(TITLE[w]){panel(w);return}say(act(w))}
@@ -5053,7 +5155,7 @@ let open_=null;function panel(w){open_=w;$('panel').hidden=!w;foc=-1;menuShow();
  if(w=='play'){const why=world.mgCan(),L=world.mgList();el('p',c).textContent=why||'오늘 놀이로 받을 수 있는 코인: '+world.mgLeft()+'개';const h=el('div',c,'hub');L.forEach(g=>{const b=el('button',h);b.append(pixIcon(g.icon,Math.max(3,Math.floor(30/Math.max(g.icon.length,g.icon[0].length)))));const s=el('span',b);s.textContent=g.name;el('small',s).textContent=g.best.some(v=>v!=null)?'최고 점수 '+g.best.map((v,i)=>v==null?'':MG_LV[i]+' '+v).filter(x=>x).join(', '):'아직 안 해 봤어요';b.onclick=()=>{const e=world.mgCan();if(e){say(e);return}panel('lv:'+g.id)}});return}
  if(lk){const g=world.mgList().find(q=>q.id==lk);el('p',c).textContent=g.d;const v=el('div',c,'lvs');MG_LV.forEach((n,i)=>{const b=el('button',v);el('span',b).textContent=n;el('small',b).textContent=g.best[i]!=null?'최고 '+g.best[i]+'점':'';b.onclick=()=>gameStart(lk,i)});const r=el('div',c,'btns');const bk=el('button',r,'sub');bk.textContent='다른 놀이 고르기';bk.onclick=()=>panel('play');return}
  // 여행과 연구실: 갈 수 있는 곳, 쓸 수 있는 것을 큰 단추로
- if(w=='daily'){dailyShow(c);return}
+ if(w=='daily'){dailyShow(c);return}if(w=='col'){colShow(c);return}
  if(w=='card'){cdShow(c);return}if(w=='dex'){dexShow(c);return}if(w=='tree'){treeShow(c);return}if(w=='dna')cdTabs(c,'dna');
  if(w=='trip'||w=='study'){const h=el('div',c,'hub');(w=='trip'?TRIP:STUDY).forEach(([k,ic,f])=>{const t=txt(f);if(!t)return;const b=el('button',h);b.append(pixIcon(ic,Math.max(2,Math.floor(33/Math.max(ic.length,ic[0].length)))));el('span',b).textContent=t;b.onclick=()=>{if(TITLE[k]){panel(k);return}if(k=='skin'){const s=nextSkin();panel(w);say('몸체 색을 '+s+' 바꿨어요');return}const r=act(k);if(k!='sound')panel(null);else panel(w);say(r)}});return}
  for(const q of world[w]()){if(q.k=='S')el('h3',c).textContent=q.t;else if(q.k=='T'){const p=el('p',c);p.textContent=fix(q.t);if(p.textContent.length>44){p.className='long';p.onclick=()=>p.classList.toggle('open')}}else if(q.k=='N')acts(el('div',c,'row'),q.b,w);
@@ -5061,6 +5163,14 @@ let open_=null;function panel(w){open_=w;$('panel').hidden=!w;foc=-1;menuShow();
   else{const d=el('div',c,'card'),v=el('canvas',d);v.width=v.height=N;v.getContext('2d').drawImage(img(q.s||q),0,0);const t=el('div',d,'tx');el('b',t).textContent=q.t;el('div',t).textContent=fix(q.d);acts(el('div',t,'btns'),q.b,w)}}c.scrollTop=top}
 // 오늘의 할 일: 셋을 한눈에, 얼마나 했는지 막대로
 function dailyShow(c){const L=world.dailyList(),n=L.filter(q=>q.done).length;el('p',c).textContent=n==L.length?'오늘 할 일을 모두 해냈어요! 내일 또 새 할 일이 와요':'하나 해낼 때마다 코인 10개, 셋 다 해내면 코인 30개를 더 받고 아이와 더 친해져요';const h=el('div',c,'dl');L.forEach(q=>{const r=el('div',h,'dlr'+(q.done?' on':''));el('span',r,'dlm').textContent=q.done?'✓':'';const t=el('div',r,'dlt');el('b',t).textContent=q.t;if(q.more)el('small',t).textContent=q.more;el('i',el('div',t,'dlb')).style.width=Math.round(100*q.cur/q.n)+'%';el('em',r).textContent=q.cur+'/'+q.n})}
+// 모음집: 도장, 세트, 성장 별, 색 변이, 보물, 크기 기록
+function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'colsec').textContent=t},row=(cls)=>el('div',c,'colrow'+(cls?' '+cls:''));
+ sec('바다별 도장');D.zones.forEach(z=>{const r=row(z.open?(z.stp>=4?'done':''):'off'),b=el('b',r);b.textContent=z.name;el('small',b).textContent=z.open?'만난 종 '+z.n+' / '+z.all:'아직 못 가 본 바다';const s=el('div',r,'stamps');[25,50,75,100].forEach((p,i)=>{el('i',s,i<z.stp?'on':'').textContent=p})});
+ sec('무리 세트');D.sets.forEach(q=>{const r=row(q.done?'done':''),b=el('b',r);b.textContent=q.name;el('small',b).textContent=q.done?'칭호 「'+q.title+'」':'다 모으면 칭호 「'+q.title+'」';el('em',r).textContent=q.n+' / '+q.all});
+ sec('성장 단계 도감 · 다 키운 종 '+D.full);if(!D.stages.length)el('p',c).textContent='아이를 키우면 유어·성어·성숙체·궁극체 별이 채워져요';D.stages.forEach(q=>{const r=row(q.m==15?'done':''),b=el('b',r);b.textContent=q.name;el('small',b).textContent=q.m==15?'모두 키웠어요! 도감 칸이 반짝여요':'유어 · 성어 · 성숙체 · 궁극체';const s=el('span',r,'stars');[0,1,2,3].forEach(g=>{const x=el(q.m>>g&1?'span':'s',s);x.textContent='★'})});
+ sec('색 변이 도감 · '+D.colorN.map(x=>x[0]+' '+x[1]).join(', '));if(!D.colors.length)el('p',c).textContent='알비노, 백색증, 황금색, 이로치, 유생선숙 아이를 만나면 여기에 모여요';D.colors.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;const ch=el('div',r,'chips');q.t.forEach(t=>{el('i',ch).textContent=t})});
+ sec('바다 보물 · '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);el('p',c).textContent='놀고 있으면 가끔 바닥에 보물이 떨어져요. 톡 해서 주우세요';const tg=el('div',c,'tregrid');D.treasure.forEach(t=>{const x=el('div',tg,'tre'+(t.n?'':' no'));x.append(pixIcon(t.n?ICON[t.ic]:ICON[t.ic].map(r=>r.replace(/[^.]/g,'g')),4));el('span',x).textContent=t.n?t.name:'???';el('small',x).textContent=t.zone+(t.n?' · '+t.n+'개':'')});
+ sec('크기 기록');if(!D.sizes.length)el('p',c).textContent='데리고 있는 아이의 몸길이를 재서 종마다 가장 큰 아이와 가장 작은 아이를 기록해요';D.sizes.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;el('small',b).textContent='가장 작은 '+q.lo;el('em',r).textContent='가장 큰 '+q.hi})}
 function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):world.basketDo(w2));panel(w)}})}
 $('px').onclick=()=>panel(null);
 // ---- 생물 카드 (컴퓨터판 카드 창과 같은 모양) ----
@@ -5123,7 +5233,7 @@ function cdGrade(g,t){const s=cdV[20],n=+cdV[21],size=[0,50,44,38,35,32][Math.mi
  let fill;if(n==11){fill=g.createLinearGradient(x,0,x+w,0);for(let i=0;i<7;i++)fill.addColorStop(i/6,'hsl('+Math.round(((i/6*.85-t*.12)%1+1)%1*360)+',90%,62%)')}else{const k=CD_INK[n]||CD_INK[0];fill=g.createLinearGradient(0,y-size*.8,0,y);fill.addColorStop(0,k[0]);fill.addColorStop(1,k[1])}
  g.fillStyle=fill;g.fillText(s,x,y);g.restore()}
 // 카드와 유전자 사이를 오가는 위쪽 탭
-function cdTabs(c,on){const r=el('div',c,'cdtabs');[['card','카드'],['dna','유전자'],['dex','도감'],['tree','가계도']].forEach(([w,n])=>{const b=el('button',r,w==on?'on':'');b.textContent=n;b.onclick=()=>panel(w)})}
+function cdTabs(c,on){const r=el('div',c,'cdtabs');[['card','카드'],['dna','유전자'],['dex','도감'],['tree','가계도'],['col','모음집']].forEach(([w,n])=>{const b=el('button',r,w==on?'on':'');b.textContent=n;b.onclick=()=>panel(w)})}
 function cdShow(c){cdTabs(c,'card');if(!cdOpen(cdWhat)&&!cdOpen('me')){el('p',c).textContent='알에서 깨어나면 카드가 생겨요.';return}const v=el('canvas',c,'cdcv');v.width=CD.w*2;v.height=CD.h*2;const g=v.getContext('2d');
  const r=el('div',c,'btns cdnav'),pv=el('button',r,'sub'),wh=el('span',r),nx=el('button',r,'sub');pv.textContent='◀ 이전';nx.textContent='다음 ▶';const lg=el('div',c,'evlog'),log=()=>{lg.textContent='';const e=CARD&&CARD.ind.ev,L=evLog(e);if(L.length<2)return;el('h3',lg).textContent='진화 일지';const o=el('ol',lg);L.forEach(t=>el('li',o).textContent=t)};log();
  if(cdWhat.slice(0,3)=='dex'){const bk=el('button',el('div',c,'btns'),'sub');bk.textContent='◀ 도감으로';bk.onclick=()=>panel('dex')}
@@ -5138,7 +5248,7 @@ let dexOnly=true;
 function dexShow(c){bkTabs(c,'dex');const[all,met]=dexOpen().split(',').map(Number),own=BOOK.filter(b=>b.d&&b.d.ind.ns!=null).length;
  const top=el('div',c,'dexhead');el('b',top).textContent='만난 생물 '+met+' / '+all;if(own)el('span',top).textContent=' · 우리가 만든 새 종 '+own;
  const tg=el('button',top,'sub');tg.textContent=dexOnly?'모두 보기':'만난 것만';tg.onclick=()=>{dexOnly=!dexOnly;panel('dex')};
- const g=el('div',c,'dexgrid'),todo=[];BOOK.forEach((b,i)=>{if(dexOnly&&!b.d)return;const d=el('button',g,'dexcell'+(b.d?'':' no')+(b.d&&b.d.ind.ns!=null?' own':''));const v=el('canvas',d);v.width=v.height=N;el('span',d).textContent=b.d?nameOf(b.d.ind,!!b.d.neo).replace(/^돌연변이 /,''):'???';
+ const g=el('div',c,'dexgrid'),todo=[];BOOK.forEach((b,i)=>{if(dexOnly&&!b.d)return;const d=el('button',g,'dexcell'+(b.d?'':' no')+(b.d&&b.d.ind.ns!=null?' own':'')+(b.d&&!b.f&&world.colFull(b.id)?' full':''));const v=el('canvas',d);v.width=v.height=N;el('span',d).textContent=b.d?nameOf(b.d.ind,!!b.d.neo).replace(/^돌연변이 /,''):'???';
   todo.push([v,i]);d.onclick=()=>{if(!b.d){say('아직 만나지 못한 생물이에요');return}cdWhat='dex:'+i;panel('card')}});
  // 화면에 보일 때만 그린다
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const i=+e.target.dataset.i,b=BOOK[i],neo=!!(b.d&&b.d.neo),a=b.d?b.d.ind:{id:b.id,al:noAl(),mo:null,rb:0};
