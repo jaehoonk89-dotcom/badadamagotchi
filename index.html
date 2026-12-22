@@ -5590,16 +5590,20 @@ Object.assign(World.prototype,{
   step(dt,e,fast){if(this.gaPearl!==undefined){this.pearl=this.gaPearl;this.gaPearl=undefined}step47.call(this,dt,e,fast);
     this.quT=(this.quT||0)-dt;if(this.quT<=0){this.quT=5;this.G.tank.forEach(q=>{if(q.out&&!q.out.n&&Date.now()>=q.out.e){q.out.n=1;this.dirty=true;this.note(nameOf(q.ind,q.neo)+' 탐험에서 돌아왔어요. 선물을 받아 주세요')}})}
     const F=this.gaFx;if(!F)return;const t0=F.t;F.t+=dt;const at=x=>t0<x&&F.t>=x;
-    if(F.k=='egg'){if(at(.9))this.ding('gaUp');for(let r=1;r<=F.top;r++)if(at(GACHA.start+r*GACHA.gap)&&F.t<F.go+.2)this.ding('gaRank')}else if(F.k=='merge'){if(at(.5))this.ding('fzMix');if(at(F.go-.35))this.ding('fzSteam')}else{if(at(.7)||at(1.3)||at(1.9))this.ding('gaClam')}
-    if(at(F.go)){this.ding('hatch');const c=this.gaC();this.blast(c[0],c[1],[GACHA.col[F.top],'#ffffff','#ffcd40'],F.top>2?1.6:1);const b=F.L.find(q=>q.r==F.top);this.note(F.k=='egg'?RN[F.top]+' 알을 뽑았어요! '+nameOf(b.ind)+(F.L.length>1?' (모두 '+F.L.length+'개)':''):F.k=='merge'?'보석을 '+(F.n>1?F.n+'번 ':'')+'합쳐서 '+gemName(b.gem)+'이 나왔어요!':gemName(b.gem)+'을 뽑았어요!'+(F.L.length>1?' (모두 '+F.L.length+'개)':''))}
+    if(F.k=='egg'){if(at(.9))this.ding('gaUp');for(let r=1;r<=F.top;r++)if(at(GACHA.start+r*GACHA.gap)&&F.t<F.go+.2)this.ding('gaRank')}else if(F.k=='forge'){F.hits.forEach((h,i)=>{if(at(h)){this.ding('fgHit');const J=this.fxs();J.shake=Math.max(J.shake,(i==F.hits.length-1?5:3)+F.lv*2)}});if(at(F.go+.14)&&F.how!='same'&&F.how!='down'){const J=this.fxs();J.shake=Math.max(J.shake,F.how=='ok'?6+F.lv*4:12)}if(F.lv&&at(F.hits[F.hits.length-1]+.25))this.ding('gaUp')}else if(F.k=='merge'){if(at(.5))this.ding('fzMix');if(at(F.go-.35))this.ding('fzSteam')}else{if(at(.7)||at(1.3)||at(1.9))this.ding('gaClam')}
+    if(at(F.go)&&F.k=='forge'){this.ding(F.how=='ok'?F.lv?'evolve':'hatch':'fgBad');const c=this.gaC();if(F.how=='ok')this.blast(c[0],c[1],[['#9ad8ff','#c08cff','#ffcd40','#ff6ad0'][F.lv],'#ffffff','#9af0f8'],1+F.lv*.4);this.note('보석 강화: '+F.say)}
+    else if(at(F.go)){this.ding('hatch');const c=this.gaC();this.blast(c[0],c[1],[GACHA.col[F.top],'#ffffff','#ffcd40'],F.top>2?1.6:1);const b=F.L.find(q=>q.r==F.top);this.note(F.k=='egg'?RN[F.top]+' 알을 뽑았어요! '+nameOf(b.ind)+(F.L.length>1?' (모두 '+F.L.length+'개)':''):F.k=='merge'?'보석을 '+(F.n>1?F.n+'번 ':'')+'합쳐서 '+gemName(b.gem)+'이 나왔어요!':gemName(b.gem)+'을 뽑았어요!'+(F.L.length>1?' (모두 '+F.L.length+'개)':''))}
     // 끝나면 보던 창을 다시 연다. 그사이 타자를 치고 있으면 방해하지 않는다
     if(F.t>F.T){this.gaFx=null;if(F.back&&!e.typing)this.reopen=F.back;return}
     this.gaPearl=this.pearl||null;const c=this.gaC();this.pearl={x:c[0],y:Math.min((this.H||600)-40,c[1]+200),t:9,k:'skip',ic:'skip'}},
   view(){const L=view47.apply(this,arguments);return this.gaFx?[]:L},
-  juice(){const L=juice47.call(this),F=this.gaFx;if(!F)return L;const[cx,cy]=this.gaC(),t=F.t,go=F.go,W=this.W||800,rain=rainOf(md(t*.9,1)),colOf=r=>r>3?rain:GACHA.col[r],end=Math.max(0,Math.min(1,(F.T-t)/.5)),n2=(a,b)=>a.toFixed(1)+','+b.toFixed(1);
+  // 때릴 때와 결과가 나올 때 장면이 흔들리는 만큼
+  gaJolt(F){let s=0;const t=F.t,u=t-F.go;if(F.k=='forge'){F.hits.forEach((h,i)=>{if(t>=h)s=Math.max(s,[4,7,10,13][F.lv]*(i==F.hits.length-1?1.7:1)*Math.exp(-(t-h)*9))});if(u>=.14)s=Math.max(s,(F.how=='ok'?[7,13,19,25][F.lv]:F.how=='crack'?20:6)*Math.exp(-(u-.14)*5))}else if(F.k=='merge'){if(u>=0)s=12*Math.exp(-u*6);else if(u>-.9)s=5*(u+.9)}return s<.4?[0,0]:[(R()-.5)*2*s,(R()-.5)*2*s]},
+  juice(){const L=juice47.call(this),F=this.gaFx;if(!F)return L;const c0=this.gaC(),jo=this.gaJolt(F),cx=c0[0]+jo[0],cy=c0[1]+jo[1],t=F.t,go=F.go,W=this.W||800,rain=rainOf(md(t*.9,1)),colOf=r=>r>3?rain:GACHA.col[r],end=Math.max(0,Math.min(1,(F.T-t)/.5)),n2=(a,b)=>a.toFixed(1)+','+b.toFixed(1);
     const poly=(p,c,a)=>L.push(['v',0,0,0,c,a,p.map(q=>n2(q[0],q[1])).join(' ')]),oval=(x,y,rx,ry,c,a,egg)=>{const p=[];for(let i=0;i<24;i++){const q=i*PI/12;p.push([x+Math.cos(q)*rx*(egg&&Math.sin(q)<0?1+.22*Math.sin(q):1),y+Math.sin(q)*ry])}poly(p,c,a)};
     const show=(s,x,y,sc,a)=>{CAST.push(s);L.push(['p',x,y,frameKey(s),'x'+(CAST.length-1),s.gem?0:sizeOf(s.ind.id),sc,sc,0,a,0])};
     L.push(['g',cx,cy+20,230,'#06122c',2.6*Math.min(1,t/.4)*end]);
+    if(F.k=='forge'){this.forgeArt(L,F,{poly,show,cx,cy,t,rain,end});return L}
     if(F.k=='egg'&&t<go){
       // 심해: 코인이 가라앉고, 알이 바닥에서 떠오르며 빛이 하양 → 파랑 → 보라 → 금빛 → 무지개로 바뀌다 멈춘다
       if(t<.9){const y=cy-150+t*380;oval(cx,y,9*ab(Math.cos(t*9))+1,9,'#ffcd40',1);oval(cx,y,5*ab(Math.cos(t*9))+.5,5,'#fff2b4',1)}
@@ -5640,21 +5644,57 @@ Object.assign(World.prototype,{
     else{const p=gemP(q.c),c=this.forgeCost(q.c),n=p+1,done=p>=FORGE.max,ok=Math.round(FORGE.ok[p]*100);
       const lose=n<4?'실패하면 코인만 잃어요.':n<7?'실패하면 한 단계 내려가요.':'실패하면 한 단계 내려가고, 실패 10번 중 1번은 보석이 깨져요.';
       T(done?'끝까지 강화했어요! 이보다 더 셀 수는 없어요.':'+'+n+' 성공 확률 '+ok+'% · '+(ok==100?'꼭 성공해요.':lose));
-      L.push({k:'P',gem:q.c,t:gemName(q.c),d:gemSay(q.c)+(done?'':'\n성공하면 +'+gemPow(gemMk(q.c,n))+'%'),b:done?[]:[[G.coin<c.coin?'':n>=7?'fg:risk':'fg:go',G.coin<c.coin?'코인이 모자라요':'강화 · '+c.coin+'코인'+(c.dust?' + 가루 '+c.dust:'')],['fg:dust','가루 쓰기: '+(this.fgD===false?'끔':'켬')]]});
+      L.push({k:'P',gem:q.c,t:gemName(q.c),d:gemSay(q.c)+(done?'':'\n성공하면 +'+gemPow(gemMk(q.c,n))+'%'),b:done?[]:[[G.coin<c.coin?'':n>=7?'fg:risk':'fg:go',G.coin<c.coin?'코인이 모자라요':'강화 · '+c.coin+'코인'+(c.dust?' + 가루 '+c.dust:'')],['fg:dust','가루 쓰기: '+(this.fgD===false?'끔':'켬')],['fg:fx','강화 장면: '+(K.nofx?'끔':'켬')]]});
       if(this.fgR)T(this.fgR)}
     if(M.on.length){S('끼운 보석');M.on.forEach((c,i)=>L.push({k:'P',gem:c,t:gemName(c),d:gemSay(c),b:[[this.fgS=='o'+i?'':'fg:sel:o'+i,this.fgS=='o'+i?'고른 보석':'고르기']]}))}
     const l=gemList(M.bag);S('보석 가방');T('필요 없는 보석을 갈면 가루가 나와요. 가루 하나가 강화 코인 '+FORGE.worth+'개를 대신하고, 값의 절반까지 넣을 수 있어요.');
     const low=[0,1].filter(t=>l.some(c=>gemT(c)==t&&!gemP(c)));if(low.length)L.push({k:'N',b:low.map(t=>['fg:all:'+t,GEM.tier[t]+' 모두 갈기 · 가루 +'+l.filter(c=>gemT(c)==t&&!gemP(c)).reduce((s,c)=>s+M.bag[c],0)*FORGE.dust[t]])});
     l.forEach(c=>L.push({k:'P',gem:c,t:gemName(c)+' ×'+M.bag[c],d:gemSay(c),b:[[this.fgS=='b'+c?'':'fg:sel:b'+c,this.fgS=='b'+c?'고른 보석':'고르기'],['fg:grind:'+c,'1개 갈기 · 가루 +'+FORGE.dust[gemT(c)]]]}));return L},
   forgeDo(w){const G=this.G,M=this.gems(),K=this.ga(),v=w.split(':'),rest=v.slice(2).join(':');if(this.phone)return'';
-    if(v[1]=='sel'){this.fgS=rest;this.fgR='';return''}if(v[1]=='dust'){this.fgD=this.fgD===false;return''}
+    if(v[1]=='sel'){this.fgS=rest;this.fgR='';return''}if(v[1]=='fx'){K.nofx=K.nofx?0:1;this.dirty=true;return''}if(v[1]=='dust'){this.fgD=this.fgD===false;return''}
     if(v[1]=='grind'){if(!M.bag[rest])return'';const n=FORGE.dust[gemT(rest)];this.gemAdd(rest,-1);K.dust+=n;this.ding('pop');return'가루 '+n+'개가 나왔어요'}
     if(v[1]=='all'){const t=+v[2];if(!(t<2))return'';let n=0;gemList(M.bag).forEach(c=>{if(gemT(c)==t&&!gemP(c)){n+=M.bag[c]*FORGE.dust[t];this.gemAdd(c,-M.bag[c])}});K.dust+=n;if(n)this.ding('pop');return n?'가루 '+n+'개가 나왔어요':''}
-    if(v[1]!='go'&&v[1]!='risk')return'';const q=this.forgeSel();if(!q)return'보석을 먼저 골라 주세요';const p=gemP(q.c),n=p+1;if(p>=FORGE.max)return'끝까지 강화했어요';if(n>=7&&v[1]!='risk')return'';const c=this.forgeCost(q.c);if(G.coin<c.coin)return'코인이 모자라요';
-    G.coin-=c.coin;K.dust-=c.dust;K.up++;let to,s;if(R()<FORGE.ok[p]){to=gemMk(q.c,n);K.best=Math.max(K.best||0,n);s='성공! 이제 '+gemName(to)+'예요'.replace('예요',[2,4,5,9].indexOf(n)>=0?'예요':'이에요');this.ding(n>6?'evolve':'fgHit')}
-    else{this.ding('fgBad');if(n<4){to=q.c;s='실패했어요. 보석은 그대로예요'}else if(n>=7&&R()<FORGE.crack){to=null;K.crack++;s='보석이 깨졌어요... 가루 '+FORGE.dust[gemT(q.c)]+'개가 남았어요';K.dust+=FORGE.dust[gemT(q.c)]}else{to=gemMk(q.c,p-1);s='실패했어요. +'+(p-1)+(p==4||p==7?'으로':'로')+' 내려갔어요'}}
+    if(v[1]!='go'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const q=this.forgeSel();if(!q)return'보석을 먼저 골라 주세요';const p=gemP(q.c),n=p+1;if(p>=FORGE.max)return'끝까지 강화했어요';if(n>=7&&v[1]!='risk')return'';const c=this.forgeCost(q.c);if(G.coin<c.coin)return'코인이 모자라요';
+    G.coin-=c.coin;K.dust-=c.dust;K.up++;let to,s,how='ok',snd=n>6?'evolve':'fgHit';if(R()<FORGE.ok[p]){to=gemMk(q.c,n);K.best=Math.max(K.best||0,n);s='성공! 이제 '+gemName(to)+'예요'.replace('예요',[2,4,5,9].indexOf(n)>=0?'예요':'이에요')}
+    else{snd='fgBad';how=n<4?'same':'down';if(n<4){to=q.c;s='실패했어요. 보석은 그대로예요'}else if(n>=7&&R()<FORGE.crack){to=null;how='crack';K.crack++;s='보석이 깨졌어요... 가루 '+FORGE.dust[gemT(q.c)]+'개가 남았어요';K.dust+=FORGE.dust[gemT(q.c)]}else{to=gemMk(q.c,p-1);s='실패했어요. +'+(p-1)+(p==4||p==7?'으로':'로')+' 내려갔어요'}}
     if(q.on){if(to)M.on[q.i]=to;else{M.on.splice(q.i,1);this.fgS=''}}else{this.gemAdd(q.c,-1);if(to){this.gemAdd(to,1);this.fgS='b'+to}else this.fgS=''}
-    this.gemSum();this.dirty=true;this.fgR=s;return s},
+    this.gemSum();this.dirty=true;this.fgR=s;if(K.nofx){this.ding(snd);return s}
+    // 장면: 높은 단계일수록 망치질이 늘고 뜸을 들인다
+    const lv=n>=10?3:n>=7?2:n>=5?1:0,go=[1.2,2.1,2.9,3.8][lv];this.gaFx={t:0,k:'forge',L:[{r:gemT(q.c),gem:to||q.c}],top:gemT(q.c),c:q.c,to,how,n,lv,snd,say:s,hits:[[.45,.8],[.45,.85,1.25],[.45,.85,1.2,1.5],[.45,.85,1.2,1.5,1.75,1.95]][lv],go,T:go+(how=='ok'?[1.7,2.2,2.9,4.6][lv]:1.9),back:'forge'};return'#close'},
+  // 강화 장면 그리기. lv 0: +1~4, 1: +5~6 더 화려하게, 2: +7~9 매우 화려하게, 3: +10 아주 영롱하게(무지개)
+  forgeArt(L,F,{poly,show,cx,cy,t,rain,end}){const{go,lv,hits,n}=F,col=lv>2?rain:['#9ad8ff','#c08cff','#ffcd40'][lv],hue=x=>lv>2?rainOf(md(x+t*.35,1)):x%.5<.25?col:'#ffffff',a0=Math.min(1,t/.25)*end,star=(x,y,z,c,a)=>L.push(['s',x,y,z,c,a]),glow=(x,y,r,c,a)=>L.push(['g',x,y,r,c,a]),spike=(x,y,r,n,c,a,o)=>{const p=[];for(let i=0;i<n*2;i++){const q=o+i*PI/n,z=i%2?r*.34:r*(.72+.28*ab(Math.sin(i*7.3)));p.push([x+Math.cos(q)*z,y+Math.sin(q)*z])}poly(p,c,a)},ring=(r,w,c,a)=>L.push(['o',cx,cy,r,w,c,a]),ray=(a,len,w,c,al)=>L.push(['r',cx,cy,a,len,w,c,al]);
+    const anvil=(y,a)=>{poly([[cx-62,y],[cx+62,y],[cx+52,y+15],[cx+20,y+17],[cx+22,y+34],[cx+44,y+44],[cx-44,y+44],[cx-22,y+34],[cx-20,y+17],[cx-52,y+15]],INK,a);poly([[cx-59,y+2],[cx+59,y+2],[cx+50,y+13],[cx-50,y+13]],'#8ea0b6',a);poly([[cx-59,y+2],[cx+59,y+2],[cx+58,y+5],[cx-58,y+5]],'#e2eaf2',a);poly([[cx-18,y+15],[cx+18,y+15],[cx+20,y+34],[cx-20,y+34]],'#56667c',a);poly([[cx-20,y+34],[cx+20,y+34],[cx+38,y+42],[cx-38,y+42]],'#6d7f96',a)};
+    if(t<go){const last=hits[hits.length-1],ch=t/go,wait=t>last+.2?(t-last-.2)/(go-last-.2):0,beat=wait?Math.pow(ab(Math.sin(wait*wait*(9+lv*5))),2):0,near=hits.reduce((s,h)=>t>=h&&t-h<.25?1-(t-h)/.25:s,0),sh=near*(3+lv*2)+(lv>1?wait*4:0),gx=cx+Math.sin(t*83)*sh,gy=cy+Math.cos(t*71)*sh*.6;
+      // 모여드는 빛과 빛줄기
+      glow(cx,cy,44+ch*(40+lv*26)+beat*(26+lv*12),col,a0*(.6+ch*1.1+beat*1.4));
+      if(lv)for(let i=0;i<6+lv*3;i++)ray(t*(.5+lv*.2)+i*2*PI/(6+lv*3),(60+lv*26)*(ch+beat*.5),.09,hue(i/9),a0*(.4+beat*1.1)*ch);
+      for(let i=0;i<8+lv*8;i++){const u=1-md(t*(.7+i%3*.2)+i*.137,1),q=i*2.4+t*.6;star(cx+Math.cos(q)*(30+u*(90+lv*18)),cy+Math.sin(q)*(30+u*(90+lv*18)),2+u*3,hue(i*.13),a0*(1-u)*.9)}
+      // 번개(+7부터)
+      if(lv>1&&(near>.3||wait>.15))for(let k=0;k<lv+1;k++){let q=R()*2*PI,r=135,x=cx+Math.cos(q)*r,y=cy+Math.sin(q)*r;for(let i=0;i<5;i++){r-=22;q+=(R()-.5)*.5;const X=cx+Math.cos(q)*r,Y=cy+Math.sin(q)*r,dx=Y-y,dy=x-X,m=Math.hypot(dx,dy)||1;poly([[x+dx/m*1.6,y+dy/m*1.6],[X+dx/m*1.6,Y+dy/m*1.6],[X-dx/m*1.6,Y-dy/m*1.6],[x-dx/m*1.6,y-dy/m*1.6]],hue(k*.3),.9*a0);x=X;y=Y}}
+      anvil(cy+34,a0);show({gem:F.c},gx,gy,1+beat*.12,a0);
+      // 망치: 들었다가 내려친다. 마지막 망치질 뒤에는 치우고 뜸을 들인다
+      const nx=hits.find(h=>h>=t);if(nx!=null||t<last+.32){const held=hits.some(h=>t>=h&&t-h<.08),fin=nx==null||nx==last,z=held?0:nx==null?clamp((t-last-.08)/.24,0,1):Math.sqrt(Math.min(1,(nx-t)/.26)),up0=z*(fin?1.75:1.2),S=(1+lv*.14)*(fin?1.3:1),px=cx+18+94*S,py=cy-21+27*S;let up=up0,al=a0;const rot0=(x,y)=>[px+(x*Math.cos(up)-y*Math.sin(up))*S,py+(x*Math.sin(up)+y*Math.cos(up))*S],box=(x,y,X,Y,c)=>poly([rot0(x,y),rot0(X,y),rot0(X,Y),rot0(x,Y)],c,al);
+      if(z>0&&z<.85&&nx!=null)for(let i=3;i>0;i--){up=up0+i*.2;al=a0*(.42-i*.1);box(-110,-48,-78,-6,i%2?'#ffffff':col)}up=up0;al=a0;box(-92,-30,8,-20,INK);box(-90,-28,6,-22,'#a8713a');box(-110,-48,-78,-6,INK);box(-107,-45,-81,-9,'#8ea0b6');box(-107,-45,-81,-40,'#e2eaf2')}
+      // 스매시: 뾰족한 충격, 퍼지는 고리, 갈라지는 바닥, 튀는 돌
+      hits.forEach((h,i)=>{const s=t-h,B=i==hits.length-1;if(s<0||s>.5)return;const k=B?1.6:1,w=s/.5;if(s<.16){spike(cx+4,cy-8,(62+lv*24)*k*(.7+s*3),9+lv*2,col,1-s/.2,i*.7+.2);spike(cx+4,cy-8,(40+lv*15)*k*(.7+s*3),9+lv*2,'#ffffff',1-s/.2,i*.7+.2)}ring(24+w*(90+lv*34)*k,2+(6+lv*2)*(1-w),'#ffffff',(1-w)*a0);if(B)for(let j=0;j<8+lv*5;j++){const q=PI+(j+.5)*PI/(8+lv*5),v=(120+j%4*50)*(1+lv*.12),x=cx+Math.cos(q)*v*s*1.5,y=cy+66+Math.sin(q)*v*s*1.5+520*s*s,r=4+j%3*2;poly([[x-r,y],[x,y-r],[x+r,y+1],[x+1,y+r]],j%2?'#8ea0b6':'#56667c',(1-w)*a0)}});
+      if(lv&&t>last)for(let i=0;i<4+lv*2;i++){const q=i*2*PI/(4+lv*2)+.3,g=Math.min(1,(t-last)/.09)*(52+lv*22+i%3*16);let x=cx,y=cy+78;for(let j=1;j<4;j++){const o=q+Math.sin(i*5+j*9)*.4,X=x+Math.cos(o)*g/3*1.5,Y=y+Math.sin(o)*g/3*.36,m=(4-j)*1.1;poly([[x,y-m],[X,Y-m*.6],[X,Y+m*.6],[x,y+m]],col,a0*.9);x=X;y=Y}}
+      if(near){glow(cx,cy-6,(60+lv*24)*(1.3-near*.4),'#ffffff',near*2.6);for(let i=0;i<10+lv*7;i++){const q=i*2.399,u=1-near;L.push(['d',cx+Math.cos(q)*(14+u*(70+i%4*16)),cy-8+Math.sin(q)*(10+u*50)+u*u*40,3+i%2*2,i%3?'#ffcd40':hue(i*.1),near])}}
+      if(t>go-.2)glow(cx,cy,(200+lv*45)*((t-go+.2)/.2),'#ffffff',3.6*(t-go+.2)/.2);return}
+    const u=t-go,a=Math.min(1,u*5)*end,say=(y,z,c,s)=>L.push(['t',cx,y,z,c,a,s]);
+    if(F.how=='ok'){
+      // 주변이 순간 환하게 빛난다. 단계가 높을수록 넓고 오래
+      const fl=.45+lv*.2;if(u<fl)glow(cx,cy,220+lv*48,lv?mix('#ffffff',lv>2?'#fff0ff':col,u/fl*.5):'#ffffff',4*(1-u/fl));
+      if(lv>1)glow(cx,cy,170+lv*20+12*Math.sin(t*4),col,.75*a);
+      const sl=u-.14;if(lv&&sl<.3)for(let i=0;i<16+lv*8;i++){const q=i*2.399,r=150+lv*26+i%3*22,l=(70+lv*30)*(1-Math.max(0,sl)/.3),w=.02+.012*(i%3);poly([[cx+Math.cos(q)*r,cy+Math.sin(q)*r],[cx+Math.cos(q-w)*(r+l),cy+Math.sin(q-w)*(r+l)],[cx+Math.cos(q+w)*(r+l),cy+Math.sin(q+w)*(r+l)]],i%2?'#ffffff':hue(i*.07),.9*end)}
+      if(sl>0&&sl<.24){spike(cx,cy,(120+lv*46)*(.7+sl*2),12+lv*3,hue(.1),1-sl/.24,.2);spike(cx,cy,(80+lv*30)*(.7+sl*2),12+lv*3,'#ffffff',1-sl/.24,.2)}if(sl>0&&sl<.6)ring(50+sl*(330+lv*130),2+(9+lv*3)*(1-sl/.6),'#ffffff',(1-sl/.6)*end);
+      const m=8+lv*4;for(let i=0;i<m;i++)ray(t*.45+i*2*PI/m,96+lv*38+(i%2)*(10+lv*8),lv?.1:.13,hue(i/m),(.8+lv*.2)*a);if(lv>1)for(let i=0;i<m;i++)ray(-t*.3+i*2*PI/m,70+lv*26,.07,hue(i/m+.5),.9*a);
+      for(let k=0;k<1+lv;k++){const w=lv>1?md(u*.7+k/(1+lv),1):u*1.4-k*.22;if(w>0&&w<1)L.push(['o',cx,cy,40+w*(110+lv*36),1+(4+lv)*(1-w),hue(k*.27),(1-w)*end])}
+      glow(cx,cy,60+lv*7+6*Math.sin(t*6),col,1.5*a);show({gem:F.to},cx,cy,(1.3+lv*.08)*(u<.14?1+(1.1+lv*.35)*(1-u/.14):1-.22*Math.max(0,1-(u-.14)*7))+.05*Math.sin(t*5),a);
+      for(let i=0;i<6+lv*9;i++){const q=t*(i%2?.9:-.6)+i*2.399,r=60+(i%4)*(14+lv*7),Y=cy+Math.sin(q)*r*.92;if(Y<cy+78||Y>cy+150+lv*4)star(cx+Math.cos(q)*r,Y,3+(i%3)*1.5+lv*.6,hue(i*.11),a*(.45+.55*ab(Math.sin(t*4+i))))}
+      if(lv)for(let i=0;i<lv*14;i++){const w=md(u*.45+i*.071,1);L.push(['d',cx+Math.sin(i*5.1)*(120+lv*25)+Math.sin(t*3+i)*6,cy-150+w*300,3+i%3,hue(i*.17),a*(1-w)*.9])}
+      say(cy+102+lv*3,26+lv*5,col,(lv>2?'전설의 +10 완성!':'+'+n+' 성공!'));say(cy+133+lv*6,18,'#23476f',gemSay(F.to))}
+    else if(F.how=='crack'){const P=GEM.k[F.c.split(':')[0]][3];if(u<.3)glow(cx,cy,200,'#ff5a6a',3.4*(1-u/.3));if(u<.22){spike(cx,cy,190*(.6+u*3),13,'#ff5a6a',1-u/.22,.3);spike(cx,cy,115*(.6+u*3),13,'#ffffff',1-u/.22,.3)}if(u<.55)ring(30+u*330,10*(1-u/.55)+1,'#ff8a96',1-u/.55);for(let i=0;i<18;i++){const q=i*2.399,v=70+i%5*26,x=cx+Math.cos(q)*v*u*1.3,y=cy+Math.sin(q)*v*u-40*u+150*u*u,z=5+i%4*3,o=t*5+i;poly([0,1,2].map(k=>[x+Math.cos(o+k*2.1)*z,y+Math.sin(o+k*2.1)*z]),P[i%4],Math.max(0,1-u/1.5)*end)}anvil(cy+34,a);say(cy+104,24,'#ff5a6a','보석이 깨졌어요...');say(cy+132,16,'#5f7896','가루 '+FORGE.dust[gemT(F.c)]+'개가 남았어요')}
+    else{if(u<.25)glow(cx,cy,130,'#8fa0b4',2.6*(1-u/.25));anvil(cy+34,a);show({gem:F.to},cx+Math.sin(u*40)*6*Math.max(0,1-u*2),cy,1,a);for(let i=0;i<7;i++){const w=clamp(u-i*.05,0,1.4);if(w>0)glow(cx+(i-3)*17,cy+10-w*60,12+w*16,'#7c8ba0',1.5*Math.max(0,1-w/1.4)*end)}say(cy+104,24,'#7d92aa','실패...');say(cy+132,16,'#5f7896',F.how=='same'?'보석은 그대로예요':'+'+(n-1)+' → '+(n>2?'+'+(n-2):'0'))}},
   // ---- 탐험: 다 키운 수족관 아이를 보내면 몇 시간 뒤 코인과 보석을 가져온다 ----
   questCan(q){return!q.out&&(q.neo||q.g>=Math.min(2,this.top(q)))},questPay(q,h){return Math.round(QUEST.coin[h]*(1+.1*rankOf(q.ind,q.neo)))},
   questText(){const n=this.G.tank.filter(gaOut),d=n.filter(q=>Date.now()>=q.out.e).length;return'탐험'+(d?' · 선물 '+d:n.length?' '+n.length+' / '+QUEST.slots:'')},
