@@ -5126,6 +5126,77 @@ extraFins=function(b,k,mu){extraFins40(b,k,mu);if(mu=='hump'){const key=k.id+'|'
 const visible40=visible;
 visible=function(i,mu){const q=MUT_MORE[mu];if(!q)return visible40(i,mu);const a=drawPx(kindOf(OB(i,{mu:null})),1,PI*.375,2,''),b=drawPx(kindOf(OB(i,{mu})),1,PI*.375,2,'');let n=0;for(let j=0;j<a.length;j++)if(a[j]!=b[j])n++;return n>(q[1]&&q[1].eye?2:12)};
 
+// 알 주고받기(2026-12-22): 바구니의 알을 건네면 짧은 글자 코드가 나오고, 받는 쪽이 그 코드를 치면 같은 알이 바구니에 들어온다
+// 인터넷을 쓰지 않는다. 코드 안에 유전자만 담고, 건넨 알은 내 바구니에서 사라진다
+// 글자는 받침 없는 쉬운 글자 64개(한 글자 = 6비트). 마지막 한 글자는 잘못 쳤는지 알아보는 검사 글자
+const SWAP={ver:1,keep:3};
+const SW_A=(()=>{const a=[];for(const c of[0,2,3,5,6,7,9,11,12,14,15,16,17,18])for(const j of[0,4,8,13,20])a.push(String.fromCharCode(0xAC00+(c*21+j)*28));return a.slice(0,64)})();
+const swKeys=()=>({mu:Object.keys(MUT),ev:Object.keys(EV_S)});
+function swEncode(i){const K=swKeys(),b=[],put=(v,n)=>{for(let k=n-1;k>=0;k--)b.push((v>>k)&1)};
+  let id=i.id,mu=i.mu,hy=i.hy,ev=i.ev,sx=i.sx,sg=i.sg||0,gn=i.gn||0;
+  // 이 기기에서 생긴 새 종은 무엇으로 만들어졌는지를 담는다. 받은 쪽에서 깨어날 때 새 종으로 다시 정해진다
+  if(i.ns!=null&&NS[i.ns]){const s=NS[i.ns];id=s.id;mu=s.mu;hy=s.hy;ev=s.ev||ev;if(s.sx){sx=s.sx;sg=SKYX.fix}if(mu)gn=Math.max(gn,GENE.species)}
+  const mi=mu?K.mu.indexOf(mu)+1:0,hi=i.h?K.mu.indexOf(i.h)+1:0,ei=ev&&ev.s?K.ev.indexOf(ev.s)+1:0,more=hy!=null||i.mo!=null||hi||i.dv||sx||ei;
+  put(SWAP.ver,2);put(id,11);TR.forEach(t=>put(Math.min(2,i.al&&i.al[t]||0),2));put(Math.max(0,mi),6);put(Math.min(3,gn),2);put(Math.max(0,TEMPERS.indexOf(i.pn)),3);put(Math.min(3,i.rb||0),2);put(more?1:0,1);
+  if(more){put(hy!=null?1:0,1);if(hy!=null)put(hy,11);put(i.mo!=null?1:0,1);if(i.mo!=null)put(i.mo,11);put(Math.max(0,hi),6);put(i.dv=='half'?1:i.dv=='twin'?2:0,2);put(sx=='bolt'?1:sx=='ufo'?2:0,2);put(Math.min(3,sg),2);put(ei>0?1:0,1);if(ei>0){put(ei,5);put(Math.min(3,ev.lv||1),2);put((ev.z||0)%1000,10)}}
+  while(b.length%6)b.push(0);const n=[];for(let k=0;k<b.length;k+=6)n.push(parseInt(b.slice(k,k+6).join(''),2));n.push(swSum(n));
+  const s=n.map(v=>SW_A[v]).join('');return s.replace(/(.{4})(?=.)/g,'$1-')}
+function swSum(n){let s=7;n.forEach((v,k)=>{s=(s*5+v*(k%7+1))%64});return s}
+// 코드를 알로. 잘못된 코드면 문장을 돌려준다
+function swDecode(code){const K=swKeys(),c=String(code||'').replace(/[\s\-·.,]/g,''),n=[];for(const ch of c){const v=SW_A.indexOf(ch);if(v<0)return'코드에 없는 글자가 있어요: '+ch;n.push(v)}
+  if(n.length<8)return'코드가 너무 짧아요. 다시 확인해 주세요';const sum=n.pop();if(swSum(n)!=sum)return'코드가 맞지 않아요. 한 글자씩 다시 확인해 주세요';
+  const b=[];n.forEach(v=>{for(let k=5;k>=0;k--)b.push((v>>k)&1)});let p=0;const get=m=>{let v=0;for(let k=0;k<m;k++)v=v*2+(b[p++]||0);return v};
+  if(get(2)!=SWAP.ver)return'다른 판에서 만든 코드예요. 앱을 새로 받아 주세요';
+  const id=get(11);if(!SP[id])return'아직 이 앱에 없는 생물이에요. 앱을 새로 받아 주세요';const al=noAl();TR.forEach(t=>{al[t]=Math.min(2,get(2))});
+  const mi=get(6),gn=get(2),pn=TEMPERS[get(3)],rb=get(2),i={id,al,mo:null,rb,pn:pn||undefined};
+  if(mi){if(!K.mu[mi-1])return'아직 이 앱에 없는 변이예요. 앱을 새로 받아 주세요';i.mu=K.mu[mi-1];i.gn=Math.max(1,gn)}
+  if(get(1)){if(get(1)){const h=get(11);if(SP[h])i.hy=h}if(get(1)){const m=get(11);if(SP[m])i.mo=m}const hi=get(6);if(hi&&K.mu[hi-1])i.h=K.mu[hi-1];const dv=get(2);if(dv)i.dv=dv==1?'half':'twin';
+    const sx=get(2),sg=get(2);if(sx){i.sx=sx==1?'bolt':'ufo';i.sg=Math.max(1,sg)}if(get(1)){const ei=get(5),lv=get(2),z=get(10);if(K.ev[ei-1]){const s=K.ev[ei-1];i.ev={s,lv:Math.max(1,lv),z,h:[[s,Math.max(1,lv),'선물로 받음']]}}}}
+  return tempered(i)}
+const basket40=World.prototype.basket,basketDo40=World.prototype.basketDo;
+Object.assign(World.prototype,{
+  swapData(){const G=this.G;if(!G.swap)G.swap={sent:[],got:{}};return G.swap},
+  basket(){const L=basket40.call(this),S=this.swapData();
+    // 바구니의 알마다 '건네기'. 한 번 더 눌러야 건넨다
+    L.forEach(q=>{if(q.k!='P'||!q.b)return;const f=q.b.find(x=>x[0]&&x[0].indexOf('free:')==0);if(!f)return;const n=f[0].split(':')[1];q.b=q.b.concat([this.giving===n?['give!:'+n,'정말 건네기']:['give:'+n,'건네기']])});
+    L.push({k:'S',t:'알 주고받기'});const s=S.sent[0];
+    if(s)L.push({k:'T',t:'건넨 알 코드: '+s.code+'  ('+s.name+')'});
+    L.push({k:'T',t:s?'받을 사람이 이 코드를 치면 알이 가요.':'알을 건네면 코드가 나와요. 받는 쪽에서 그 코드를 쳐요.'});
+    const bt=[];if(this.phone)bt.push(['take','코드로 받기']);if(s)bt.push(['swap:hide','코드 지우기']);if(bt.length)L.push({k:'N',b:bt});return L},
+  basketDo(w){const G=this.G,S=this.swapData(),[q,n]=w.split(':'),rest=w.slice(w.indexOf(':')+1);
+    if(q=='give'){this.giving=n;return'한 번 더 누르면 건네요. 건넨 알은 바구니에서 사라져요'}
+    if(q=='give!'){this.giving=null;const e=G.eggs[+n];if(!e)return'건넬 알이 없어요';const code=swEncode(e.ind),name=nameOf(e.ind);G.eggs.splice(+n,1);S.sent.unshift({code,name,t:Date.now()});if(S.sent.length>SWAP.keep)S.sent.length=SWAP.keep;this.dirty=true;this.note(josa(name,'을','를')+' 건넸어요. 코드: '+code);return'코드: '+code}
+    if(q=='swap'&&n=='hide'){S.sent.shift();this.dirty=true;return'코드를 지웠어요'}
+    if(q=='take'){this.giving=null;const key=rest.replace(/[\s\-·.,]/g,'');if(!key||w=='take')return'코드를 적어 주세요';if(S.got[key])return'이미 받은 알이에요';if(G.eggs.length>=BASKET)return'알 바구니가 가득 찼어요. 자리를 비운 다음 받으세요';
+      const i=swDecode(key);if(typeof i=='string')return i;this.enroll(i,-1,false,[]);G.eggs.push({ind:i,bond:BOND.start,gr:0});S.got[key]=1;this.dirty=true;this.ding('hatch');this.note('선물 받은 알이 바구니에 들어왔어요: '+nameOf(i));return nameOf(i)+' 알을 받았어요!'}
+    this.giving=null;return basketDo40.call(this,w)}
+});
+
+// 밤에는 함께 자기(휴대폰판, 2026-12-22): 정한 시간(기본 밤 9시~아침 7시)에는 놀이터 게임을 쉬고, 조르지 않고, 소리도 내지 않는다
+// 자라는 것과 자동 키우기는 그대로 이어진다. 시간은 연구실 → 자는 시간에서 바꾼다
+const NIGHT={from:21,to:7,fromMin:19,fromMax:24,toMin:5,toMax:10};
+const mgCan41=World.prototype.mgCan,ding41=World.prototype.ding,step41=World.prototype.step;
+const nightHour=h=>h==24||h==0?'밤 12시':h>=12?'밤 '+(h-12)+'시':'아침 '+h+'시';
+Object.assign(World.prototype,{
+  nightData(){const G=this.G;if(!G.night)G.night={from:NIGHT.from,to:NIGHT.to};return G.night},
+  // 휴대폰판에서만, 지금이 자는 시간인지
+  asleep(){if(!this.phone||!this.G)return false;const n=this.nightData(),h=new Date().getHours(),f=n.from%24;return f>n.to?h>=f||h<n.to:h>=f&&h<n.to},
+  mgCan(){return this.asleep()?'지금은 모두 자는 시간이에요. '+nightHour(this.nightData().to)+'에 다시 놀아요':mgCan41.call(this)},
+  ding(k){if(this.asleep())return;return ding41.call(this,k)},
+  step(dt,e,fast){const z=this.asleep();
+    // 자는 동안에는 새로 조르지 않는다(이미 조르던 것은 그대로 둔다)
+    if(z)for(const a of this.everyone()){if(a.next!=null&&a.next<5)a.next=5;if(a.old!=null&&a.old>RULE.farewell-5)a.old=RULE.farewell-5}
+    step41.call(this,dt,e,fast);
+    if(this.phone&&this.zzz!==z){const first=this.zzz==null;this.zzz=z;if(!first||z)this.note(z?'잘 시간이에요. 모두 코- 자요 ('+nightHour(this.nightData().to)+'까지)':'좋은 아침이에요!')}},
+  night(){const n=this.nightData(),L=[];L.push({k:'G',n:2,c:'m',t:'자는 시간: '+nightHour(n.from)+' ~ '+nightHour(n.to),b:[]});
+    L.push({k:'T',t:'이 시간에는 놀이터를 쉬고, 조르지 않고, 소리도 나지 않아요.'});
+    L.push({k:'S',t:'잠드는 시간'});L.push({k:'N',b:[[n.from>NIGHT.fromMin?'night:f-':'','1시간 일찍'],[n.from<NIGHT.fromMax?'night:f+':'','1시간 늦게']]});
+    L.push({k:'S',t:'일어나는 시간'});L.push({k:'N',b:[[n.to>NIGHT.toMin?'night:t-':'','1시간 일찍'],[n.to<NIGHT.toMax?'night:t+':'','1시간 늦게']]});return L},
+  nightDo(w){const n=this.nightData(),m={'night:f-':['from',-1],'night:f+':['from',1],'night:t-':['to',-1],'night:t+':['to',1]}[w];if(!m)return'';
+    const lo=m[0]=='from'?NIGHT.fromMin:NIGHT.toMin,hi=m[0]=='from'?NIGHT.fromMax:NIGHT.toMax;n[m[0]]=Math.max(lo,Math.min(hi,n[m[0]]+m[1]));this.dirty=true;return'자는 시간: '+nightHour(n.from)+' ~ '+nightHour(n.to)},
+  nightText(){const n=this.nightData();return'자는 시간 '+(n.from>12?n.from-12:n.from)+'시~'+n.to+'시'}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -5240,7 +5311,7 @@ try{document.documentElement.dataset.skin=localStorage[KEY+'-skin']||'toy'}catch
 // 저장이 깨졌으면 지우지 않고 옆에 남겨 두고 새로 시작한다
 if(boot(saved)=='broken'){try{localStorage[KEY+'-broken']=saved}catch(e){}boot(null)}
 MG_ON=true;   // 휴대폰판에는 놀이터가 있다: 놀이터 의뢰도 온다
-const world=SEA,cv=$('sea'),cx=cv.getContext('2d');let cx_=cx,W=560,H=900,now=0,touchT=0;
+const world=SEA;world.phone=true;const cv=$('sea'),cx=cv.getContext('2d');let cx_=cx,W=560,H=900,now=0,touchT=0;
 const env={w:W,h:H,cx:W/2,cy:H/2,mouse:0,typing:false,sound:0,idle:0,hour:new Date().getHours(),win:null};
 // 화면 크기에 맞춘다. 바닥을 기는 아이는 도크 바로 위 모래에 선다
 function fit(){const r=$('screen').getBoundingClientRect();W=Math.max(380,Math.min(640,Math.round(r.width*1.18)));H=Math.max(420,Math.round(W*r.height/Math.max(1,r.width)));cv.width=W;cv.height=H;env.w=W;env.h=Math.round(H-($('dock').offsetHeight-14)*H/Math.max(1,r.height));bg=null}
@@ -5345,12 +5416,12 @@ const PIX={come:["k..........","kk.........","kwk........","kwwk.......","kwwwk.
 function pixIcon(rows,k){const c=document.createElement('canvas'),w=Math.max(...rows.map(r=>r.length));c.width=w*k;c.height=rows.length*k;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i*k,j*k,k,k)}}));c.className='px';return c}
 // 도크에는 자주 쓰는 것만. 여행과 연구실은 누르면 그 안에서 고른다
 const TRIP=[['map1',PIX.map,()=>world.mapText(0)],['map2',PIX.map,()=>world.mapText(1)],['map3',PIX.map,()=>world.mapText(2)],['friend',ICON.mail,()=>world.friendText()]],
- STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['breed',HT,()=>'자동 키우기: '+world.breedText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
+ STUDY=[['dex',PIX.book,()=>'도감'],['tree',PIX.tree,()=>'가계도'],['lab',PIX.lab,()=>world.labText()],['dna',PIX.dna,()=>'유전자'],['crispr',PIX.crispr,()=>world.cutText()],['breed',HT,()=>'자동 키우기: '+world.breedText()],['night',['..kkk.','.kyyk.','kyyk..','kyyk..','kyyyk.','.kyyyk','..kkk.'],()=>world.nightText()],['sound',NOTE,()=>world.G.mute?'소리 켜기':'소리 끄기'],['skin',PALETTE,()=>'몸체 색: '+SKINS[skinNow()][1]]];
 const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['basket',PIX.basket,()=>'아이와 알'],['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['daily',PIX.daily,()=>world.dailyText()],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
 const ICONS={};MENU.concat(TRIP,STUDY).forEach(q=>ICONS[q[0]]=q[1]);
-const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',dna:'유전자',crispr:'크리스퍼 가위'};
+const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',night:'자는 시간',dna:'유전자',crispr:'크리스퍼 가위'};
 const MB={};MENU.forEach(([w,ic])=>{const b=el('button',$('menu'),'mb');b.append(pixIcon(ic,Math.max(3,Math.floor(30/Math.max(ic.length,ic[0].length)))));el('span',b);b.onclick=()=>run(w);MB[w]=b});
 function menuText(){MENU.forEach(([w,ic,f])=>{let t=txt(f);const b=MB[w];t=t.replace(/\s*\(.*\)$/,'');if(b.lastChild.textContent!=t)b.lastChild.textContent=t;b.hidden=!t;b.classList.toggle('hot',w=='care'&&!!t)})}
 function run(w){if(w=='pet'){world.click('me');return}if(w=='aqua'){aqua(true);return}if(TITLE[w]){panel(w);return}say(act(w))}
@@ -5376,7 +5447,7 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
  sec('색 변이 도감 · '+D.colorN.map(x=>x[0]+' '+x[1]).join(', '));if(!D.colors.length)el('p',c).textContent='알비노, 백색증, 황금색, 이로치, 유생선숙 아이를 만나면 여기에 모여요';D.colors.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;const ch=el('div',r,'chips');q.t.forEach(t=>{el('i',ch).textContent=t})});
  sec('바다 보물 · '+D.treasure.filter(t=>t.n).length+' / '+D.treasure.length);el('p',c).textContent='놀고 있으면 가끔 바닥에 보물이 떨어져요. 톡 해서 주우세요';const tg=el('div',c,'tregrid');D.treasure.forEach(t=>{const x=el('div',tg,'tre'+(t.n?'':' no'));x.append(pixIcon(t.n?ICON[t.ic]:ICON[t.ic].map(r=>r.replace(/[^.]/g,'g')),4));el('span',x).textContent=t.n?t.name:'???';el('small',x).textContent=t.zone+(t.n?' · '+t.n+'개':'')});
  sec('크기 기록');if(!D.sizes.length)el('p',c).textContent='데리고 있는 아이의 몸길이를 재서 종마다 가장 큰 아이와 가장 작은 아이를 기록해요';D.sizes.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;el('small',b).textContent='가장 작은 '+q.lo;el('em',r).textContent='가장 큰 '+q.hi})}
-function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):world.basketDo(w2));panel(w)}})}
+function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):world.basketDo(w2));panel(w)}})}
 $('px').onclick=()=>panel(null);
 // ---- 생물 카드 (컴퓨터판 카드 창과 같은 모양) ----
 const CD={w:400,h:584},CD_FOIL=[['#b0c2d2','#788ea4'],['#78d0aa','#168468'],['#bc9cf4','#6242be'],['#ffdc78','#ce8416'],['#ffa0cc','#6854dc']],
