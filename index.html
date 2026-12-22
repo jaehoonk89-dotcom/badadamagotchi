@@ -4922,6 +4922,41 @@ BADGES.push({t:'모음집'},
   {id:'set3',name:'세트 수집가',d:'무리 세트 3개 완성하기',n:3,f:w=>w.G.col?Object.keys(w.G.col.set).length:0,m:2,g:'star',coin:TIERS[2][3]},
   {id:'gs10',name:'키움의 달인',d:'유어부터 궁극체까지 모두 키운 종 10종',n:10,f:w=>w.G.col?Object.keys(w.G.col.gs).filter(k=>w.G.col.gs[k]==15).length:0,m:4,g:'crown',coin:TIERS[4][3]});
 
+// ---- 고대의 기억: 먼 조상과 후손이 같은 화면에서 만나면 ----
+// 후손 아이 몸에 하루 동안 옛 바다 빛이 은은하게 감돈다. 색은 바꾸지 않고 빛만 더한다.
+// 짝은 실제로 이어지는(또는 아주 가까운 친척인) 무리만 둔다.
+const ANC_DAY=24*3600*1000,ANC_COL='#ffd98a';
+const ANC_PAIRS=[
+  [['오르토케라스','카메로케라스'],s=>s=='앵무조개','4억 5천만 년'],
+  [['암모나이트','니포니테스','벨렘나이트'],s=>/(문어|오징어|낙지)$/.test(s)||s=='주꾸미','2억 년'],
+  [['암불로케투스','바실로사우루스','리비아탄'],s=>/(고래|돌고래)$/.test(s),'4천만 년'],
+  [['메갈로돈','왕이빨상어','스테타칸투스','크세나칸투스'],s=>/상어$/.test(s)&&s!='빨판상어'&&s!='은상어','3억 년'],
+  [['헬리코프리온'],s=>s=='은상어','2억 7천만 년'],
+  [['아르켈론'],s=>/(바다거북|장수거북)$/.test(s),'7천만 년'],
+  [['틱타알릭','이크티오스테가','에우스테놉테론'],s=>/(개구리|도롱뇽|영원)$/.test(s),'3억 7천만 년'],
+  [['마우소니아'],s=>s=='실러캔스','1억 년'],
+  [['에우립테루스 바다전갈','야이켈롭테루스 바다전갈'],s=>s=='투구게','4억 년'],
+  [['케팔라스피스','프테라스피스'],s=>s=='칠성장어'||s=='먹장어','4억 년'],
+  [['엔크리누스 바다나리'],s=>s=='바다나리','2억 4천만 년']];
+const ancOf=memo(id=>{const n=SP[id].name;for(let k=0;k<ANC_PAIRS.length;k++)if(ANC_PAIRS[k][0].indexOf(n)>=0)return k;return -1});
+const ancKid=memo(id=>{const n=SP[id].name;for(let k=0;k<ANC_PAIRS.length;k++)if(ANC_PAIRS[k][0].indexOf(n)<0&&ANC_PAIRS[k][1](n))return k;return -1});
+const labs36=World.prototype.labs,juice36=World.prototype.juice;
+Object.assign(World.prototype,{
+  ancGlow(a){const A=this.G.anc;return!!(A&&a&&a.ind&&a.ind.no!=null&&A.glow[a.ind.no]>Date.now())},
+  ancCheck(){const G=this.G;if(!G.anc)G.anc={glow:{},met:{}};const A=G.anc,now=Date.now(),L=this.everyone().filter(a=>a&&a.b&&a.g>=0&&a.ind&&!(a.away>0));
+    for(const no in A.glow)if(A.glow[no]<now){delete A.glow[no];this.dirty=true}
+    for(const d of L){const k=ancKid(d.ind.id);if(k<0||d.ind.no==null||this.ancGlow(d))continue;const o=L.find(a=>a!==d&&ancOf(a.ind.id)==k);if(!o)continue;
+      A.glow[d.ind.no]=now+ANC_DAY;A.met[k]=(A.met[k]||0)+1;this.dirty=true;const b=d.b;
+      this.note(josa(nameOf(d.ind,d.neo),'이','가')+' '+ANC_PAIRS[k][2]+' 전의 먼 조상 '+josa(SP[o.ind.id].name,'을','를')+' 만나 고대의 기억이 깨어났어요. 하루 동안 옛 바다 빛이 감돌아요');
+      this.tell(b.x,b.y-110,'고대의 기억!',ANC_COL,26,2.6);this.blast(b.x,b.y,[ANC_COL,'#fff3c4','#e8b04a'],1);this.ding('heal');if(o.b)this.face(o.b,'love',2);this.face(b,'wow',2.5)}},
+  labs(a,b,e,dt,r){labs36.call(this,a,b,e,dt,r);this.ancT=(this.ancT||0)-dt;if(this.ancT>0)return;this.ancT=3;this.ancCheck()},
+  juice(){const L=juice36.call(this);if(!this.G.anc)return L;const B=[],F=[],t=this.now||0;
+    for(const a of this.everyone()){if(!a||!a.b||a.g<0||!this.ancGlow(a)||a.away>0)continue;const b=a.b,r=[34,46,62][sizeOf(a.ind.id)];
+      B.push(['g',b.x,b.y,r*1.35,ANC_COL,.32+.12*Math.sin(t*2.2+a.ind.no)]);
+      for(let j=0;j<3;j++){const q=(t*.35+j/3+a.ind.no*.13)%1,ang=j*2.1+t*.6;F.push(['d',b.x+Math.cos(ang)*r*.9,b.y+Math.sin(ang)*r*.5-q*r*.8,2+1.5*(1-q),'#fff3c4',.8*(1-q)])}}
+    return B.length?B.concat(L,F):L}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
