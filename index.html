@@ -1600,10 +1600,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---- 개체: {id 종, al 유전자 개수(0~2), mo 접붙은 생김새의 종, rb 등급 보너스} ----
 const traitOf=i=>TR.find(t=>t!='neo'&&i.al[t]==2)||null;
-const look=memo2((id,tr,mo,hy,mu,dv,ev)=>{let k=SP[id];if(hy!=null)k=hybridOf(k,hy);if(tr)k=special(k,tr);if(mu)k=O(k,mutant(k,mu));if(ev)k=O(k,{ev,r:Math.min(4,k.r+(+ev.match(/\d/)[0]>=2?1:0))});if(dv)k=O(k,{dv,r:4});return mo==null?k:O(k,{mo})});
+const look=memo2((id,tr,mo,hy,mu,dv,ev,sx)=>{let k=SP[id];if(hy!=null)k=hybridOf(k,hy);if(tr)k=special(k,tr);if(mu)k=O(k,mutant(k,mu));if(ev)k=O(k,{ev,r:Math.min(4,k.r+(+ev.match(/\d/)[0]>=2?1:0))});if(dv)k=O(k,{dv,r:4});if(sx)k=O(k,{sx,r:Math.min(4,k.r+1)});return mo==null?k:O(k,{mo})});
 function memo2(f){const m={};return(...a)=>{const k=a.join('|');return m[k]||(m[k]=f(...a))}}
 const evKey=i=>i.ev&&i.ev.s?i.ev.s+i.ev.lv+'.'+i.ev.z:null;
-const kindOf=(i,neo)=>look(i.id,neo?'neo':traitOf(i),i.mo==null?null:i.mo,i.hy==null?null:i.hy,i.mu||null,i.dv||null,evKey(i));
+const kindOf=(i,neo)=>look(i.id,neo?'neo':traitOf(i),i.mo==null?null:i.mo,i.hy==null?null:i.hy,i.mu||null,i.dv||null,evKey(i),i.sx||null);
 const rankOf=(i,neo)=>clamp(kindOf(i,neo).r+(i.rb||0),0,4);
 const nameOf=(i,neo)=>{const t=neo?'neo':traitOf(i);return(i.dv?ODD[i.dv]+' ':'')+(t?SPEC[t][0]+' ':'')+baseName(i)};
 const noAl=()=>({albino:0,leuc:0,gold:0,shiny:0,neo:0});
@@ -1631,7 +1631,7 @@ const SCALE=[.68,.9,1,1.06];
 const BIG=new Set(['대왕고래','향고래','혹등고래','범고래','고래상어','대왕쥐가오리','백상아리','바다코끼리','큰바다사자','흰고래','일각고래','산갈치','개복치','귀상어','뱀상어','청새치','돛새치','참다랑어','장수거북','태평양대문어','대왕조개','해룡','크라켄','이무기','환도상어','톱가오리','실러캔스','듀공','나폴레옹피시','큰돌고래','분홍돌고래','사자갈기해파리','노무라입깃해파리','킹크랩','청색왕게','키다리게','마귀상어','주름상어','넓은주둥이상어','대왕오징어','피라루쿠','앨리게이터가아','모토로담수가오리','전기뱀장어','황새치','방어','창꼬치','밍크고래','매너티','바다악어','그린란드상어','장수도롱뇽','초록아나콘다','미시시피악어','나일악어','인도가비알','야이켈롭테루스 바다전갈','카메로케라스','둔클레오스테우스','메갈로돈','리드시크티스','크시팍티누스','마우소니아','헬리코프리온','엘라스모사우루스','리오플레우로돈','쇼니사우루스','모사사우루스','아르켈론','스피노사우루스','바실로사우루스','리비아탄','왕이빨상어','별빛실러캔스','네시','섬거북','악어룡','돛룡','백경']);
 const SMALL=new Set(['멸치','정어리','흰동가리','파랑돔','샤프너자리돔','청소놀래기','청황문절','말뚝망둥어','베도라치','정원장어','복섬','뿔복','실고기','도끼고기','샛비늘치','복해마','도치','살파','창고기','연잎성게','초록꽃말미잘','하와이짧은꼬리오징어','푸른고리문어','흰갯민숭달팽이','파랑갯민숭달팽이','푸른갯민숭달팽이','개오지고둥','나사고둥','진주담치','군부','농게','참집게','청소새우','크릴','흰다리새우','따개비','거북손','바다거미','크리스마스트리벌레','표범무늬납작벌레','페르시안납작벌레','화살벌레','이끼벌레','별벌레','오이빗해파리','미더덕','도둑게','칠게','방게','달랑게','무늬발게','밤게','갯가게붙이','폼폼크랩','딱총새우','할리퀸새우','귀신고기','통안어','유리오징어','비늘발고둥','바다돼지','폼페이벌레','구피','네온테트라','러미노즈테트라','베타','브론즈코리도라스','팬더코리도라스','제브리나코리도라스','콜레아코리도라스','스터바이코리도라스','줄리코리도라스','아돌포이코리도라스','피그미코리도라스','페퍼드코리도라스','플래티','소드테일','블랙몰리','제브라다니오','수마트라','할리퀸라스보라','드워프구라미','쿨리로치','안시','유리메기','인디언복어','라미레지','각시붕어','송사리','체리새우','새뱅이','물벼룩','풍년새우','무당개구리','논우렁이','다슬기','플라나리아','세줄얼게비늘','방가이카디널피시','만다린피시','로얄그라마','파이어고비','유령실고기','까나리','학공치','짱뚱어','비단멍게','유령멍게','전구멍게','염통성게','주꾸미','테카세라갯민숭달팽이','토끼갯민숭이','잎사귀양갯민숭이','삿갓조개','클리오네','바지락','꼬막','맛조개','바위게','화살게','장식게','도자기게','요각류','갯강구','바다대벌레','불갯지렁이','개불','석회관갯지렁이','앨퉁이','샛멸','진홍새우','캐스퍼문어','청개구리','유리개구리','파란독화살개구리','빨간눈청개구리','도롱뇽','붉은배영원','피카이아','할루키게니아','위왁시아','오파비니아','파콥스 삼엽충','왈리세롭스 삼엽충','아칸토데스']);
 const sizeOf=id=>BIG.has(SP[id].name)?2:SMALL.has(SP[id].name)?0:1;
-function drawPx(k,g,yaw,ph,ex){if(k.dv=='twin')return twinPx(k,g,yaw,ph,ex);if(g==.5){g=0;k=OB(k,fullMeta(k.id)?{pupa:1}:{hind:1})}const b=new Cr((k.sp=='neo'?.96:SCALE[g])*[.94,.88,1][sizeOf(k.id)]*(k.sc||1),yaw,ph/PH,ex,k.map);bodyFor(b,k.mu);if(k.dv=='half'){const m=b.map;b.map2=memo(c=>otherHalf(m(c)))}growStart(b,k,g);P[k.pl][2](b,k,g);if(g>0)extraFins(b,k,k.mu);if(g>0&&k.ev)evDraw(b,k);if(k.mo!=null&&g>0&&canGraft(k.id,k.mo))graft(b,SP[k.mo],g);growEnd(b,k,g);b.draw();if(k.mu=='clear')seeThrough(b);dropBits(b.px);return b.px}
+function drawPx(k,g,yaw,ph,ex){if(k.dv=='twin')return twinPx(k,g,yaw,ph,ex);if(g==.5){g=0;k=OB(k,fullMeta(k.id)?{pupa:1}:{hind:1})}const b=new Cr((k.sp=='neo'?.96:SCALE[g])*[.94,.88,1][sizeOf(k.id)]*(k.sc||1),yaw,ph/PH,ex,k.map);bodyFor(b,k.mu);if(k.sx)skyOver(b,k);if(k.dv=='half'){const m=b.map;b.map2=memo(c=>otherHalf(m(c)))}growStart(b,k,g);P[k.pl][2](b,k,g);if(g>0)extraFins(b,k,k.mu);if(g>0&&k.ev)evDraw(b,k);if(g>0&&k.sx)skyDraw(b,k);if(k.mo!=null&&g>0&&canGraft(k.id,k.mo))graft(b,SP[k.mo],g);growEnd(b,k,g);b.draw();if(k.mu=='clear')seeThrough(b);dropBits(b.px);return b.px}
 // 몸에서 떨어진 작은 조각(지느러미 끝 몇 칸 등)을 지운다. 가장 큰 덩어리와 20칸이 넘는 덩어리는 둔다
 function dropBits(px){const id=new Int32Array(N*N).fill(-1),sz=[];for(let i=0;i<N*N;i++){if(!px[i]||id[i]>=0)continue;const n=sz.length,st=[i];id[i]=n;let c=0;while(st.length){const j=st.pop();c++;const x=j%N,y=(j-x)/N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const q=Y*N+X;if(px[q]&&id[q]<0){id[q]=n;st.push(q)}}}sz.push(c)}if(sz.length<2)return;const big=sz.indexOf(Math.max(...sz));for(let i=0;i<N*N;i++)if(id[i]>=0&&id[i]!=big&&sz[id[i]]<=20)px[i]=null}
 
@@ -1777,7 +1777,7 @@ class World{
 // 그림 한 장을 얻는 공통 함수: 56x56 색 배열
 const framePx=s=>s.hat?wear(barePx(s),s.hat):barePx(s);
 const barePx=s=>s.egg?eggPx(s.ind.id,s.ph):s.gl>=0&&s.gl!=null?glassPx(kindOf(s.ind,s.neo),shapeOf(s.ind.id),s.g,s.gl,s.ph,s.ex):drawPx(kindOf(s.ind,s.neo),s.g,s.yi*PI/16,s.ph,s.ex);
-const frameKey=s=>s.egg?'e'+s.ind.id+'|'+s.ph:s.ind.id+(s.neo?'neo':traitOf(s.ind)||'')+'+'+[s.ind.mo,s.ind.hy,s.ind.mu,s.ind.dv,s.dk,evKey(s.ind)].join('+')+'|'+s.g+'|'+(s.gl>=0&&s.gl!=null?'g'+s.gl:s.yi)+'|'+s.ph+'|'+s.ex+(s.tw?'|t'+s.tw:'')+(s.sil?'|sil':'')+(s.hat?'|h'+s.hat:'')+(s.cut!=null?'|c'+s.cut:'')+(s.win?'|w'+s.win:'');
+const frameKey=s=>s.egg?'e'+s.ind.id+'|'+s.ph:s.ind.id+(s.neo?'neo':traitOf(s.ind)||'')+'+'+[s.ind.mo,s.ind.hy,s.ind.mu,s.ind.dv,s.dk,evKey(s.ind),s.ind.sx].join('+')+'|'+s.g+'|'+(s.gl>=0&&s.gl!=null?'g'+s.gl:s.yi)+'|'+s.ph+'|'+s.ex+(s.tw?'|t'+s.tw:'')+(s.sil?'|sil':'')+(s.hat?'|h'+s.hat:'')+(s.cut!=null?'|c'+s.cut:'')+(s.win?'|w'+s.win:'');
 
 // 돌연변이, 유연종(과), 잡종, 새로운 종
 const GENE={mutate:.25,pass:.8,hybrid:.4,hybridPass:.5,species:2,wild:.08,kin:.4,odds:[.34,.17,.09]};
@@ -1828,7 +1828,7 @@ const maybeMutate=(i,p)=>R()<(p==null?mutateNow(GENE.mutate):p)&&!i.mu?mutate(i)
 let NS=[];                                                             // 새로 생긴 종의 목록(저장됨)
 const nsName=i=>{const base=SP[i.id].name,hy=i.hy!=null?SP[i.hy].name+'무늬':'';return(i.mu?MUT[i.mu][0]:'')+(i.ev&&i.ev.lv>=EV.fix?evName(i.ev):'')+hy+base};
 function baseName(i){if(i.ns!=null&&NS[i.ns])return NS[i.ns].name;const n=i.hy!=null?SP[i.id].name+'×'+SP[i.hy].name+' 잡종':SP[i.id].name;const e=i.ev&&i.ev.s?evName(i.ev)+' ':'';return i.mu?'돌연변이 '+MUT[i.mu][0]+' '+e+n:e+n}
-const dexKey=(i,neo)=>{const t=neo?'neo':traitOf(i);return(i.ns!=null?'s'+i.ns:i.id+(i.hy!=null?'x'+i.hy:'')+(i.mu?'~'+i.mu:''))+(t?'/'+t:'')+(i.mo!=null?'+'+i.mo:'')+(i.dv?'!'+i.dv:'')};
+const dexKey=(i,neo)=>{const t=neo?'neo':traitOf(i);return(i.ns!=null?'s'+i.ns:i.id+(i.hy!=null?'x'+i.hy:'')+(i.mu?'~'+i.mu:''))+(t?'/'+t:'')+(i.mo!=null?'+'+i.mo:'')+(i.dv?'!'+i.dv:'')+(i.sx?'^'+i.sx:'')};
 // 같은 변이가 자식에게 이어지면(2대) 새로운 종이 된다. 이미 같은 종이 있으면 그 종으로 본다
 // 자라는 특징이 3단계가 되어도 새 종이 된다. 이미 굳은 종 위에서 새 특징이 굳으면 또 다른 새 종이다
 const sameEv=(a,b)=>!a&&!b||!!a&&!!b&&a.s==b.s;
@@ -4967,6 +4967,123 @@ Object.assign(World.prototype,{
     return B.length?B.concat(L,F):L}
 });
 
+// 자동 키우기(컴퓨터판): 켜 두면 누르지 않아도 스스로 짝을 고르고, 알을 낳고, 대를 이어 새 종 쪽으로 나아간다
+// 속도와 보상은 그대로. 바뀌는 것: 새 종이 나올 짝을 더 자주 고른다, 모인 가위를 알에 쓴다, 조르면 스스로 해결한다, 새 종·도감 알림만 띄운다
+const AUTO_B={wait:60,cutGap:90,log:40,pick:3,loud:/새로운 종 탄생|도감 등록/};
+const note37=World.prototype.note,invite37=World.prototype.invite,odds37=World.prototype.odds,step37=World.prototype.step,found37=World.prototype.found;
+Object.assign(World.prototype,{
+  breedData(){const G=this.G;if(!G.breed)G.breed={on:false,log:[],born:0,ns:0,dex:0,cut:0,since:0};return G.breed},
+  breedOn(){return!!(this.G&&this.G.breed&&this.G.breed.on)},
+  // 자동일 때는 일지에 적고, 새 종과 도감 소식만 화면에 띄운다
+  note(s){if(!this.breedOn())return note37.call(this,s);const B=this.G.breed,d=new Date(),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    B.log.unshift(hm+'  '+s);if(B.log.length>AUTO_B.log)B.log.length=AUTO_B.log;if(/새로운 종 탄생/.test(s))B.ns++;if(/도감 등록/.test(s))B.dex++;this.dirty=true;if(AUTO_B.loud.test(s))note37.call(this,s)},
+  found(ind,neo,g,how){found37.call(this,ind,neo,g,how);if(how=='새끼'&&this.breedOn())this.G.breed.born++},
+  // 새 종이 나올 확률이 높은 짝일수록 점수가 높다
+  breedScore(x,y){let f=0;try{f=forecast(x,y).fresh}catch(e){}return f*100+(y.mu&&y.ns==null?3:0)+(y.h?2:0)+(x.mu&&y.id==x.id?2:0)+(x.id!=y.id?.5:0)+R()*.3},
+  // 손님 후보 몇을 만나 보고 그중 새 종에 가까운 짝을 부른다. 특별히 정해진 손님은 그대로 온다
+  invite(a){if(!this.breedOn()||this.coming)return invite37.call(this,a);let best=null,bs=-1;for(let i=0;i<AUTO_B.pick;i++){const v=invite37.call(this,a);if(!v||!v.ind)continue;const s=this.breedScore(a.ind,v.ind);if(s>bs){bs=s;best=v}}return best||invite37.call(this,a)},
+  // 변이를 가졌거나 새 종이 될 수 있는 짝은 더 잘 맺어진다. 다른 짝은 그대로
+  odds(a,i){const o=odds37.call(this,a,i);if(!this.breedOn())return o;let f=0;try{f=forecast(a,i).fresh}catch(e){}return f>0||a.mu||i.mu?Math.min(.9,o*(1.5+f*3)):o},
+  // 모인 가위를 아직 변이가 없는 알에 하나씩 쓴다
+  autoCut(){const G=this.G;if(!this.canCut())return;const ok=i=>i&&i.ns==null&&!i.mu;let w=null;
+    if(G.kid&&G.kid.g<0&&ok(G.kid.ind))w='kid';else{const t=G.team.findIndex(q=>q.g<0&&ok(q.ind));if(t>=0)w='t'+t;else if(G.me.g<0&&ok(G.me.ind))w='me';else{const e=G.eggs.findIndex(q=>ok(q.ind));if(e>=0)w=String(e)}}
+    if(w==null)return;const ks=Object.keys(CUTS),k=ks[Math.floor(R()*ks.length)],old=this.aim,s=this.cut(w,k);this.aim=old;this.G.breed.cut++;this.note('자동 가위: '+(s||CUTS[k]+' 변이를 넣었어요'))},
+  step(dt,e,fast){step37.call(this,dt,e,fast);if(!this.breedOn())return;const r=dt*(fast||1);
+    for(const a of this.everyone()){if(a.stall)a.stall=false;if(a.need&&a.wait>AUTO_B.wait&&a.b&&!a.b.drag&&!a.b.evo){if(a.need=='bye')this.solve(a);else this.solve(a,true)}}
+    this.cutT=(this.cutT||0)+r;if(this.cutT>=AUTO_B.cutGap){this.cutT=0;this.autoCut()}},
+  // 컴퓨터판 목록 창
+  breed(){const B=this.breedData(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t});
+    L.push({k:'G',n:B.on?2:0,c:'m',t:'자동 키우기: '+(B.on?'켜짐':'꺼짐'),b:[['breed:'+(B.on?'off':'on'),B.on?'끄기':'켜기']]});
+    T(B.on?'스스로 짝을 찾고 알을 낳아 새 종을 향해 대를 이어요.':'켜 두면 누르지 않아도 번식하고 새 종을 만들어요.');
+    if(B.since){S('켠 뒤로');T('태어난 아이 '+B.born+'  ·  새 종 '+B.ns+'  ·  도감 +'+B.dex+'  ·  가위 '+B.cut+'번')}
+    S('자동 일지');if(!B.log.length)T('아직 없어요.');B.log.slice(0,20).forEach(T);return L},
+  breedDo(w){const B=this.breedData();if(w=='breed:on'&&!B.on){B.on=true;B.since=Date.now();B.born=B.ns=B.dex=B.cut=0;B.log=[];this.cutT=0;this.dirty=true;note37.call(this,'자동 키우기를 켰어요');return'켰어요'}
+    if(w=='breed:off'&&B.on){B.on=false;this.dirty=true;note37.call(this,'자동 키우기를 껐어요');return'껐어요'}return''},
+  breedText(){return this.breedOn()?'켜짐':'꺼짐'}
+});
+
+// 하늘에서 온 특이 형질: 벼락을 맞으면 번개 무늬, UFO에 납치됐다 돌아오면 외계 더듬이
+// 10분마다 아이마다 0.5%씩 따로 굴린다. 타자 중이거나 다른 장면이 있으면 끝날 때까지 기다렸다가 보여 준다
+// 새끼에게 절반 확률로 이어지고, 3대를 이어 가면 '번개○○', '우주○○' 새 종이 된다
+// 색 규칙의 예외: 번개 무늬의 노란빛과 더듬이 끝의 빛은 특이 형질이라 실제 종의 색이 아니어도 된다
+const SKYX={gap:600,p:.005,fix:3,pass:.5,name:{bolt:'번개무늬',ufo:'외계더듬이'},pre:{bolt:'번개',ufo:'우주'},col:{bolt:'#ffe14a',ufo:'#9dffcf'},ink:{bolt:'#e0a800',ufo:'#26b889'}};
+SFX.zap=[[1900,0,.07,300,'sawtooth',.45],[110,.05,.55,40,'square',.5],[1300,.14,.09,220,'sawtooth',.3]];
+SFX.ufo=[[520,0,.45,1040,'sine',.3],[1040,.45,.45,520,'sine',.3],[520,.9,.55,1170,'sine',.26]];
+
+// 몸에 그리기: 번개 무늬는 몸통에 지그재그 띠, 외계 더듬이는 머리 위 두 가닥과 빛나는 끝
+function skyOver(b,k){if(k.sx!='bolt')return;const o=b.over,c=SKYX.col.bolt,e='#fff6c0';b.over=(h,v,r,f)=>{if(r>=4){const z=((h*2.4+20)%2+2)%2,t=z<1?z:2-z,d=ab(v-(-.3+.6*t));if(d<.12)return c;if(d<.18)return e}return o?o(h,v,r,f):null}}
+function skyDraw(b,k){
+  if(k.sx=='ufo'){const key=k.id+'|'+k.pl+'|'+(k.mu||'');EV_K[key]=k;const x=evBox(key),hz=x.hz,ty=x.ty,C=k.C,L='#c9fff0';
+    b.two(q=>{b.tube(C,[[q*2,ty+2,hz-5,.9],[q*4,ty-6,hz-4,.7],[q*6,ty-11,hz-2,.6]],1,1);b.ball(L,q*6,ty-11,hz-2,1.8,1.8,1.8,{bias:2})})}}
+
+// 대를 잇기: 새 종이 된 하늘 형질은 그대로, 아니면 절반 확률로 이어지며 대를 센다
+const childOf38=childOf,settle38=settle,baseName38=baseName;
+const skyNs=i=>i&&i.ns!=null&&NS[i.ns]&&NS[i.ns].sx?NS[i.ns].sx:null;
+childOf=function(a,b,p){const c=childOf38(a,b,p);delete c.sx;delete c.sg;
+  const x=c.ns!=null&&c.ns===a.ns&&skyNs(a)?a:c.ns!=null&&c.ns===b.ns&&skyNs(b)?b:null;
+  if(x){c.sx=skyNs(x);c.sg=Math.max(SKYX.fix,x.sg||0)}else{const l=[a,b].filter(q=>q&&q.sx);if(l.length){const q=pick(l);if(R()<SKYX.pass){c.sx=q.sx;c.sg=(q.sg||1)+1}}}return c};
+settle=function(i){
+  if(i.sx&&(i.sg||0)>=SKYX.fix){if(skyNs(i)==i.sx)return null;
+    let n=NS.findIndex(s=>s.sx==i.sx&&s.id==i.id&&(s.mu||null)==(i.mu||null)&&(s.hy==null?-1:s.hy)==(i.hy==null?-1:i.hy));const fresh=n<0;
+    if(fresh){const base=i.ns!=null&&NS[i.ns]?NS[i.ns].name:nsName(i);NS.push({id:i.id,mu:i.mu||null,hy:i.hy==null?null:i.hy,ev:i.ev&&i.ev.lv>=EV.fix?OB(i.ev):null,sx:i.sx,name:SKYX.pre[i.sx]+base});n=NS.length-1}
+    i.ns=n;return fresh?NS[n].name:null}
+  const r=settle38(i),s=skyNs(i);if(s&&s!=i.sx){NS.push({id:i.id,mu:i.mu||null,hy:i.hy==null?null:i.hy,ev:null,name:nsName(i)});i.ns=NS.length-1;return NS[i.ns].name}return r};
+baseName=function(i){const s=baseName38(i);return!i.sx||skyNs(i)==i.sx?s:SKYX.name[i.sx]+' '+s};
+
+const step38=World.prototype.step,juice38=World.prototype.juice,view38=World.prototype.view,genesOf38=World.prototype.genesOf,breedScore38=World.prototype.breedScore;
+const skyEll=(cx,cy,rx,ry,n,a0,a1)=>{a0=a0||0;a1=a1==null?2*PI:a1;const p=[];for(let i=0;i<=n;i++){const q=a0+(a1-a0)*i/n;p.push((cx+Math.cos(q)*rx).toFixed(1)+','+(cy+Math.sin(q)*ry).toFixed(1))}return p.join(' ')};
+const skyQuad=(x1,y1,x2,y2,w)=>{const l=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/l*w,ny=(x2-x1)/l*w,f=n=>n.toFixed(1);return f(x1+nx)+','+f(y1+ny)+' '+f(x2+nx*.6)+','+f(y2+ny*.6)+' '+f(x2-nx*.6)+','+f(y2-ny*.6)+' '+f(x1-nx)+','+f(y1-ny)};
+const skyEase=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+Object.assign(World.prototype,{
+  skyOk(a){return!!(a&&a.b&&a.g>=0&&a.ind&&!a.ind.sx&&!(a.away>0)&&!a.need&&!a.b.evo&&!a.b.drag&&this.everyone().indexOf(a)>=0&&(!this.calmNow||this.calmNow(a)))},
+  step(dt,e,fast){step38.call(this,dt,e,fast);const r=dt*(fast||1);
+    this.skyT=(this.skyT||0)+r;while(this.skyT>=SKYX.gap){this.skyT-=SKYX.gap;if(this.skyQ||this.skyE)continue;
+      for(const k of['bolt','ufo']){for(const a of this.everyone())if(this.skyOk(a)&&R()<SKYX.p){this.skyQ={k,a};break}if(this.skyQ)break}}
+    const q=this.skyQ;if(q&&this.everyone().indexOf(q.a)<0)this.skyQ=null;
+    else if(q&&!this.skyE&&!this.quiet(e)&&!this.flow&&!this.guest&&this.skyOk(q.a)){this.skyQ=null;this.skyStart(q.k,q.a)}
+    if(this.skyE)this.skyRun(dt)},
+  skyStart(k,a){const b=a.b,W=this.W||800,H=this.H||600;this.skyE={k,a,t:0,x0:b.x,y0:b.y,ux:-90,uy:Math.max(H*.2,Math.min(b.y-150,b.y-300)),nx:W*(.18+R()*.64),ny:clamp(H*(.45+R()*.2),140,H-60),zz:[0,1,2,3,4,5,6,7].map(()=>(R()-.5)*46)};b.hold=1;this.skyE.uy0=this.skyE.uy;
+    if(k=='ufo')this.ding('ufo')},
+  // 형질을 받는 순간
+  skyGive(E){const a=E.a,b=a.b,k=E.k;a.ind.sx=k;a.ind.sg=1;const G=this.G;if(!G.sky)G.sky={bolt:0,ufo:0};G.sky[k]++;this.dirty=true;
+    this.found(a.ind,a.neo,a.g,k=='bolt'?'벼락':'UFO');this.squash(b,.6);this.blast(b.x,b.y,[SKYX.col[k],'#ffffff',SKYX.ink[k]],1);
+    this.tell(b.x,b.y-104,k=='bolt'?'찌릿! 번개 무늬!':'외계 더듬이!',SKYX.ink[k],26,2.6);
+    this.note(josa(nameOf(a.ind,a.neo),'이','가')+(k=='bolt'?' 벼락을 맞고 몸에 번개 무늬가 생겼어요!':' 외계인에게 납치됐다가 돌아왔어요. 머리에 외계 더듬이가 생겼어요!'))},
+  skyRun(dt){const E=this.skyE,a=E.a,b=a.b;E.t+=dt;const t=E.t,W=this.W||800;if(!b||this.everyone().indexOf(a)<0){if(b){b.hold=0;b.ufo=0}this.skyE=null;return}
+    if(E.k=='bolt'){b.x=E.x0;b.y=E.y0;
+      if(t>=.9&&!E.hit){E.hit=1;this.ding('zap');this.face(b,'panic',1.8);this.glow(b.x,b.y,170,.7,'#fff6c0',.85);this.spark(b.x,b.y,26,[SKYX.col.bolt,'#ffffff','#ffd23a'],380,{s:5,T:.9});this.skyGive(E)}
+      if(E.hit&&t<2.2&&R()<dt*6)this.spark(b.x+(R()-.5)*50,b.y+(R()-.5)*30,3,[SKYX.col.bolt,'#ffffff'],160,{s:3.5,T:.4});
+      if(t>=2.6){b.hold=0;this.skyE=null}return}
+    // UFO: 날아와서 빛으로 끌어올리고, 사라졌다가, 다른 곳에 내려 준다
+    const P=(u,a0,a1)=>a0+(a1-a0)*skyEase(u),top=E.uy+26;
+    if(t<2){E.ux=P(t/2,-90,E.x0);b.x=E.x0;b.y=E.y0;if(t>1.2)this.face(b,'panic',.4)}
+    else if(t<4.5){E.ux=E.x0;E.beam=1;b.x=E.x0+Math.sin(t*5)*4;b.y=P((t-2)/2.5,E.y0,top)}
+    else if(t<6.5){if(!E.gone){E.gone=1;b.ufo=1;E.beam=0}E.ux=P((t-4.5)/2,E.x0,W+120)}
+    else if(t<9){E.ux=W+200}
+    else if(t<11){if(!E.back){E.back=1;this.ding('ufo')}E.ux=P((t-9)/2,-120,E.nx)}
+    else if(t<13.5){E.ux=E.nx;E.beam=1;b.ufo=0;b.x=E.nx+Math.sin(t*5)*4;b.y=P((t-11)/2.5,top,E.ny)}
+    else{E.beam=0;b.x=E.nx;b.y=E.ny;if(!E.hit){E.hit=1;this.skyGive(E)}E.uy=P((t-13.5)/2,E.uy0,-90);if(t>=15.5){b.hold=0;this.skyE=null}}},
+  view(dt){const L=view38.call(this,dt),E=this.skyE;if(!E||!E.a.b||!E.a.b.ufo)return L;return L.filter(s=>this.who_(s.who)!==E.a)},
+  juice(){const L=juice38.call(this),E=this.skyE;if(!E)return L;const t=E.t,b=E.a.b,v=(x,y,c,a,s)=>L.push(['v',x,y,0,c,a,s]);
+    if(E.k=='bolt'){const cy=Math.max((this.H||600)*.16,E.y0-220);
+      if(t<1){const u=Math.min(1,t/.45);v(E.x0,cy,'#5d6470',.7*u,skyEll(0,0,62,22,18));v(E.x0-34,cy+6,'#4a515c',.7*u,skyEll(0,0,30,16,14));v(E.x0+38,cy+4,'#4a515c',.7*u,skyEll(0,0,32,15,14));v(E.x0-8,cy-8,'#7a8290',.6*u,skyEll(0,0,30,12,14))}
+      if(t>=.9&&t<1.35&&(Math.floor(t*30)%3)!=2){const p=[[E.x0,cy]];for(let j=0;j<6;j++)p.push([E.x0+E.zz[j],cy+(E.y0-16-cy)*(j+1)/7]);p.push([E.x0,E.y0-16]);
+        for(let j=1;j<p.length;j++){const[x1,y1]=p[j-1],[x2,y2]=p[j];v(0,0,SKYX.col.bolt,.95,skyQuad(x1,y1,x2,y2,6));v(0,0,'#fffbe6',1,skyQuad(x1,y1,x2,y2,2.4))}
+        L.push(['g',E.x0,E.y0,160,'#fff6c0',.65])}
+      return L}
+    const ux=E.ux,uy=E.uy;
+    if(E.beam){const y1=Math.max(uy+40,(b?b.y:E.ny)+36)-uy;v(ux,uy,'#b8ffd8',.36+.08*Math.sin(t*9),'-14,10 14,10 '+(46)+','+y1.toFixed(0)+' -46,'+y1.toFixed(0));v(ux,uy,'#ffffff',.22,'-6,10 6,10 20,'+y1.toFixed(0)+' -20,'+y1.toFixed(0))}
+    L.push(['g',ux,uy+4,70,'#bfffe6',.3]);
+    v(ux,uy,'#bfe9ff',.95,skyEll(0,-2,20,20,12,PI,2*PI));v(ux,uy,'#ffffff',.7,skyEll(-7,-12,5,4,8));
+    v(ux,uy,'#a9b4c0',1,skyEll(0,2,50,11,20));v(ux,uy,'#d5dde6',1,skyEll(0,-1,42,5,16));v(ux,uy,'#6b7684',1,skyEll(0,8,28,6,14));
+    for(let j=-3;j<=3;j++)L.push(['d',ux+j*13,uy+4,5,['#ff5a5a','#ffe14a','#5fd0b2'][((j+3)+Math.floor(t*6))%3],1]);
+    return L},  // 유전자 창에 하늘 형질 한 줄
+  genesOf(g){const L=genesOf38.call(this,g),i=g&&g.ind;if(!i||!i.sx)return L;const fixed=skyNs(i)==i.sx;
+    L.push({k:'G',n:2,c:i.sx=='bolt'?'y':'m',t:SKYX.name[i.sx]+': '+(fixed?'새 종으로 굳어짐':(i.sg||1)+'대째 · '+SKYX.fix+'대면 새 종')});return L},
+  // 자동 키우기는 하늘 형질을 가진 짝을 더 좋아한다
+  breedScore(x,y){return(breedScore38?breedScore38.call(this,x,y):0)+(y.sx?4:0)+(x.sx&&x.sx==y.sx?3:0)}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -5016,7 +5133,7 @@ function info(){const G=SEA.G,a=G.me,egg=a.g<0,top=!egg&&a.g>=SEA.top(a),g=SEA.g
 // 캐릭터 창에만 쓰는 칸: 사는 곳, 맵 네 곳, 친밀도, 등급, 번호, 설명, 단추의 숫자, 친밀도 이름, 계절과 식구
 function cardInfo(a,egg,G){const far=SEA.elsewhere(),num=s=>(String(s).match(/\((.*)\)/)||[])[1]||'',lab=num(SEA.labText()),short={sea:'바다',deep:'심해',fresh:'민물',old:'고대',land:'육지'};
   return[HERE,['sea','deep','fresh','old','land'].map(q=>q==HERE?q+':cur:'+short[q]:'map'+(far.indexOf(q)+1)+':'+(OPEN.indexOf(q)<0?'lock':'go')+':'+short[q]).join(','),egg?'':Math.floor(a.bond),egg?'':rankOf(a.ind,a.neo)+'|'+RN[rankOf(a.ind,a.neo)],egg?'':codeOf(a.ind),egg?EGGS[eggKind(a.ind.id)]+'. 누가 나올까요?':stageName(a)+' · '+SP[a.ind.id].group+' · '+TEMPER[a.ind.pn].name,
-    'basket='+(G.team.length+1)+'/'+HOME.max+';aqua='+(G.tank.length||'')+';book='+Object.keys(G.dex).length+';crispr='+(SEA.canCut()?G.cuts:0)+';lab='+lab+(SEA.dailyText?';daily='+SEA.dailyText().replace(/^할 일 ?/,''):''),egg?'':bondName(a.bond)+' '+Math.floor(a.bond),(HERE=='deep'||HERE=='old'?'':SEASONS[seasonNow()]+' · ')+G.gen+'번째 아이'+(SEA.sky?' · '+(SEA.sky.moon?'보름달':'유성우')+' 밤':''),G.coin,SEA.badgeText()]}
+    'basket='+(G.team.length+1)+'/'+HOME.max+';aqua='+(G.tank.length||'')+';book='+Object.keys(G.dex).length+';crispr='+(SEA.canCut()?G.cuts:0)+';lab='+lab+(SEA.dailyText?';daily='+SEA.dailyText().replace(/^할 일 ?/,''):'')+(SEA.breedText?';breed='+SEA.breedText():''),egg?'':bondName(a.bond)+' '+Math.floor(a.bond),(HERE=='deep'||HERE=='old'?'':SEASONS[seasonNow()]+' · ')+G.gen+'번째 아이'+(SEA.sky?' · '+(SEA.sky.moon?'보름달':'유성우')+' 밤':''),G.coin,SEA.badgeText()]}
 function infoPic(){const a=SEA.G.me;return pack(a.g<0?eggPx(a.ind.id,0):shine(drawPx(kindOf(a.ind,a.neo),stageOf(a),6*PI/16,2,''),auraOf(a.ind,a.neo),2,5))}
 function iconRows(n){return(ICON[n]||ICON.star).join('/')}
 // 가계도: 첫 줄은 크기와 설명, 다음 줄부터 그리기 명령. 생물 그림은 화면에 보일 때 하나씩 가져간다
@@ -5028,6 +5145,7 @@ function cards(w){return SEA[w]().map(q=>(q.k=='N'?['N',q.b.map(b=>b.join('=')).
 function basketDo(w){return SEA.basketDo(w)}
 function crisprDo(w){return SEA.crisprDo(w)}
 function labDo(w){return SEA.labDo(w)}
+function breedDo(w){return SEA.breedDo(w)}
 function shopDo(w){return SEA.shopDo(w)}
 function badgeDo(w){return SEA.badgeDo(w)}
 function helixIcon(){return helix(2,'m').join('/')}
