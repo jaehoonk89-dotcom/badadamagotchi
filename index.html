@@ -192,7 +192,7 @@ html[data-skin=pearl] #pad{gap:30px;padding:8px 0 4px}
 html[data-skin=pearl] .pb{border:0;background:radial-gradient(circle at 35% 28%,#ffffff 0%,#f6eef3 35%,#e6d8e3 75%,#d9c8d6);box-shadow:0 0 0 3px #f2d2c4,0 0 0 4px rgba(185,124,108,.5),0 12px 20px -10px rgba(120,70,80,.6)}
 html[data-skin=pearl] #bL,html[data-skin=pearl] #bR{background:radial-gradient(circle at 35% 28%,#ffffff 0%,#f6eef3 35%,#e6d8e3 75%,#d9c8d6)}
 html[data-skin=pearl] #bO{background:radial-gradient(circle at 35% 28%,#fff6f3 0%,#f7d6cf 35%,#e9aea3 75%,#d48f86);box-shadow:0 0 0 3px #f2d2c4,0 0 0 4px rgba(185,124,108,.6),0 14px 24px -10px rgba(170,80,80,.6)}
-</style></head><body><div id="shell">
+#tut{position:fixed;z-index:9999;max-width:270px;background:#fff;color:#1d1c28;border:3px solid #1d1c28;border-radius:14px;padding:12px 14px 10px;font-weight:700;font-size:15px;line-height:1.45;box-shadow:0 6px 0 rgba(29,28,40,.25)}#tut small{display:block;color:#7a8597;font-size:12px;margin-bottom:4px}#tut .tb{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#tut button{font:inherit;font-size:13px;border:2px solid #1d1c28;border-radius:10px;padding:5px 12px;background:#ffcd40;color:#1d1c28}#tut button.sk{background:#fff}#tut:after{content:"";position:absolute;left:var(--ax,50%);bottom:-11px;width:16px;height:16px;margin-left:-8px;background:#fff;border-right:3px solid #1d1c28;border-bottom:3px solid #1d1c28;transform:rotate(45deg)}.tut-on{outline:4px solid #ffcd40!important;outline-offset:2px;animation:tutp 1s ease-in-out infinite}@keyframes tutp{50%{outline-color:#ff8a3a}}@media (prefers-reduced-motion:reduce){.tut-on{animation:none}}</style></head><body><div id="shell">
 <div id="bezel"><div id="screen"><canvas id="sea"></canvas>
  <div id="hud"><canvas id="face" width="56" height="56"></canvas><div id="who"><b id="nm">바다 다마고치</b><small id="st"></small><div id="seg"></div></div><span id="coin"><span id="coinN">0</span></span></div>
  <div id="mood"></div><div id="toast" role="status"></div>
@@ -5224,6 +5224,26 @@ Object.assign(World.prototype,{
     const b=this.G.me&&this.G.me.b;if(b&&!(this.G.me.away>0))this.tell(b.x,Math.max(60,b.y-70),'보물 +'+n,'#ffcd40',20,2)}
 });
 
+// 사진 앨범(2026-12-22): 특별한 순간에 한 장씩 저절로 남는다. 그림 대신 그 순간의 아이 유전자와 단계를 적어 두고, 볼 때 다시 그린다(저장이 가볍다)
+// 남는 순간: 새 종 탄생, 궁극체로 자람, 벼락·UFO, 선물 받은 알. 60장이 넘으면 오래된 것부터 지운다
+const ALBUM={max:60,show:40};
+const note43=World.prototype.note,found43=World.prototype.found,skyGive43=World.prototype.skyGive,basketDo43=World.prototype.basketDo,col43=World.prototype.col;
+Object.assign(World.prototype,{
+  snap(ind,g,neo,cap){const G=this.G;if(!G||!ind)return;if(!G.album)G.album=[];const d=new Date();
+    G.album.unshift({t:d.getTime(),ind:bare(ind),g:g==null?0:g,neo:!!neo,cap});if(G.album.length>ALBUM.max)G.album.length=ALBUM.max;this.dirty=true},
+  note(s){if(/새로운 종 탄생/.test(s))this.snapNS=String(s).replace(/^.*새로운 종 탄생!?\s*/,'');return note43.call(this,s)},
+  found(ind,neo,g,how){found43.call(this,ind,neo,g,how);
+    if(this.snapNS){this.snap(ind,g,neo,'새 종 탄생! '+this.snapNS);this.snapNS=null}
+    else if(how=='키움'&&g==3)this.snap(ind,g,neo,'궁극체가 되었어요')},
+  skyGive(E){skyGive43.call(this,E);const a=E.a;if(a&&a.ind)this.snap(a.ind,a.g,a.neo,E.k=='bolt'?'벼락을 맞고 번개무늬가 생겼어요':'UFO에서 돌아와 외계더듬이가 생겼어요')},
+  basketDo(w){const s=basketDo43.call(this,w);if(w.indexOf('take:')==0&&/알을 받았어요/.test(s||'')){const e=this.G.eggs[this.G.eggs.length-1];if(e)this.snap(e.ind,-1,false,'선물 받은 알')}return s},
+  album(){const A=this.G.album||[],L=[];L.push({k:'T',t:A.length?'특별한 순간 '+A.length+'장 (최근 '+Math.min(A.length,ALBUM.show)+'장)':'아직 사진이 없어요. 새 종이 태어나거나 궁극체가 되면 저절로 한 장씩 남아요.'});
+    A.slice(0,ALBUM.show).forEach(p=>{const d=new Date(p.t),day=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+      L.push({k:'P',s:spriteOf(p.ind,p.g,p.neo),t:p.cap,d:nameOf(p.ind,p.neo)+'\n'+day,b:[]})});return L},
+  // 컴퓨터판은 모음집 창 맨 아래에 앨범을 붙인다
+  col(){const L=col43.call(this);if(this.phone)return L;L.push({k:'S',t:'사진 앨범'});return L.concat(this.album().slice(0,13))}
+});
+
 // 바탕화면 앱(App.cs)과 세계(5-world.js)를 잇는 함수. 모두 문자열 하나를 받고 문자열 하나를 돌려준다.
 let SEA=null,SHOWN=[],BAND=[0,1];
 const clean=s=>String(s).replace(/[\t\n]/g,' ');
@@ -5448,7 +5468,7 @@ const txt=f=>{let t='';try{t=f()||''}catch(e){}return t};
 const MENU=[['basket',PIX.basket,()=>'아이와 알'],['care',FOOD,()=>world.G.me.need?CARE[world.G.me.need]:''],['pet',HT,()=>world.G.me.g<0?'알 만지기':'쓰다듬기'],['play',PIX.play,()=>'놀이터'],['daily',PIX.daily,()=>world.dailyText()],['flow',PIX.flow,()=>world.G.me.g<0?'':'해류'],['come',PIX.come,()=>world.G.me.g<0?'':'이리 와'],
  ['aqua',PIX.aqua,()=>'수족관'],['trip',PIX.trip,()=>TRIP.some(q=>txt(q[2]))?'여행':''],['shop',PIX.shop,()=>'상점'],['badges',PIX.badges,()=>'배지'],['study',PIX.lab,()=>'연구실']];
 const ICONS={};MENU.concat(TRIP,STUDY).forEach(q=>ICONS[q[0]]=q[1]);
-const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',night:'자는 시간',dna:'유전자',crispr:'크리스퍼 가위'};
+const TITLE={col:'모음집',daily:'오늘의 할 일',dex:'도감',tree:'가계도',card:'생물 카드',play:'놀이터',trip:'여행',study:'연구실',basket:'아이와 알',shop:'코인 상점',badges:'배지',lab:'바다 연구소',breed:'자동 키우기',night:'자는 시간',album:'사진 앨범',dna:'유전자',crispr:'크리스퍼 가위'};
 const MB={};MENU.forEach(([w,ic])=>{const b=el('button',$('menu'),'mb');b.append(pixIcon(ic,Math.max(3,Math.floor(30/Math.max(ic.length,ic[0].length)))));el('span',b);b.onclick=()=>run(w);MB[w]=b});
 function menuText(){MENU.forEach(([w,ic,f])=>{let t=txt(f);const b=MB[w];t=t.replace(/\s*\(.*\)$/,'');if(b.lastChild.textContent!=t)b.lastChild.textContent=t;b.hidden=!t;b.classList.toggle('hot',w=='care'&&!!t)})}
 function run(w){if(w=='pet'){world.click('me');return}if(w=='aqua'){aqua(true);return}if(TITLE[w]){panel(w);return}say(act(w))}
@@ -5459,7 +5479,7 @@ let open_=null;function panel(w){open_=w;$('panel').hidden=!w;foc=-1;menuShow();
  if(lk){const g=world.mgList().find(q=>q.id==lk);el('p',c).textContent=g.d;const v=el('div',c,'lvs');MG_LV.forEach((n,i)=>{const b=el('button',v);el('span',b).textContent=n;el('small',b).textContent=g.best[i]!=null?'최고 '+g.best[i]+'점':'';b.onclick=()=>gameStart(lk,i)});const r=el('div',c,'btns');const bk=el('button',r,'sub');bk.textContent='다른 놀이 고르기';bk.onclick=()=>panel('play');return}
  // 여행과 연구실: 갈 수 있는 곳, 쓸 수 있는 것을 큰 단추로
  if(w=='daily'){dailyShow(c);return}if(w=='col'){colShow(c);return}
- if(w=='card'){cdShow(c);return}if(w=='dex'){dexShow(c);return}if(w=='tree'){treeShow(c);return}if(w=='dna')cdTabs(c,'dna');
+ if(w=='card'){cdShow(c);return}if(w=='dex'){dexShow(c);return}if(w=='tree'){treeShow(c);return}if(w=='dna')cdTabs(c,'dna');if(w=='album')cdTabs(c,'album');
  if(w=='trip'||w=='study'){const h=el('div',c,'hub');(w=='trip'?TRIP:STUDY).forEach(([k,ic,f])=>{const t=txt(f);if(!t)return;const b=el('button',h);b.append(pixIcon(ic,Math.max(2,Math.floor(33/Math.max(ic.length,ic[0].length)))));el('span',b).textContent=t;b.onclick=()=>{if(TITLE[k]){panel(k);return}if(k=='skin'){const s=nextSkin();panel(w);say('몸체 색을 '+s+' 바꿨어요');return}const r=act(k);if(k!='sound')panel(null);else panel(w);say(r)}});return}
  for(const q of world[w]()){if(q.k=='S')el('h3',c).textContent=q.t;else if(q.k=='T'){const p=el('p',c);p.textContent=fix(q.t);if(p.textContent.length>44){p.className='long';p.onclick=()=>p.classList.toggle('open')}}else if(q.k=='N')acts(el('div',c,'row'),q.b,w);
   else if(q.k=='G'){const d=el('div',c,'gene'),v=el('canvas',d),x=v.getContext('2d'),r=helix(q.n,q.c);v.width=7;v.height=16;r.forEach((s,j)=>[...s].forEach((h,i)=>{if(CO[h]){x.fillStyle=CO[h];x.fillRect(i,j,1,1)}}));el('span',d).textContent=q.t;acts(d,q.b||[],w)}
@@ -5476,6 +5496,17 @@ function colShow(c){cdTabs(c,'col');const D=world.colData(),sec=t=>{el('h3',c,'c
  sec('크기 기록');if(!D.sizes.length)el('p',c).textContent='데리고 있는 아이의 몸길이를 재서 종마다 가장 큰 아이와 가장 작은 아이를 기록해요';D.sizes.forEach(q=>{const r=row(),b=el('b',r);b.textContent=q.name;el('small',b).textContent='가장 작은 '+q.lo;el('em',r).textContent='가장 큰 '+q.hi})}
 function acts(d,l,w){let first=true;l.forEach(([w2,t])=>{const n=el('button',d);n.textContent=t;n.disabled=!w2;if(w2){if(!first)n.className='sub';first=false}n.onclick=()=>{if(w2.startsWith('free')&&!confirm('이 알을 자연으로 보낼까요? 되돌릴 수 없어요.'))return;if(w2.startsWith('cut')&&!confirm('가위를 하나 쓸까요?'))return;if(w2=='take'){const c=prompt('받은 알 코드를 적어 주세요');if(!c)return;w2='take:'+c}say(w=='shop'?world.shopDo(w2):w=='badges'?world.badgeDo(w2):w=='lab'?world.labDo(w2):w=='crispr'?world.crisprDo(w2):w=='breed'?world.breedDo(w2):w=='night'?world.nightDo(w2):world.basketDo(w2));panel(w)}})}
 $('px').onclick=()=>panel(null);
+// ---- 처음 안내: 버튼을 하나씩 짚어 주는 5단계. 짚은 버튼을 누르거나 '다음'으로 넘어간다 ----
+const TUT=[['pet','아이를 쓰다듬어 봐요. 자주 쓰다듬으면 더 친해져요!'],['care','배고프거나 아프면 이 자리에 밥·약 버튼이 나와요. 눌러서 챙겨 줘요.'],['basket','아이와 알: 함께 사는 아이들과 바구니 속 알을 봐요.'],['play','놀이터: 미니게임을 하면 코인을 받아요.'],['study','연구실: 도감, 가계도, 유전자, 자동 키우기가 있어요.']];
+let tutI=-1,tutBox=null,tutWait=false,tutOn=null;
+function tutTarget(k){const b=MB[k];return b&&!b.hidden?b:MB.pet}
+function tutShow(){if(tutOn)tutOn.classList.remove('tut-on');if(tutI>=TUT.length){tutEnd();return}const[k,t]=TUT[tutI],b=tutTarget(k);tutOn=b;b.classList.add('tut-on');try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+  tutBox.textContent='';el('small',tutBox).textContent='처음 안내 '+(tutI+1)+' / '+TUT.length;el('div',tutBox).textContent=t;const r=el('div',tutBox,'tb'),sk=el('button',r,'sk');sk.textContent='건너뛰기';sk.onclick=tutEnd;const nx=el('button',r);nx.textContent=tutI==TUT.length-1?'시작!':'다음';nx.onclick=()=>{tutI++;tutShow()};tutPlace()}
+function tutPlace(){if(!tutBox||!tutOn)return;const busy=!$('panel').hidden||!$('aqbox').hidden||!$('gamebox').hidden;tutBox.hidden=busy;if(busy)return;const r=tutOn.getBoundingClientRect(),w=tutBox.offsetWidth,h=tutBox.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));tutBox.style.left=x+'px';tutBox.style.top=Math.max(8,r.top-h-16)+'px';tutBox.style.setProperty('--ax',(r.left+r.width/2-x)+'px')}
+function tutEnd(){if(tutOn)tutOn.classList.remove('tut-on');if(tutBox)tutBox.remove();tutBox=null;tutOn=null;tutI=-1;world.G.tut=1;world.dirty=true;keep()}
+function tutStart(){if(world.G.tut)return;tutI=0;tutBox=el('div',document.body);tutBox.id='tut';tutBox.setAttribute('role','dialog');tutBox.setAttribute('aria-live','polite');
+  Object.keys(MB).forEach(k=>MB[k].addEventListener('click',()=>{if(tutI>=0&&tutOn==MB[k]){tutI++;tutWait=true}}));tutShow();setInterval(()=>{if(tutI<0)return;if(tutWait&&$('panel').hidden&&$('aqbox').hidden&&$('gamebox').hidden){tutWait=false;tutShow()}tutPlace()},250)}
+setTimeout(tutStart,900);
 // ---- 생물 카드 (컴퓨터판 카드 창과 같은 모양) ----
 const CD={w:400,h:584},CD_FOIL=[['#b0c2d2','#788ea4'],['#78d0aa','#168468'],['#bc9cf4','#6242be'],['#ffdc78','#ce8416'],['#ffa0cc','#6854dc']],
  CD_RANK=['#4a5c74','#167a5c','#7048be','#a86208','#c42c78'],CD_INK=[['#b4c0cc','#76879a'],['#a9c0d2','#5f7d98'],['#9ad2e4','#3c86a8'],['#9be3b4','#22906a'],['#8fc4ff','#2b66d0'],['#cba8ff','#6a3fcb'],['#ffe98a','#e09a12'],['#ffd27a','#e8641e'],['#ffa6a0','#d8264e'],['#ff9ccb','#c81e8c'],['#ff9be0','#7a35e0'],['#ff9be0','#7a35e0']],
@@ -5536,7 +5567,7 @@ function cdGrade(g,t){const s=cdV[20],n=+cdV[21],size=[0,50,44,38,35,32][Math.mi
  let fill;if(n==11){fill=g.createLinearGradient(x,0,x+w,0);for(let i=0;i<7;i++)fill.addColorStop(i/6,'hsl('+Math.round(((i/6*.85-t*.12)%1+1)%1*360)+',90%,62%)')}else{const k=CD_INK[n]||CD_INK[0];fill=g.createLinearGradient(0,y-size*.8,0,y);fill.addColorStop(0,k[0]);fill.addColorStop(1,k[1])}
  g.fillStyle=fill;g.fillText(s,x,y);g.restore()}
 // 카드와 유전자 사이를 오가는 위쪽 탭
-function cdTabs(c,on){const r=el('div',c,'cdtabs');[['card','카드'],['dna','유전자'],['dex','도감'],['tree','가계도'],['col','모음집']].forEach(([w,n])=>{const b=el('button',r,w==on?'on':'');b.textContent=n;b.onclick=()=>panel(w)})}
+function cdTabs(c,on){const r=el('div',c,'cdtabs');[['card','카드'],['dna','유전자'],['dex','도감'],['tree','가계도'],['col','모음집'],['album','앨범']].forEach(([w,n])=>{const b=el('button',r,w==on?'on':'');b.textContent=n;b.onclick=()=>panel(w)})}
 function cdShow(c){cdTabs(c,'card');if(!cdOpen(cdWhat)&&!cdOpen('me')){el('p',c).textContent='알에서 깨어나면 카드가 생겨요.';return}const v=el('canvas',c,'cdcv');v.width=CD.w*2;v.height=CD.h*2;const g=v.getContext('2d');
  const r=el('div',c,'btns cdnav'),pv=el('button',r,'sub'),wh=el('span',r),nx=el('button',r,'sub');pv.textContent='◀ 이전';nx.textContent='다음 ▶';const lg=el('div',c,'evlog'),log=()=>{lg.textContent='';const e=CARD&&CARD.ind.ev,L=evLog(e);if(L.length<2)return;el('h3',lg).textContent='진화 일지';const o=el('ol',lg);L.forEach(t=>el('li',o).textContent=t)};log();
  if(cdWhat.slice(0,3)=='dex'){const bk=el('button',el('div',c,'btns'),'sub');bk.textContent='◀ 도감으로';bk.onclick=()=>panel('dex')}
