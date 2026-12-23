@@ -2361,7 +2361,7 @@ Object.assign(World.prototype,{
   noticed(a,b,e,dt){const w=e.win,s=w?[w.x,w.y,w.w,w.h].map(v=>Math.round(v/40)).join():'';if(!s)return;if(s!=this.winNow){this.winFor=0;this.winNow=s;return}this.winFor+=dt;if(this.winOld==null){this.winOld=s;return}if(s==this.winOld||this.winFor<1)return;this.winOld=s;
     if(this.now-(this.winAt||-99)<60||!CALM[b.act]||this.quiet(e)||a.need||this.guest||this.flow||this.items.length||!this.moods(a,b,e).look)return;this.winAt=this.now;this.begin(b,'look',e,{x:clamp(b.x,Math.max(170,w.x),Math.max(171,Math.min(this.W-170,w.x+w.w))),y:clamp(w.y-20,110,this.H-90)})},
   step(dt,e,fast=1){step2.call(this,dt,e,fast);const a=this.G.me,b=a.b;if(b&&a.g>=0&&!(a.away>0)&&!b.evo&&!b.drag)this.noticed(a,b,e,dt);
-    for(const[,o]of this.actors()){const t=o.g<0||o.b.evo?'':auraOf(o.ind,o.neo);if(t&&R()<dt*.9)this.fx.push({k:'',gl:pick(GLINT[t].split('')),x:o.b.x+(R()-.5)*96,y:o.b.y+(R()-.5)*76,t:.9,vy:-6})}
+    for(const[,o]of this.actors()){const t=o.g<0||o.b.evo?'':auraOf(o.ind,o.neo);if(t&&R()<dt*.9)this.fx.push({k:'',gl:pick((GLINT[t]||'mypr').split('')),x:o.b.x+(R()-.5)*96,y:o.b.y+(R()-.5)*76,t:.9,vy:-6})}
     for(const f of this.fx)if(f.gl)f.k=(f.t>.25&&f.t<.65?'gl2':'gl1')+f.gl}
 });
 
@@ -5063,6 +5063,8 @@ const MUT_MORE={ruby:['루비눈',{eye:'#d8283c'}],goldeye:['황금눈',{eye:'#e
   fintint:['빛깔지느러미'],redcap:['붉은머리'],rim:['흰테'],ocel:['눈알무늬'],net:['그물무늬'],flame:['불꽃무늬'],
   hump:['머리혹'],balloon:['풍선배'],dusk:['노을꼬리'],rev:['거꾸로배색'],neon:['반짝등줄']};
 for(const k in MUT_MORE){MUT[k]=[MUT_MORE[k][0],'rare'];if(HEIRS.indexOf(k)<0)HEIRS.push(k)}
+// 몸 주변에 뜨는 반짝이 색. 귀한 변이를 더할 때는 여기에도 적는다
+Object.assign(GLINT,{ruby:'r',goldeye:'y',seaeye:'b',fintint:'ob',redcap:'r',rim:'mb',ocel:'yp',net:'mb',flame:'oy',hump:'pr',balloon:'pm',dusk:'or',rev:'mb',neon:'be'});
 // 어울리는 무리: 지느러미와 몸 모양 변이는 물고기만, 나머지는 겉으로 보이면 누구나
 function suitsMore(id,m,fish){return m=='fintint'||m=='rim'||m=='hump'||m=='balloon'?!!fish:!!MUT_MORE[m]}
 const mutQ=p=>Math.round(p*20)/20,mutChain=(o,f)=>(h,v,r,fc)=>f(h,v,r,fc)||(o?o(h,v,r,fc):null);
