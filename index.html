@@ -5388,8 +5388,8 @@ const GEM={tier:['최하급','하급','보통','상급','최상급'],up:[.2,.4,.
   // 성격마다 잘 찾는 보석이 다르다. 다정이는 골고루
   like:{shy:'luck',cool:'luck',prank:'mut',glut:'life',sleepy:'great'}};
 const GEM_K=Object.keys(GEM.k),GEM_UP={luck:0,mut:0,great:0,life:0};   // 지금 끼운 힘(0~1)
-// 보석 이름표는 '종류:등급' 또는 강화한 것은 '종류:등급:단계'. 단계의 힘은 PLUS(2026-12-24): +3, +6, +9에서 크게 뛴다
-const PLUS=[1,1.03,1.06,1.5,1.55,1.6,2.3,2.4,2.5,3.7,4],plusSay='+3에서 '+PLUS[3]+'배, +6에서 '+PLUS[6]+'배, +9에서 '+PLUS[9]+'배로 힘이 크게 뛰어요. '
+// 보석 이름표는 '종류:등급' 또는 강화한 것은 '종류:등급:단계'. 단계의 힘은 PLUS(2026-12-24): 3단계마다, 그리고 마지막 +20에서 크게 뛴다
+const PLUS=[1,1.03,1.06,1.5,1.55,1.6,2.3,2.4,2.5,3.7,4,4.2,5,5.2,5.4,6.4,6.6,6.8,8,8.3,10],plusSay='3단계마다, 그리고 +20에서 힘이 크게 뛰어요(+10은 '+PLUS[10]+'배, +20은 '+PLUS[20]+'배). '
 const gemT=c=>+c.split(':')[1],gemP=c=>+c.split(':')[2]||0,gemMk=(c,p)=>c.split(':').slice(0,2).join(':')+(p>0?':'+p:''),gemList=B=>Object.keys(B).filter(c=>B[c]>0).sort((a,b)=>gemT(b)-gemT(a)||gemP(b)-gemP(a)||GEM_K.indexOf(a.split(':')[0])-GEM_K.indexOf(b.split(':')[0]));
 const gemName=c=>GEM.tier[gemT(c)]+' '+GEM.k[c.split(':')[0]][0]+(gemP(c)?' +'+gemP(c):''),gemPow=c=>Math.round(GEM.up[gemT(c)]*GEM.k[c.split(':')[0]][2]*PLUS[gemP(c)]*100)/100,gemSay=c=>GEM.k[c.split(':')[0]][1]+' +'+gemPow(c)+'%';
 // ---- 보석 그림(56칸): 거친 돌 → 작은 결정 → 깎은 보석 → 은테 → 금테와 별빛 ----
@@ -5489,8 +5489,10 @@ BADGES.push({t:'유전자'},
 // 알 뽑기와 보석 뽑기는 꽝이 없어 두 판 모두에, 잃을 수 있는 강화는 컴퓨터판에만 둔다. 휴대폰판(조카들) 보석 강화는 실패해도 잃지 않는다
 const GACHA={one:100,ten:900,egg:[50,30,15,4.5,.5],gem:[80,15.5,3.7,.7,.1],pity:50,back:[5,10,25],
   col:['#ffffff','#5aa8ff','#b37bff','#ffcd40','#ff6ad0'],start:1.5,gap:.55};
-// 강화: ok 성공 확률, 3까지는 코인만, 4~6은 한 단계 내려감, 7부터는 실패의 3%가 깨짐. 값은 등급마다 다르고 단계마다 10%씩 비싸진다
-const FORGE={ok:[1,.9,.45,.7,.6,.25,.5,.4,.12,.05],coin:[25,75,190,480,1080],step:.25,crack:.03,max:10,dust:[1,3,9,27,81],worth:5,more:.05};
+// 강화: ok 성공 확률, 3까지는 코인만, 컴퓨터판은 4~10이 한 단계 내려감(3의 배수 아래로는 안 내려감). 깨지는 일은 없다. 값은 등급마다 다르고 단계마다 10%씩 비싸진다
+const FORGE={ok:[1,.9,.45,.7,.6,.25,.5,.4,.12,.05],coin:[25,75,190,480,1080],step:.25,max:20,dust:[1,3,9,27,81],worth:5,more:.05};
+// +11부터 +20까지(2026-12-24): 두 판, 모든 장비가 같다. 실패해도 단계는 그대로이고, 실패할 때마다 처음 확률의 5%만큼 오른다. 강화 성공을 돕는 힘은 처음 확률에 곱해진다
+const HIGH={from:10,ok:[.045,.04,.03,.027,.024,.018,.015,.012,.008,.005],more:.05,help:5},hiOk=(p,miss)=>Math.min(1,HIGH.ok[p-HIGH.from]*(1+CH_UP.forge*HIGH.help+(miss||0)*HIGH.more)),fgPc=x=>Math.round(x*1e4)/100,yeyo=n=>/[2459]$/.test(n)?'예요':'이에요',hiSay='+11부터는 아주 어렵지만 실패해도 단계는 그대로예요. ';
 // 합치기(2026-12-24): 실패하면 코인만 쓰고 재료는 그대로, 다음 확률이 10%씩 오른다. 차례는 재료의 등급. g 보석, a 장신구, c 부적
 const MXR={ok:[.9,.75,.55,.35],more:.1,fee:{g:[30,80,250,800],a:[60,180,500,1500],c:[60,180,500,1500]}};
 const QUEST={slots:3,h:[1,4,8],coin:[60,200,360],gem:[[1,1],[1,2],[2,4]],up:[.2,.3,.45],say:['보석 1','보석 1~2','보석 2~4'],page:9};
@@ -5590,19 +5592,19 @@ Object.assign(World.prototype,{
     return L},
   // ---- 보석 강화(2026-12-24부터 두 판 모두) ----
   // 휴대폰판에서는 실패해도 단계가 내려가거나 깨지지 않고, 같은 보석의 다음 확률이 5%씩 오른다
-  gmMiss(c){const K=this.ga();return this.phone&&K.fb&&K.fb[c]||0},gmOk(c){return Math.min(1,this.fgOk(gemP(c))+this.gmMiss(c)*FORGE.more)},
+  gmMiss(c){const K=this.ga();return(this.phone||gemP(c)>=HIGH.from)&&K.fb&&K.fb[c]||0},gmOk(c){return gemP(c)>=HIGH.from?hiOk(gemP(c),this.gmMiss(c)):Math.min(1,this.fgOk(gemP(c))+this.gmMiss(c)*FORGE.more)},
   forgeSel(){const M=this.gems(),s=this.fgS||'',on=s[0]=='o',c=on?M.on[+s.slice(1)]:s.slice(1);if(!c||!on&&!M.bag[c]){this.fgS='';return null}return{c,on,i:+s.slice(1)}},
   forgeCost(c){const M=this.ga(),t=gemT(c),p=gemP(c),all=this.fgCut(FORGE.coin[t]*(1+FORGE.step*p)),d=this.fgD===false?0:Math.min(M.dust,Math.floor(all/2/FORGE.worth));return{all,dust:d,coin:all-d*FORGE.worth}},
   forge(){const G=this.G,M=this.gems(),K=this.ga(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),q=this.forgeSel(),ch=this.fgTab=='charm';
     L.push({k:'N',b:[[ch?'tab:gem':'','보석 강화'],[ch?'':'tab:charm','화석 부적 강화']]});if(ch)return L.concat(this.charm(true));
     S('보석 강화 · 코인 '+G.coin+' · 보석 가루 '+K.dust);
-    if(!q)T('아래에서 강화할 보석을 골라 주세요. '+plusSay+'그 단계에 오르는 것이 가장 어렵지만, 한번 오르면 그 아래로는 내려가지 않아요. 등급이 높을수록 강화 값이 비싸요.');
-    else{const p=gemP(q.c),c=this.forgeCost(q.c),n=p+1,done=p>=FORGE.max,ok=Math.round(this.gmOk(q.c)*1000)/10,miss=this.gmMiss(q.c);
-      const lose=this.phone?'실패해도 보석은 그대로이고, 다음 확률이 5% 올라요.'+(miss?' (지금까지 +'+miss*5+'%)':''):n<4?'실패하면 코인만 잃어요.':n==10?'실패해도 +9 아래로는 안 내려가지만, 100번 중 3번은 보석이 깨져요.':n==7?'실패해도 +6 아래로는 안 내려가지만, 100번 중 3번은 보석이 깨져요.':n<7?'실패하면 한 단계 내려가요.':'실패하면 한 단계 내려가고, 실패 100번 중 3번은 보석이 깨져요.';
-      T(done?'끝까지 강화했어요! 이보다 더 셀 수는 없어요.':'+'+n+' 성공 확률 '+ok+'% · '+(ok==100?'꼭 성공해요.':lose));
-      L.push({k:'P',gem:q.c,t:gemName(q.c),d:gemSay(q.c)+(done?'':'\n성공하면 +'+gemPow(gemMk(q.c,n))+'%'),b:done?[]:[[G.coin<c.coin?'':n>=7&&!this.phone?'fg:risk':'fg:go',G.coin<c.coin?'코인이 모자라요':'강화 · '+c.coin+'코인'+(c.dust?' + 가루 '+c.dust:'')],['fg:dust','가루 쓰기: '+(this.fgD===false?'끔':'켬')],['fg:fx','강화 장면: '+(K.nofx?'끔':'켬')]]});
+    if(!q)T('아래에서 강화할 보석을 골라 주세요. '+plusSay+'그 단계에 오르는 것이 가장 어렵지만, 한번 오르면 그 아래로는 내려가지 않아요. 등급이 높을수록 강화 값이 비싸요. '+hiSay);
+    else{const p=gemP(q.c),c=this.forgeCost(q.c),n=p+1,done=p>=FORGE.max,ok=fgPc(this.gmOk(q.c)),miss=this.gmMiss(q.c);
+      const lose=n>10?'실패해도 보석은 그대로이고, 다음 확률이 조금 올라요.'+(miss?' (지금까지 '+miss+'번 실패)':''):this.phone?'실패해도 보석은 그대로이고, 다음 확률이 5% 올라요.'+(miss?' (지금까지 +'+miss*5+'%)':''):n<4?'실패하면 코인만 잃어요.':p%3==0?'실패해도 +'+p+' 아래로는 안 내려가요.':'실패하면 한 단계 내려가요. 깨지지는 않아요.';
+      T(done?'+20! 끝까지 강화했어요. 이보다 더 셀 수는 없어요.':'+'+n+' 성공 확률 '+ok+'% · '+(ok==100?'꼭 성공해요.':lose));
+      L.push({k:'P',gem:q.c,t:gemName(q.c),d:gemSay(q.c)+(done?'':'\n성공하면 +'+gemPow(gemMk(q.c,n))+'%'),b:done?[]:[[G.coin<c.coin?'':'fg:go',G.coin<c.coin?'코인이 모자라요':'강화 · '+c.coin+'코인'+(c.dust?' + 가루 '+c.dust:'')],['fg:dust','가루 쓰기: '+(this.fgD===false?'끔':'켬')],['fg:fx','강화 장면: '+(K.nofx?'끔':'켬')]]});
       if(this.fgR)T(this.fgR)}
-    if(q)T(plusSay+'그 단계에 오르는 것이 가장 어렵지만, 한번 오르면 그 아래로는 내려가지 않아요.');
+    if(q)T(plusSay+hiSay+'어떤 실패에도 보석이 깨지지는 않아요.');
     if(M.on.length){S('끼운 보석');M.on.forEach((c,i)=>L.push({k:'P',gem:c,t:gemName(c),d:gemSay(c),b:[[this.fgS=='o'+i?'':'fg:sel:o'+i,this.fgS=='o'+i?'고른 보석':'고르기']]}))}
     const l=gemList(M.bag);S('보석 가방');T('필요 없는 보석을 갈면 가루가 나와요. 가루 하나가 강화 코인 '+FORGE.worth+'개를 대신하고, 값의 절반까지 넣을 수 있어요.');
     const low=[0,1].filter(t=>l.some(c=>gemT(c)==t&&!gemP(c)));if(low.length)L.push({k:'N',b:low.map(t=>['fg:all:'+t,GEM.tier[t]+' 모두 갈기 · 가루 +'+l.filter(c=>gemT(c)==t&&!gemP(c)).reduce((s,c)=>s+M.bag[c],0)*FORGE.dust[t]])});
@@ -5611,16 +5613,16 @@ Object.assign(World.prototype,{
     if(v[1]=='sel'){this.fgS=rest;this.fgR='';return''}if(v[1]=='fx'){K.nofx=K.nofx?0:1;this.dirty=true;return''}if(v[1]=='dust'){this.fgD=this.fgD===false;return''}
     if(v[1]=='grind'){if(!M.bag[rest])return'';const n=FORGE.dust[gemT(rest)];this.gemAdd(rest,-1);K.dust+=n;this.ding('pop');return'가루 '+n+'개가 나왔어요'}
     if(v[1]=='all'){const t=+v[2];if(!(t<2))return'';let n=0;gemList(M.bag).forEach(c=>{if(gemT(c)==t&&!gemP(c)){n+=M.bag[c]*FORGE.dust[t];this.gemAdd(c,-M.bag[c])}});K.dust+=n;if(n)this.ding('pop');return n?'가루 '+n+'개가 나왔어요':''}
-    if(v[1]!='go'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const q=this.forgeSel();if(!q)return'보석을 먼저 골라 주세요';const p=gemP(q.c),n=p+1;if(p>=FORGE.max)return'끝까지 강화했어요';if(n>=7&&v[1]!='risk'&&!this.phone)return'';const c=this.forgeCost(q.c);if(G.coin<c.coin)return'코인이 모자라요';
-    G.coin-=c.coin;K.dust-=c.dust;K.up++;let to,s,how='ok',snd=n>6?'evolve':'fgHit';if(R()<this.gmOk(q.c)){to=gemMk(q.c,n);if(K.fb)delete K.fb[q.c];K.best=Math.max(K.best||0,n);s='성공! 이제 '+gemName(to)+'예요'.replace('예요',[2,4,5,9].indexOf(n)>=0?'예요':'이에요')}
-    else if(this.phone){snd='fgBad';how='same';to=q.c;if(!K.fb)K.fb={};K.fb[q.c]=(K.fb[q.c]||0)+1;s='실패했어요. 보석은 그대로, 다음 확률은 '+Math.round(this.gmOk(q.c)*1000)/10+'%예요'}
-    else{snd='fgBad';how=n<4?'same':'down';if(n<4){to=q.c;s='실패했어요. 보석은 그대로예요'}else if(n>=7&&R()<FORGE.crack&&!(R()<CH_UP.guard)){to=null;how='crack';K.crack++;s='보석이 깨졌어요... 가루 '+FORGE.dust[gemT(q.c)]+'개가 남았어요';K.dust+=FORGE.dust[gemT(q.c)]}else if(p%3==0||R()<this.skUp('soft')){to=q.c;how='same';s='실패했지만 단계는 그대로예요'}else{to=gemMk(q.c,p-1);s='실패했어요. +'+(p-1)+(p==4||p==7?'으로':'로')+' 내려갔어요'}}
+    if(v[1]!='go'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const q=this.forgeSel();if(!q)return'보석을 먼저 골라 주세요';const p=gemP(q.c),n=p+1;if(p>=FORGE.max)return'끝까지 강화했어요';const c=this.forgeCost(q.c);if(G.coin<c.coin)return'코인이 모자라요';
+    G.coin-=c.coin;K.dust-=c.dust;K.up++;let to,s,how='ok',snd=n>6?'evolve':'fgHit';if(R()<this.gmOk(q.c)){to=gemMk(q.c,n);if(K.fb)delete K.fb[q.c];K.best=Math.max(K.best||0,n);s='성공! 이제 '+gemName(to)+yeyo(n)}
+    else if(this.phone||p>=HIGH.from){snd='fgBad';how='same';to=q.c;if(!K.fb)K.fb={};K.fb[q.c]=(K.fb[q.c]||0)+1;s='실패했어요. 보석은 그대로, 다음 확률은 '+fgPc(this.gmOk(q.c))+'%예요'}
+    else{snd='fgBad';how=n<4?'same':'down';if(n<4){to=q.c;s='실패했어요. 보석은 그대로예요'}else if(p%3==0||R()<this.skUp('soft')+CH_UP.guard){to=q.c;how='same';s='실패했지만 단계는 그대로예요'}else{to=gemMk(q.c,p-1);s='실패했어요. +'+(p-1)+(p==4||p==7?'으로':'로')+' 내려갔어요'}}
     if(q.on){if(to)M.on[q.i]=to;else{M.on.splice(q.i,1);this.fgS=''}}else{this.gemAdd(q.c,-1);if(to){this.gemAdd(to,1);this.fgS='b'+to}else this.fgS=''}
     this.gemSum();this.dirty=true;this.fgR=s;if(K.nofx){this.ding(snd);return s}
     // 장면: 높은 단계일수록 망치질이 늘고 뜸을 들인다
     return this.fgScene({c:q.c,to,how,n,snd,say:s,top:gemT(q.c)})},
   fgScene(o){const n=o.n,how=o.how,lv=n>=10?3:n>=7?2:n>=5?1:0,go=[1.2,2.1,2.9,3.8][lv];this.gaFx=Object.assign({t:0,k:'forge',L:[{r:o.top,gem:o.to||o.c}],lv,hits:[[.45,.8],[.45,.85,1.25],[.45,.85,1.2,1.5],[.45,.85,1.2,1.5,1.75,1.95]][lv],go,T:go+(how=='ok'?[1.7,2.2,2.9,4.6][lv]:1.9),back:'forge'},o);return'#close'},
-  // 강화 장면 그리기. lv 0: +1~4, 1: +5~6 더 화려하게, 2: +7~9 매우 화려하게, 3: +10 아주 영롱하게(무지개)
+  // 강화 장면 그리기. lv 0: +1~4, 1: +5~6 더 화려하게, 2: +7~9 매우 화려하게, 3: +10부터 아주 영롱하게(무지개)
   forgeArt(L,F,{poly,show,cx,cy,t,rain,end}){const{go,lv,hits,n}=F,col=lv>2?rain:['#9ad8ff','#c08cff','#ffcd40'][lv],hue=x=>lv>2?rainOf(md(x+t*.35,1)):x%.5<.25?col:'#ffffff',a0=Math.min(1,t/.25)*end,star=(x,y,z,c,a)=>L.push(['s',x,y,z,c,a]),glow=(x,y,r,c,a)=>L.push(['g',x,y,r,c,a]),spike=(x,y,r,n,c,a,o)=>{const p=[];for(let i=0;i<n*2;i++){const q=o+i*PI/n,z=i%2?r*.34:r*(.72+.28*ab(Math.sin(i*7.3)));p.push([x+Math.cos(q)*z,y+Math.sin(q)*z])}poly(p,c,a)},ring=(r,w,c,a)=>L.push(['o',cx,cy,r,w,c,a]),ray=(a,len,w,c,al)=>L.push(['r',cx,cy,a,len,w,c,al]);
     const anvil=(y,a)=>{poly([[cx-62,y],[cx+62,y],[cx+52,y+15],[cx+20,y+17],[cx+22,y+34],[cx+44,y+44],[cx-44,y+44],[cx-22,y+34],[cx-20,y+17],[cx-52,y+15]],INK,a);poly([[cx-59,y+2],[cx+59,y+2],[cx+50,y+13],[cx-50,y+13]],'#8ea0b6',a);poly([[cx-59,y+2],[cx+59,y+2],[cx+58,y+5],[cx-58,y+5]],'#e2eaf2',a);poly([[cx-18,y+15],[cx+18,y+15],[cx+20,y+34],[cx-20,y+34]],'#56667c',a);poly([[cx-20,y+34],[cx+20,y+34],[cx+38,y+42],[cx-38,y+42]],'#6d7f96',a)};
     if(t<go){const last=hits[hits.length-1],ch=t/go,wait=t>last+.2?(t-last-.2)/(go-last-.2):0,beat=wait?Math.pow(ab(Math.sin(wait*wait*(9+lv*5))),2):0,near=hits.reduce((s,h)=>t>=h&&t-h<.25?1-(t-h)/.25:s,0),sh=near*(3+lv*2)+(lv>1?wait*4:0),gx=cx+Math.sin(t*83)*sh,gy=cy+Math.cos(t*71)*sh*.6;
@@ -5651,7 +5653,7 @@ Object.assign(World.prototype,{
       glow(cx,cy,60+lv*7+6*Math.sin(t*6),col,1.5*a);show({gem:F.to},cx,cy,(1.3+lv*.08)*(u<.14?1+(1.1+lv*.35)*(1-u/.14):1-.22*Math.max(0,1-(u-.14)*7))+.05*Math.sin(t*5),a);
       for(let i=0;i<6+lv*9;i++){const q=t*(i%2?.9:-.6)+i*2.399,r=60+(i%4)*(14+lv*7),Y=cy+Math.sin(q)*r*.92;if(Y<cy+78||Y>cy+150+lv*4)star(cx+Math.cos(q)*r,Y,3+(i%3)*1.5+lv*.6,hue(i*.11),a*(.45+.55*ab(Math.sin(t*4+i))))}
       if(lv)for(let i=0;i<lv*14;i++){const w=md(u*.45+i*.071,1);L.push(['d',cx+Math.sin(i*5.1)*(120+lv*25)+Math.sin(t*3+i)*6,cy-150+w*300,3+i%3,hue(i*.17),a*(1-w)*.9])}
-      say(cy+102+lv*3,26+lv*5,col,(lv>2?'전설의 +10 완성!':'+'+n+' 성공!'));say(cy+133+lv*6,18,'#23476f',F.sub||gemSay(F.to))}
+      say(cy+102+lv*3,26+lv*5,col,(n==10||n==20?'전설의 +'+n+' 완성!':'+'+n+' 성공!'));say(cy+133+lv*6,18,'#23476f',F.sub||gemSay(F.to))}
     else if(F.how=='crack'){const P=F.pal||GEM.k[F.c.split(':')[0]][3];if(u<.3)glow(cx,cy,200,'#ff5a6a',3.4*(1-u/.3));if(u<.22){spike(cx,cy,190*(.6+u*3),13,'#ff5a6a',1-u/.22,.3);spike(cx,cy,115*(.6+u*3),13,'#ffffff',1-u/.22,.3)}if(u<.55)ring(30+u*330,10*(1-u/.55)+1,'#ff8a96',1-u/.55);for(let i=0;i<18;i++){const q=i*2.399,v=70+i%5*26,x=cx+Math.cos(q)*v*u*1.3,y=cy+Math.sin(q)*v*u-40*u+150*u*u,z=5+i%4*3,o=t*5+i;poly([0,1,2].map(k=>[x+Math.cos(o+k*2.1)*z,y+Math.sin(o+k*2.1)*z]),P[i%4],Math.max(0,1-u/1.5)*end)}anvil(cy+34,a);say(cy+104,24,'#ff5a6a',(F.what?josa(F.what,'이','가'):'보석이')+' 깨졌어요...');say(cy+132,16,'#5f7896','가루 '+(F.dust||FORGE.dust[gemT(F.c)])+'개가 남았어요')}
     else{if(u<.25)glow(cx,cy,130,'#8fa0b4',2.6*(1-u/.25));anvil(cy+34,a);show({gem:F.to},cx+Math.sin(u*40)*6*Math.max(0,1-u*2),cy,1,a);for(let i=0;i<7;i++){const w=clamp(u-i*.05,0,1.4);if(w>0)glow(cx+(i-3)*17,cy+10-w*60,12+w*16,'#7c8ba0',1.5*Math.max(0,1-w/1.4)*end)}say(cy+104,24,'#7d92aa','실패...');say(cy+132,16,'#5f7896',F.how=='same'?josa(F.what||'보석','은','는')+' 그대로예요':F.fall!=null?'+'+(n-1)+' → +'+F.fall:'+'+(n-1)+' → '+(n>2?'+'+(n-2):'0'))}},
   // ---- 탐험: 다 키운 수족관 아이를 보내면 몇 시간 뒤 코인과 보석을 가져온다 ----
@@ -5677,12 +5679,12 @@ BADGES.push({t:'뽑기와 탐험'},
   {id:'trip30',name:'탐험 대장',d:'탐험 30번 다녀오기',n:30,f:w=>w.G.luck?w.G.luck.trip:0,m:2,g:'star',coin:TIERS[2][3]});
 
 // 화석 부적(2026-12-22): 바다에 가라앉는 것을 줍는다(컴퓨터판만). 하나만 찬다
-// 등급은 능력 개수를 정한다(노말 1 ~ 신화 5). 능력과 수치는 최저~최고 사이에서 무작위. 강화하면 +3, +6, +9에서 크게 오른다
+// 등급은 능력 개수를 정한다(노말 1 ~ 신화 5). 능력과 수치는 최저~최고 사이에서 무작위. 강화하면 3단계마다, 그리고 +20에서 크게 오른다
 const CHARM={tier:['노말','레어','에픽','전설','신화'],odds:[60,27,10,2.7,.3],cost:[1200,1560,2200,3000,4200],max:30,day:5,gap:[1800,3600],
-  up:[0,.03,.06,.2,.23,.26,.45,.48,.51,.8,1],
+  up:[0,.03,.06,.2,.23,.26,.45,.48,.51,.8,1,1.05,1.3,1.35,1.4,1.75,1.8,1.85,2.3,2.4,3],
   look:['암모나이트','삼엽충','상어 이빨','호박','물고기 뼈'],
   // 능력: [이름, 최저, 최고, 간격]
-  o:{coin:['버는 코인',3,15,1],forge:['강화 성공',.5,3,.5],guard:['깨짐 막기',5,25,1],quest:['탐험 보상',5,25,1],hatch:['알 깨우기',3,15,1],gem:['보석 찾기',5,25,1],dig:['화석 찾기',5,25,1]}};
+  o:{coin:['버는 코인',3,15,1],forge:['강화 성공',.5,3,.5],guard:['내려감 막기',5,25,1],quest:['탐험 보상',5,25,1],hatch:['알 깨우기',3,15,1],gem:['보석 찾기',5,25,1],dig:['화석 찾기',5,25,1]}};
 const CH_K=Object.keys(CHARM.o),CH_UP={};CH_K.forEach(k=>CH_UP[k]=0);   // 지금 찬 부적의 힘(0~1)
 const chR1=x=>Math.round(x*10)/10,chName=c=>CHARM.tier[c.r]+' '+CHARM.look[c.f]+' 부적'+(c.p?' +'+c.p:''),chCode=(c,p)=>'ch:'+c.f+':'+c.r+':'+(p==null?c.p:p),chPow=(c,q,p)=>chR1(q[1]*(1+CHARM.up[p==null?c.p:p]));
 const chSay=c=>c.o.map(q=>{const d=CHARM.o[q[0]],m=1+CHARM.up[c.p];return(q[1]>=d[2]?'★ ':'')+d[0]+' +'+chPow(c,q)+'% ('+chR1(d[1]*m)+'~'+chR1(d[2]*m)+')'}).join('\n');
@@ -5702,7 +5704,7 @@ let charmPx=c=>{const v=c.split(':'),f=+v[1],r=+v[2],p=+v[3]||0,P=CH_COL[f],B=CH
   const n=[0,0,4,8,12][r];for(let k=0;k<n;k++){const a=k*2*PI/n-PI/2+PI/n;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(ab(i)+ab(j)<4)set(C+Math.cos(a)*20+i,Y+Math.sin(a)*20+j,ab(i)+ab(j)>2?INK:ab(i)+ab(j)<1?B[2]:B[1])}
   for(let y=-20;y<=20;y++)for(let x=-20;x<=20;x++){const d=Math.hypot(x,y),l=(Math.cos(Math.atan2(y,x)+PI*.75)+1)/2;if(d<=19.6)set(C+x,Y+y,d>18.5||d>14.6&&d<=15.6?INK:d>15.6?l>.72?B[2]:l>.3?B[1]:B[0]:mix('#efe6d2','#b9a98c',clamp((x+y)/34+.45,0,1)))}
   CH_ART[f].forEach((s,j)=>[...s].forEach((h,i)=>{if(h!='.')for(let a=0;a<2;a++)for(let b=0;b<2;b++)set(C-11+i*2+a,Y-11+j*2+b,P['abc'.indexOf(h)])}));
-  set(C-9,Y-15,B[2]);if(p>2)star(45,17,2);if(p>5)star(10,45,2);if(p>8){star(9,19,3);star(47,46,3)}return px};
+  set(C-9,Y-15,B[2]);if(p>2)star(45,17,2);if(p>5)star(10,45,2);if(p>8){star(9,19,3);star(47,46,3)}if(p>10){star(48,32,2);star(5,32,2)}if(p>14)star(28,53,2);if(p>19)for(let a=0;a<40;a++)set(C+Math.cos(a*PI/20)*22,Y+Math.sin(a*PI/20)*22,a%2?'#ff6ad0':'#ffffff');return px};
 const step48=World.prototype.step,pay48=World.prototype.pay,prep48=World.prototype.prep,gather48=World.prototype.gather,questPay48=World.prototype.questPay,questDo48=World.prototype.questDo;
 Object.assign(World.prototype,{
   prep(){prep48.call(this);this.charms()},
@@ -5711,7 +5713,7 @@ Object.assign(World.prototype,{
   chSum(){this.chOk=this.G.charm;CH_K.forEach(k=>CH_UP[k]=0);const c=this.chOn();if(c)c.o.forEach(q=>CH_UP[q[0]]+=chPow(c,q)/100)},
   chAdd(c){const M=this.charms();c.id=++M.id;M.l.push(c);this.dirty=true;return c},
   // 강화 성공 확률(부적의 힘까지)
-  chCost(c){return this.fgCut(CHARM.cost[c.r])},
+  chCost(c){return this.fgCut(CHARM.cost[c.r]*(1+.15*Math.max(0,(c.p||0)-HIGH.from+1)))},chOdd(c){return c.p>=HIGH.from?hiOk(c.p,c.b):this.fgOk(c.p)},
   fgOk(p){return Math.min(1,FORGE.ok[p]+CH_UP.forge)},
   step(dt,e,fast){step48.call(this,dt,e,fast);const G=this.G,M=this.charms(),r=dt*(fast||1),a=G.me;
     if(CH_UP.hatch>0){for(const q of this.everyone())if(q.g<0&&!q.stall&&!(q.away>0)&&q.gr<100)q.gr+=r*CH_UP.hatch/RULE.stage[0]*100;if(G.kid&&G.kid.g<0&&G.kid.gr<100)G.kid.gr+=r*CH_UP.hatch/RULE.stage[0]*100}
@@ -5729,24 +5731,24 @@ Object.assign(World.prototype,{
   charm(fg){const G=this.G,M=this.charms(),K=this.ga(),L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),on=this.chOn();
     S('화석 부적 '+M.l.length+' / '+CHARM.max+' · 코인 '+G.coin);if(fg&&this.chR)T(this.chR);
     T(on?'차고 있는 부적: '+chName(on):'부적은 하나만 찰 수 있어요. 마음에 드는 것을 골라 차 보세요.');
-    if(fg)T('강화는 한 번에 '+this.fgCut(CHARM.cost[0])+'~'+this.fgCut(CHARM.cost[4])+'코인이고, 등급이 높을수록 비싸요. +3, +6, +9에서 힘이 크게 올라요(+10이면 두 배).');if(fg)T('실패하면 +4부터 한 단계 내려가고, +7부터는 실패 100번 중 3번은 깨져요.'+(CH_UP.guard>0?' (깨짐을 '+chR1(CH_UP.guard*100)+'% 막아 줘요)':''));
+    if(fg)T('강화는 한 번에 '+this.fgCut(CHARM.cost[0])+'~'+this.fgCut(CHARM.cost[4])+'코인이고, 등급이 높을수록 비싸요. +11부터는 조금씩 더 비싸져요. 3단계마다, 그리고 +20에서 힘이 크게 올라요(+10은 두 배, +20은 네 배).');if(fg)T('+4부터 +10까지는 실패하면 한 단계 내려가요.'+(CH_UP.guard>0?' (내려감을 '+chR1(CH_UP.guard*100)+'% 막아 줘요)':'')+' '+hiSay+'부적이 깨지는 일은 없어요.');
     L.push({k:'N',b:[this.phone?['ch:mix','부적 합치러 가기']:fg?['ch:fx','강화 장면: '+(K.nofx?'끔':'켬')]:['ch:forge','부적 강화하러 가기']]});
     if(!M.l.length)T('아직 부적이 없어요. 바다에 떠내려오는 부적을 눌러 주워 보세요.');
     const rows=M.l.reduce((m,c)=>Math.max(m,c.o.length),1);M.l.slice().sort((a,b)=>(fg?(b.id==this.chL)-(a.id==this.chL):0)||(b.id==M.on)-(a.id==M.on)||b.r-a.r||b.p-a.p||a.id-b.id).forEach(c=>{const n=c.p+1,worn=c.id==M.on,b=[[worn?'ch:off':'ch:on:'+c.id,worn?'빼기':'차기']];
-      if(fg){if(c.p<FORGE.max)b.unshift([G.coin<this.chCost(c)?'':(n>=7?'ch:risk:':'ch:up:')+c.id,(G.coin<this.chCost(c)?'코인이 모자라요':'+'+n+' 강화 · '+chR1(this.fgOk(c.p)*100)+'%')+' · '+this.chCost(c)+'코인']);
+      if(fg){if(c.p<FORGE.max)b.unshift([G.coin<this.chCost(c)?'':'ch:up:'+c.id,(G.coin<this.chCost(c)?'코인이 모자라요':'+'+n+' 강화 · '+fgPc(this.chOdd(c))+'%')+' · '+this.chCost(c)+'코인']);
       else b.unshift(['','끝까지 강화했어요'])}else if(!this.phone)b.push(worn?['','차고 있어요']:['ch:grind:'+c.id,'갈기 · 가루 +'+FORGE.dust[c.r]]);L.push({k:'P',gem:chCode(c),t:(worn?'✔ ':'')+chName(c),d:chSay(c)+'\n '.repeat(rows-c.o.length)+(c.h?'\n숨은 능력: '+c.h.map(hidOne).join(', '):''),b})});
     if(fg)return L;S('부적이 나올 확률');T('알 깨우기, 보석 찾기, 화석 찾기는 그만큼 빨라져요. 탐험 보상은 코인이 늘고 가끔 보석을 하나 더 가져와요.');T(CHARM.tier.map((t,i)=>t+' '+CHARM.odds[i]+'% (능력 '+(i+1)+'개)').join(' · '));T((this.phone?'켜 두면 30분에서 1시간에 하나쯤, 꺼 두면 3시간에 하나쯤 와요. 하루 ':'30분에서 1시간에 하나쯤, 하루 ')+CHARM.day+'개까지예요. ★은 가장 높은 수치예요.');return L},
   charmDo(w){const G=this.G,M=this.charms(),K=this.ga(),v=w.split(':'),i=M.l.findIndex(c=>c.id==+v[2]),c=M.l[i];if(v[1]=='mix'){this.fgTab='mix';this.reopen='forge';return'#close'}if(this.phone&&v[1]!='on'&&v[1]!='off')return'';
     if(v[1]=='forge'){this.fgTab='charm';this.reopen='forge';return'#close'}if(v[1]=='fx'){K.nofx=K.nofx?0:1;this.dirty=true;return''}
     if(v[1]=='off'){M.on=0;this.chSum();this.dirty=true;this.ding('pop');return'부적을 뺐어요'}if(!c)return'';
-    if(v[1]=='on'){M.on=c.id;this.chSum();this.dirty=true;this.ding('pop');return chName(c)+'을 찼어요'.replace('을',c.p&&[2,4,5,9].indexOf(c.p)>=0?'를':'을')}
+    if(v[1]=='on'){M.on=c.id;this.chSum();this.dirty=true;this.ding('pop');return chName(c)+'을 찼어요'.replace('을',c.p&&/[2459]$/.test(c.p)?'를':'을')}
     if(v[1]=='grind'){if(c.id==M.on)return'';M.l.splice(i,1);K.dust+=FORGE.dust[c.r];this.dirty=true;this.ding('pop');return'보석 가루 '+FORGE.dust[c.r]+'개가 나왔어요'}
-    if(v[1]!='up'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const p=c.p,n=p+1;if(p>=FORGE.max||n>=7&&v[1]!='risk')return'';if(G.coin<this.chCost(c))return'코인이 모자라요';
+    if(v[1]!='up'&&v[1]!='risk')return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const p=c.p,n=p+1;if(p>=FORGE.max)return'';if(G.coin<this.chCost(c))return'코인이 모자라요';
     G.coin-=this.chCost(c);M.up++;const c0=chCode(c);let how='ok',to,s,sub;this.chL=c.id;
-    if(R()<this.fgOk(p)){c.p=n;M.best=Math.max(M.best,n);const big=n%3==0||n==10;s='성공! 이제 +'+n+([2,4,5,9].indexOf(n)>=0?'예요':'이에요')+(big?'. 힘이 크게 올랐어요!':'');sub='힘 +'+Math.round(CHARM.up[p]*100)+'% → +'+Math.round(CHARM.up[n]*100)+'%'}
+    if(R()<this.chOdd(c)){c.p=n;c.b=0;M.best=Math.max(M.best,n);const big=n%3==0||n==10||n==20;s='성공! 이제 +'+n+yeyo(n)+(big?'. 힘이 크게 올랐어요!':'');sub='힘 +'+Math.round(CHARM.up[p]*100)+'% → +'+Math.round(CHARM.up[n]*100)+'%'}
     else if(n<4){how='same';s='실패했어요. 부적은 그대로예요'}
-    else if(n>=7&&R()<FORGE.crack&&!(R()<CH_UP.guard)){how='crack';M.l.splice(i,1);if(M.on==c.id)M.on=0;this.chL=0;K.dust+=FORGE.dust[c.r];s='부적이 깨졌어요... 보석 가루 '+FORGE.dust[c.r]+'개가 남았어요'}
-    else if(R()<this.skUp('soft')){how='same';s='실패했지만 단계는 그대로예요'}
+    else if(p>=HIGH.from){how='same';c.b=(c.b||0)+1;s='실패했어요. 부적은 그대로, 다음 확률은 '+fgPc(this.chOdd(c))+'%예요'}
+    else if(p%3==0||R()<this.skUp('soft')+CH_UP.guard){how='same';s='실패했지만 단계는 그대로예요'}
     else{how='down';c.p=p-1;s='실패했어요. +'+c.p+([3,6].indexOf(c.p)>=0?'으로':'로')+' 내려갔어요'}
     to=how=='crack'?null:chCode(c);this.chSum();this.dirty=true;this.chR=s;const snd=how=='ok'?n>6?'evolve':'fgHit':'fgBad';if(K.nofx){this.ding(snd);return s}
     return this.fgScene({c:c0,to,how,n,snd,say:s,top:c.r,back:'forge',what:'부적',sub,pal:CH_COL[c.f].concat('#ffffff'),dust:FORGE.dust[c.r]})}
@@ -5783,12 +5785,12 @@ const SK={
   deal:[2,1,0,'단골 할인',.5,10,{},'뽑기 값이 #% 싸져요'],
   gem:[2,2,0,'보석 찾기',1,10,{},'아이가 보석을 #% 빨리 찾아요'],
   save:[2,0,1,'대장간 단골',.5,10,{coin:3},'강화 비용이 #% 싸져요'],
-  dust:[2,1,1,'고운 가루',2,10,{deal:3},'갈거나 깨져서 나오는 가루가 #% 늘어요'],
+  dust:[2,1,1,'고운 가루',2,10,{deal:3},'갈아서 나오는 가루가 #% 늘어요'],
   dig:[2,2,1,'화석 사냥꾼',1,10,{gem:3},'화석을 #% 빨리 찾아요'],
   forge:[2,0,2,'좋은 손',.1,10,{save:5},'강화 성공 확률이 #% 올라요'],
   soft:[2,1,2,'푹신한 모루',1,10,{dust:5},'강화에 실패해도 #% 확률로 단계가 안 내려가요'],
   charm:[2,2,2,'부적 부르기',1,10,{dig:5},'부적이 #% 빨리 떠내려와요'],
-  guard:[2,1,3,'단단한 마음',1,5,{forge:3,soft:3,charm:3},'강화하다 깨지는 것을 #% 막아요']
+  guard:[2,1,3,'단단한 마음',1,5,{forge:3,soft:3,charm:3},'강화에 실패해도 #% 확률로 단계를 지켜요']
 },SK_K=Object.keys(SK);
 // ---- 스킬 그림(32칸): 나무마다 다른 바탕, 금속 테두리, 왼쪽 위에서 빛이 드는 입체 그림. st 1: 은테, 2: 금테, 3: 금테에 보석 ----
 const SKW=32,SKR={gold:['#8a5206','#e09a1c','#ffd257','#fff6c4'],steel:['#3c4a60','#7f92aa','#c0cede','#ffffff'],red:['#8a1436','#dc3458','#ff7f92','#ffe0e4'],pink:['#9c3a72','#ee7ab0','#ffb4d6','#fff0f8'],green:['#14623a','#2fa85a','#7ade7e','#e2ffd0'],blue:['#17407e','#2f7fd0','#7cc4ff','#e6f6ff'],cyan:['#0c6478','#22b2c4','#86ecee','#f0ffff'],vio:['#44208a','#8a52dc','#c49cff','#f4eaff'],cream:['#b08a5c','#ecd6ac','#fff2d6','#ffffff'],wood:['#4e2a14','#8e5428','#c4854a','#ecc08a'],pearl:['#8f8fc0','#d2d0ee','#f6f2ff','#ffffff'],orange:['#a03c08','#f07a24','#ffb054','#ffe9c0'],stone:['#5e4c3a','#a08a6c','#d2be9c','#f6ead2']};
@@ -5969,7 +5971,7 @@ Object.assign(World.prototype,{
   dna(){const L=HB.dna.call(this);const O=[];for(let i=0;i<L.length;i++){if(L[i].k!='G'){O.push(L[i]);continue}const no=[];let any=0;for(;i<L.length&&L[i].k=='G';i++){const m=String(L[i].t).match(/^(.+?): 없음/);if(m&&!(L[i].b||[]).length)no.push(m[1]);else{O.push(L[i]);any++}}i--;if(no.length)O.push({k:'T',t:any?'없는 것: '+no.join(' · '):'숨은 유전자가 없어요 ('+no.join(' · ')+')'})}return O},
   // 긴 설명은 한 줄로 줄이고 '자세히'를 누르면 펼친다
   forge(){const L=HB.forge.call(this);const a=L.findIndex(q=>q.k=='T'&&/^강화는 한 번에/.test(q.t));if(a>0){if(/^부적은 하나만/.test(L[a-1].t)){L.splice(a-1,1);return this.forgeFold(L,a-1)}return this.forgeFold(L,a)}return L},
-  forgeFold(L,a){{const more=[L[a],L[a+1]],b=L.findIndex((q,i)=>i>a&&q.k=='N');L.splice(a,2,...(this.hbTell?more:[{k:'T',t:'한 번에 '+this.fgCut(CHARM.cost[0])+'~'+this.fgCut(CHARM.cost[4])+'코인(등급이 높을수록 비싸요) · 단계가 높으면 실패할 때 내려가거나 깨질 수 있어요'}]));const n=L.findIndex((q,i)=>i>a&&q.k=='N');if(b>=0&&n>=0)L[n].b.push(['fg:help',this.hbTell?'설명 접기':'자세히 보기'])}return L},
+  forgeFold(L,a){{const more=[L[a],L[a+1]],b=L.findIndex((q,i)=>i>a&&q.k=='N');L.splice(a,2,...(this.hbTell?more:[{k:'T',t:'한 번에 '+this.fgCut(CHARM.cost[0])+'~'+this.fgCut(CHARM.cost[4])+'코인(등급이 높을수록 비싸요) · 단계가 높으면 실패할 때 내려갈 수 있지만 깨지지는 않아요'}]));const n=L.findIndex((q,i)=>i>a&&q.k=='N');if(b>=0&&n>=0)L[n].b.push(['fg:help',this.hbTell?'설명 접기':'자세히 보기'])}return L},
   forgeDo(w){if(w=='fg:help'){this.hbTell=!this.hbTell;return''}return HB.forgeDo.call(this,w)},
   lab(){const L=HB.lab.call(this);const i=L.findIndex(q=>q.k=='T'&&/^고대 생물 \+ 짝이/.test(q.t));if(i>=0){const n=L.filter(q=>q.k=='T'&&q.t.indexOf('??? = ')==0).length;if(n&&!this.hbMix)for(let j=L.length-1;j>i;j--)if(L[j].k=='T'&&L[j].t.indexOf('??? = ')==0)L.splice(j,1);if(n)L.splice(i+1,0,{k:'N',b:[['lab:help',this.hbMix?'힌트 접기':'힌트 '+n+'개 보기']]})}return L},
   labDo(w){if(w=='lab:help'){this.hbMix=!this.hbMix;return''}return HB.labDo.call(this,w)}
@@ -6058,9 +6060,9 @@ const HID={line:[1,1,2,2,3],cost:[50,80,120,200,300],t:['보통','좋음','멋�
   o:{grow:['성장',[2,4,7,12]],coin:['버는 코인',[2,4,7,12]],bond:['친밀도',[4,8,14,24]],xp:['경험치',[2,4,7,12]],luck:['희귀 개체',[.2,.4,.8,1.5]],mut:['변이 확률',[.3,.6,1.2,2.2]],great:['합성 대성공',[.2,.4,.8,1.5]],quest:['탐험 보상',[3,6,10,18]],dive:['탐사 힘',[1,2,4,7]],gem:['보석 찾기',[3,6,10,18]],hatch:['알 깨우기',[3,6,10,18]]}},HID_K=Object.keys(HID.o);
 const hidRoll=n=>Array.from({length:n},()=>{let x=R()*100,g=0;while(g<3&&(x-=HID.odds[g])>=0)g++;return[pick(HID_K),g]}),hidOne=q=>HID.o[q[0]][0]+' +'+HID.o[q[0]][1][q[1]]+'% ('+HID.t[q[1]]+')',hidSay=h=>h&&h.length?h.map(hidOne).join('\n'):'아직 열지 않았어요';
 // ---- 2. 조개 장신구: 다섯 자리, 다섯 종류. 모두가 함께 쓰는 한 벌 ----
-const SHELL={k:[['가리비','grow',2],['전복','coin',1.5],['앵무조개','quest',3],['뿔소라','luck',.3],['개오지','mut',.3]],s:['왕관','목걸이','브로치','팔찌','반지'],set:[0,0,1,2,4,7],max:10,bag:80,box:120,back:[20,60,200,700,2500],r:[1,1.5,2.2,3.2,5],odds:[60,27,10,2.7,.3],start:[0,0,1,2,3],
+const SHELL={k:[['가리비','grow',2],['전복','coin',1.5],['앵무조개','quest',3],['뿔소라','luck',.3],['개오지','mut',.3]],s:['왕관','목걸이','브로치','팔찌','반지'],set:[0,0,1,2,4,7],max:20,bag:80,box:120,back:[20,60,200,700,2500],r:[1,1.5,2.2,3.2,5],odds:[60,27,10,2.7,.3],start:[0,0,1,2,3],
   ok:[1,.85,.4,.65,.55,.25,.45,.35,.12,.08],more:.04,cost:p=>36+36*p,fee:[1,2,4,8,15],step:.15,page:9,
-  // 덤 능력(+3, +6, +9에 하나씩): 최저와 최고
+  // 덤 능력(3단계마다 하나씩): 최저와 최고
   x:{grow:[1,3],coin:[1,2.5],bond:[2,6],xp:[1,3],luck:[.1,.3],mut:[.1,.4],quest:[2,5],dive:[.5,1.5],gem:[2,5],hatch:[2,5]}},SH_X=Object.keys(SHELL.x);
 // 등급(2026-12-24): 노말부터 신화까지. 등급이 없던 옛 장신구는 노말이고 힘도 그대로다
 const AC_COL=['#8fa6c4','#5aa8ff','#b37bff','#ffcd40','#ff6ad0'],acCode=(a,p)=>'ac:'+a.k+':'+a.s+':'+(p==null?a.p:p)+(a.r?':'+a.r:''),acName=a=>CHARM.tier[a.r||0]+' '+SHELL.k[a.k][0]+' '+SHELL.s[a.s]+(a.p?' +'+a.p:''),acPow=(a,p)=>Math.round(SHELL.k[a.k][2]*SHELL.r[a.r||0]*PLUS[p==null?a.p:p]*70)/100,acKey=k=>HID.o[SHELL.k[k][1]][0],acSay=a=>[acKey(a.k)+' +'+acPow(a)+'%'].concat(a.x.map(q=>'덤: '+HID.o[q[0]][0]+' +'+q[1]+'%')).join('\n');
@@ -6079,7 +6081,9 @@ const AC_FORM=[
   (K,sh)=>{K.put(K.po([[20,34],[12,52],[20,48],[25,53],[28,38]]),SKR.red,18,40,9);K.put(K.po([[36,34],[44,52],[36,48],[31,53],[28,38]]),SKR.red,36,40,9);for(let i=0;i<12;i++){const a=i*PI/6;K.disc(28+Math.cos(a)*18,25+Math.sin(a)*18,3,SKR.gold)}K.disc(28,25,17,SKR.gold);K.put(K.el(28,25,13.6,13.6),'#2a1c46',0,0,1);sh(K,28,25,9.5)},
   (K,sh)=>{K.put((x,y)=>K.el(28,33,22,15)(x,y)&&!K.el(28,31,16.5,9.6)(x,y),SKR.gold,20,26,18);for(let i=0;i<5;i++){const a=.45+i*.56;K.disc(28+Math.cos(a)*19.4,32.5+Math.sin(a)*12.6,2.1,i%2?SKR.red:SKR.pearl)}sh(K,28,17,9.5)},
   (K,sh)=>{K.put(K.ring(28,38,10.5,14.5),SKR.gold,23,32,12);K.put(K.po([[19,24],[37,24],[34,31],[22,31]]),SKR.gold,24,25,8);sh(K,28,16,10)}];
-const acPx=(k,s,p,r)=>{const K=pxKit(N,1,'#fff6c4');if(r){const c=AC_COL[r],n=[0,0,8,12,16][r];for(let i=0;i<120;i++){const a=i*PI/60;for(let j=0;j<(r>2?2:1);j++)K.set(28+Math.cos(a)*(27-j),28+Math.sin(a)*(27-j),i%(r>3?4:6)<(r>3?3:5)?c:'#ffffff')}for(let i=0;i<n;i++){const a=i*2*PI/n;K.put(K.po([[28+Math.cos(a)*25,28+Math.sin(a)*25],[28+Math.cos(a+.1)*17,28+Math.sin(a+.1)*17],[28+Math.cos(a-.1)*17,28+Math.sin(a-.1)*17]]),mix(c,'#ffffff',i%2?.1:.45),0,0,1,0)}}AC_FORM[s](K,AC_SHELL[k]);if(r)for(let i=0;i<=r;i++){const x=28+(i-r/2)*7;K.put(K.po([[x,50],[x+3,53],[x,56],[x-3,53]]),AC_COL[r],0,0,1)}for(let i=0;i<p;i++){const a=i*PI/5-PI/2;K.set(28+Math.cos(a)*26.4,28+Math.sin(a)*26.4,p>6?'#ffffff':'#ffd257');if(p>4)K.set(28+Math.cos(a)*26.4,29+Math.sin(a)*26.4,'#ffd257')}if(p>2)K.tw(47,9,2);if(p>5)K.tw(8,47,2);if(p>8)K.tw(47,47,3);return K.px};
+// 강화 단계 점: +10까지는 금빛과 하얀 점, +11부터는 그 자리가 하나씩 큰 분홍 점으로 바뀐다
+const plusDot=(K,p)=>{for(let i=0;i<Math.min(p,10);i++){const a=i*PI/5-PI/2,x=28+Math.cos(a)*26.4,y=28+Math.sin(a)*26.4;if(i<p-10){K.set(x,y,'#ffffff');K.set(x+1,y,'#ff6ad0');K.set(x-1,y,'#ff6ad0');K.set(x,y+1,'#ff6ad0');K.set(x,y-1,'#ff6ad0');continue}K.set(x,y,p>6?'#ffffff':'#ffd257');if(p>4)K.set(x,y+1,'#ffd257')}};
+const acPx=(k,s,p,r)=>{const K=pxKit(N,1,'#fff6c4');if(r){const c=AC_COL[r],n=[0,0,8,12,16][r];for(let i=0;i<120;i++){const a=i*PI/60;for(let j=0;j<(r>2?2:1);j++)K.set(28+Math.cos(a)*(27-j),28+Math.sin(a)*(27-j),i%(r>3?4:6)<(r>3?3:5)?c:'#ffffff')}for(let i=0;i<n;i++){const a=i*2*PI/n;K.put(K.po([[28+Math.cos(a)*25,28+Math.sin(a)*25],[28+Math.cos(a+.1)*17,28+Math.sin(a+.1)*17],[28+Math.cos(a-.1)*17,28+Math.sin(a-.1)*17]]),mix(c,'#ffffff',i%2?.1:.45),0,0,1,0)}}AC_FORM[s](K,AC_SHELL[k]);if(r)for(let i=0;i<=r;i++){const x=28+(i-r/2)*7;K.put(K.po([[x,50],[x+3,53],[x,56],[x-3,53]]),AC_COL[r],0,0,1)}plusDot(K,p);if(p>14)K.tw(9,9,2);if(p>19){K.tw(28,4,3);K.tw(28,52,3)}if(p>2)K.tw(47,9,2);if(p>5)K.tw(8,47,2);if(p>8)K.tw(47,47,3);return K.px};
 const gemPx50=gemPx;gemPx=memo(c=>{const v=c.split(':');return v[0]=='ac'?acPx(+v[1],+v[2],+v[3]||0,+v[4]||0):gemPx50(c)});
 Object.assign(HUB_ART,{shell(K){AC_SHELL[0](K,16,16,8.6);K.tw(26,6,1)},
   play(K){K.put(K.po([[3,20],[6,10],[26,10],[29,20],[27,26],[21,21],[11,21],[5,26]]),SKR.vio,13,12,12);K.put((x,y)=>ab(x-10)<=1.1&&ab(y-15.5)<=3.4||ab(y-15.5)<=1.1&&ab(x-10)<=3.4,'#f6f2ff',0,0,1,0);K.disc(20.5,17,1.9,SKR.gold);K.disc(24,13.8,1.9,SKR.red);K.tw(16,5,1)},
@@ -6110,11 +6114,11 @@ Object.assign(World.prototype,{
   acAdd(a){const C=this.craft_();a.id=++C.id;C.l.push(a);if(!C.on[a.s]){C.on[a.s]=a.id;this.chSum()}this.dirty=true;return a},
   // 가방이 차면 코인으로 바뀐다
   acFind(){const C=this.craft_(),a=this.acMake();if(C.l.length>=SHELL.bag){this.pay(SHELL.back[a.r],'장신구');return acName(a)+' 대신 코인 '+SHELL.back[a.r]+'개를 받았어요(가방이 가득)'}this.acAdd(a);return josa(acName(a),'을','를')+' 받았어요!'},
-  acOk(a){return Math.min(1,SHELL.ok[a.p]+CH_UP.forge+a.b*SHELL.more)},acCost(a){return this.fgCut(SHELL.cost(a.p)*SHELL.fee[a.r||0])},
+  acOk(a){return a.p>=HIGH.from?hiOk(a.p,a.b):Math.min(1,SHELL.ok[a.p]+CH_UP.forge+a.b*SHELL.more)},acCost(a){return this.fgCut(SHELL.cost(a.p)*SHELL.fee[a.r||0])},
   acText(){const n=[0,0,0,0,0],L=[];this.acWorn().forEach(a=>n[a.k]++);n.forEach((x,k)=>{if(x>1)L.push(SHELL.k[k][0]+' '+x+'개 세트: '+acKey(k)+' +'+n1(SHELL.k[k][2]*SHELL.set[x])+'%')});return L},
   shells(fg){const C=this.craft_(),G=this.G,L=[],S=t=>L.push({k:'S',t}),T=t=>L.push({k:'T',t}),on=C.on,left=C.l.filter(a=>on.indexOf(a.id)<0).sort((a,b)=>(b.r||0)-(a.r||0)||a.s-b.s||b.p-a.p||a.k-b.k||a.id-b.id),pages=Math.max(1,Math.ceil(left.length/SHELL.page)),pg=clamp(this.acP||0,0,pages-1);
-    const card=(a,w)=>{const c=this.acCost(a),b=[];if(fg)b.push(a.p>=SHELL.max?['','끝까지 강화했어요']:[G.coin<c?'':'ac:up:'+a.id,G.coin<c?'코인이 모자라요':'+'+(a.p+1)+' 강화 · 성공 '+n1(this.acOk(a)*100)+'% · '+c+'코인']);else if(w)b.push(['ac:off:'+a.s,'빼기']);else b.push(['ac:on:'+a.id,on[a.s]?'바꿔 차기':'차기'],['ac:back:'+a.id,'돌려보내기 · +'+SHELL.back[a.r||0]+'코인']);L.push({k:'P',gem:acCode(a),t:(w&&fg?'✔ ':'')+acName(a),d:acSay(a)+(fg&&a.b?'\n실패한 만큼 확률 +'+n1(a.b*SHELL.more*100)+'%':''),b})};
-    if(fg){S('장신구 강화');if(this.acR)T(this.acR);T('실패해도 단계는 그대로이고, 다음 확률이 '+SHELL.more*100+'%씩 올라요. '+plusSay+'그때마다 덤 능력도 하나씩 생겨요. 등급이 높을수록 값이 비싸요.');L.push({k:'N',b:[['ch:fx','강화 장면: '+(this.ga().nofx?'켜기':'끄기')]]})}
+    const card=(a,w)=>{const c=this.acCost(a),b=[];if(fg)b.push(a.p>=SHELL.max?['','끝까지 강화했어요']:[G.coin<c?'':'ac:up:'+a.id,G.coin<c?'코인이 모자라요':'+'+(a.p+1)+' 강화 · 성공 '+fgPc(this.acOk(a))+'% · '+c+'코인']);else if(w)b.push(['ac:off:'+a.s,'빼기']);else b.push(['ac:on:'+a.id,on[a.s]?'바꿔 차기':'차기'],['ac:back:'+a.id,'돌려보내기 · +'+SHELL.back[a.r||0]+'코인']);L.push({k:'P',gem:acCode(a),t:(w&&fg?'✔ ':'')+acName(a),d:acSay(a)+(fg&&a.b?a.p>=HIGH.from?'\n지금까지 '+a.b+'번 실패':'\n실패한 만큼 확률 +'+n1(a.b*SHELL.more*100)+'%':''),b})};
+    if(fg){S('장신구 강화');if(this.acR)T(this.acR);T('실패해도 단계는 그대로이고, 다음 확률이 '+SHELL.more*100+'%씩 올라요. '+plusSay+'그때 덤 능력도 생겨요. +11부터는 아주 어려워요. 등급이 높을수록 값이 비싸요.');L.push({k:'N',b:[['ch:fx','강화 장면: '+(this.ga().nofx?'켜기':'끄기')]]})}
     else{S('차고 있는 장신구 '+this.acWorn().length+' / 5');const t=this.acText();T('함께 키우는 아이 모두가 힘을 받아요. '+(t.length?t.join(' · '):'같은 조개를 2개부터 모으면 세트 힘이 더해져요.'))}
     if(!C.l.length)T('아직 장신구가 없어요. 조개 상자를 열거나 일일 퀘스트를 다 하면 얻어요.');this.acWorn().forEach(a=>card(a,1));
     if(!fg){L.push({k:'N',b:[[G.coin<SHELL.box||C.l.length>=SHELL.bag?'-':'ac:box',C.l.length>=SHELL.bag?'가방이 가득 찼어요':'조개 상자 열기 · '+SHELL.box+'코인'],['ac:forge','강화와 합치기 하러 가기']]});if(this.acLast)T(this.acLast)}
@@ -6127,8 +6131,8 @@ Object.assign(World.prototype,{
     if(v[1]=='on'){C.on[a.s]=a.id;this.chSum();this.dirty=true;this.ding('pop');return josa(acName(a),'을','를')+' 찼어요'}
     if(v[1]=='back'){if(C.on.indexOf(a.id)>=0)return'';C.l.splice(C.l.indexOf(a),1);const c0=SHELL.back[a.r||0],c=c0+(this.phone?this.skMore(c0,this.skUp('dust')):0);G.coin+=c;this.dirty=true;this.ding('pop');return josa(acName(a),'을','를')+' 바다로 돌려보냈어요. 코인 +'+c}
     if(v[1]!='up'||a.p>=SHELL.max)return'';if(this.gaFx||this.fuseFx)return'장면이 끝나면 할 수 있어요';const c=this.acCost(a);if(G.coin<c)return'코인이 모자라요';G.coin-=c;C.up++;const c0=acCode(a),n=a.p+1;let how='ok',s,sub;
-    if(R()<this.acOk(a)){a.p=n;a.b=0;let x='';if(n%3==0)x=this.acMore(a);s='성공! 이제 +'+n+(/[2459]$/.test(n)?'예요':'이에요')+(x?'. 덤 능력: '+x:'');sub=x?'덤 능력! '+x:acKey(a.k)+' +'+acPow(a,n-1)+'% → +'+acPow(a)+'%'}
-    else{how='same';a.b++;s='실패했어요. 단계는 그대로, 다음 확률은 '+n1(this.acOk(a)*100)+'%예요';if(this.phone&&R()<this.skUp('soft')){G.coin+=c;s+='. 코인은 돌려받았어요'}}
+    if(R()<this.acOk(a)){a.p=n;a.b=0;let x='';if(n%3==0)x=this.acMore(a);s='성공! 이제 +'+n+yeyo(n)+(x?'. 덤 능력: '+x:'');sub=x?'덤 능력! '+x:acKey(a.k)+' +'+acPow(a,n-1)+'% → +'+acPow(a)+'%'}
+    else{how='same';a.b++;s='실패했어요. 단계는 그대로, 다음 확률은 '+fgPc(this.acOk(a))+'%예요';if(this.phone&&R()<this.skUp('soft')){G.coin+=c;s+='. 코인은 돌려받았어요'}}
     this.chSum();this.dirty=true;this.acR=acName(a)+': '+s;const snd=how=='ok'?n>6?'evolve':'fgHit':'fgBad';if(this.ga().nofx){this.ding(snd);return s}
     this.fgScene({c:c0,to:acCode(a),how,n,snd,say:s,top:Math.min(4,n>>1),back:'forge',what:'장신구',sub});return'#close'},
   // ---- 부적 합치기: 고른 부적의 능력과 숨은 능력은 그대로 남고, 새 능력이 하나 더 생긴다 ----
@@ -6187,7 +6191,7 @@ const RAID={stone:['보통','전설','신화'],odds:[88,10,2],bit:10,coin:50,ran
 const BOSS=[{sp:'킹크랩',n:'강철 킹크랩',t:0,c:'#ff8a5a',d:'#5a2430',z:2.3},{sp:'초롱아귀',n:'어둠의 아귀',t:0,c:'#7ad8ff',d:'#1c2450',z:2.3},{sp:'메갈로돈',n:'폭군 메갈로돈',t:1,c:'#ff5a6a',d:'#3a1830',z:2.7},{sp:'이무기',n:'폭풍의 이무기',t:1,c:'#7ff0b0',d:'#12404a',z:2.7},{sp:'크라켄',n:'심연의 크라켄',t:2,c:'#d07aff',d:'#2a1050',z:3}];
 // 유물: 보스 번호와 같은 차례. raid는 보스전에서만 쓰는 힘
 const RD_REL=[['강철 집게발',[['raid',8]]],['아귀의 등불',[['dive',6],['quest',8]]],['메갈로돈의 이빨',[['coin',6]]],['이무기의 여의주',[['grow',6],['bond',10]]],['크라켄의 심장',[['luck',1],['mut',1.5],['great',1]]]];
-const RUP={ok:[1,1,1,.7,.6,.55,.5,.45,.4,.35],safe:3,max:10,step:.2,up:[50,30,20],down:[60,30,10],cost:(p,i)=>(60+30*p)*[1,2,3][BOSS[i].t]};
+const RUP={ok:[1,1,1,.7,.6,.55,.5,.45,.4,.35,.3,.26,.22,.18,.15,.12,.1,.08,.06,.04],safe:3,hold:10,max:20,step:.2,up:[50,30,20],down:[60,30,10],cost:(p,i)=>(60+30*p)*[1,2,3][BOSS[i].t]};
 const rdRoll=l=>{let x=R()*100,i=0;while(i<l.length-1&&(x-=l[i])>=0)i++;return i},rlName=(i,p)=>RD_REL[i][0]+(p?' +'+p:''),rlPow=(v,p)=>n1(v*(1+RUP.step*p)),rlSay=(i,p)=>RD_REL[i][1].map(q=>(q[0]=='raid'?'보스전 힘':HID.o[q[0]][0])+' +'+rlPow(q[1],p)+'%').join('\n'),rdPc=x=>n1(x*100)+'%';
 Object.assign(SFX,{rdCall:[[90,0,1.4,220,2,.35],[180,.3,1.2,440,0,.3]],rdRoar:[[160,0,.5,60,2,.5],[110,.1,.6,45,1,.5]],rdHit:[[620,0,.07,240,2,.3]],rdCrit:[[1500,0,.05,500,2,.4],[420,.03,.16,120,1,.5]],rdHurt:[[200,0,.16,80,1,.45]],rdWin:[[523,0,.14,0,0,.4],[659,.13,.14,0,0,.4],[784,.26,.14,0,0,.4],[1047,.39,.4,0,0,.45]]});
 // ---- 그림(56칸) ----
@@ -6206,7 +6210,7 @@ const BOSS_ID=BOSS.map(b=>SP.find(s=>s.name==b.sp).id);
 const rdPx=c=>{const v=c.split(':'),k=v[0];
   // 보스는 게임에 있는 그 종의 그림을 어두운 빛으로 물들인 것
   if(k=='bs'){const b=BOSS[+v[1]],s=spriteOf(plainInd(BOSS_ID[+v[1]]),3,false,v[3]?+v[3]:26);s.ph=+v[2]||0;return litPx(s).map(q=>q&&q.length<8?mix(q,b.d,.34):q)}
-  const K=pxKit(N,1,'#fff6c4');if(k=='bit')RAID_ART.bit(K);else if(k=='st')RAID_ART.stone(K,+v[1]);else if(k=='sc')RAID_ART.scroll(K,+v[1]);else{RAID_ART[v[1]](K);const p=+v[2]||0;for(let i=0;i<p;i++){const a=i*PI/5-PI/2,x=28+Math.cos(a)*26.4,y=28+Math.sin(a)*26.4;K.set(x,y,p>6?'#ffffff':'#ffd257');if(p>4)K.set(x,y+1,'#ffd257')}if(p>6)K.tw(8,9,2);if(p>9)K.tw(48,46,3)}return K.px};
+  const K=pxKit(N,1,'#fff6c4');if(k=='bit')RAID_ART.bit(K);else if(k=='st')RAID_ART.stone(K,+v[1]);else if(k=='sc')RAID_ART.scroll(K,+v[1]);else{RAID_ART[v[1]](K);const p=+v[2]||0;plusDot(K,p);if(p>14)K.tw(48,9,2);if(p>19)K.tw(8,46,3);if(p>6)K.tw(8,9,2);if(p>9)K.tw(48,46,3)}return K.px};
 const gemPxR=gemPx;gemPx=memo(c=>/^(bs|bit|st|sc|rl)(:|$)/.test(c)?rdPx(c):gemPxR(c));
 Object.assign(HUB_ART,{raid(K){K.put(K.po([[3,4],[9,3],[24,20],[21,23]]),SKR.steel,11,10,9);K.put(K.po([[29,4],[23,3],[8,20],[11,23]]),SKR.steel,17,10,9);K.put(K.sg(7,19,13,25,1.5),SKR.gold,9,20,5);K.put(K.sg(25,19,19,25,1.5),SKR.gold,21,20,5);K.put(K.sg(9,23,5,28,1.4),SKR.wood,6,24,4);K.put(K.sg(23,23,27,28,1.4),SKR.wood,24,24,4);K.disc(16,14,3,SKR.red)}});
 HUB.find(g=>g[0]=='trip')[2].push(['raid','보스 레이드']);
@@ -6242,9 +6246,9 @@ Object.assign(World.prototype,{
     T('이기면 보통 / 전설 / 신화 차례로 코인 '+RAID.pay.join(' / ')+', 보통 주문서 '+RAID.sc.join(' / ')+'장, 축복 주문서 '+RAID.bless.map(rdPc).join(' / ')+'.');T('지면 소환석은 사라지고 조각 '+RAID.left+'개가 남아요. 아이들은 다치지 않아요.');return L},
   relics(L,S,T){const D=this.raid_(),G=this.G;if(this.rlR)T(this.rlR);S('가진 주문서');L.push({k:'P',gem:'sc:0',t:'보통 주문서 ×'+D.sc[0],d:'성공하면 1단계 올라요',b:[]},{k:'P',gem:'sc:1',t:'축복 주문서 ×'+D.sc[1],d:'성공하면\n'+RUP.up.map((q,i)=>'+'+(i+1)+' '+q+'%').join(' · '),b:[]});
     S('보스 유물 · 찬 것 '+D.on.length+' / '+RAID.slots);RD_REL.forEach((q,i)=>{const p=D.r[i];if(p==null){L.push({k:'P',gem:'?',t:'???',d:BOSS[i].n+'에게서 나와요\n('+RAID.stone[BOSS[i].t]+' 소환석)',b:[]});return}
-      const on=D.on.indexOf(i)>=0,c=this.fgCut(RUP.cost(p,i)),up=s=>[D.sc[s]&&G.coin>=c?(p>=RUP.safe?'rl:risk:':'rl:up:')+i+':'+s:'',(s?'축복':'보통')+' 주문서로 강화'+(D.sc[s]?G.coin<c?' · 코인이 모자라요':' · '+c+'코인':' · 없어요')];
+      const on=D.on.indexOf(i)>=0,c=this.fgCut(RUP.cost(p,i)),up=s=>[D.sc[s]&&G.coin>=c?(p>=RUP.safe&&p<RUP.hold?'rl:risk:':'rl:up:')+i+':'+s:'',(s?'축복':'보통')+' 주문서로 강화'+(D.sc[s]?G.coin<c?' · 코인이 모자라요':' · '+c+'코인':' · 없어요')];
       L.push({k:'P',gem:'rl:'+i+':'+p,t:(on?'✔ ':'')+rlName(i,p),d:rlSay(i,p)+(p>=RUP.max?'\n끝까지 강화했어요!':'\n+'+(p+1)+' 성공 '+rdPc(RUP.ok[p])),b:(p>=RUP.max?[]:[up(0),up(1)]).concat([[on?'rl:off:'+i:'rl:on:'+i,on?'빼기':'차기']])})});
-    T('+'+RUP.safe+'까지는 꼭 성공해요. 그다음부터는 실패하면 내려가요: '+RUP.down.map((q,i)=>(i+1)+'단계 '+q+'%').join(' · ')+'. +'+RUP.safe+' 아래로는 안 내려가고, 유물이 깨지는 일은 없어요.');T('+10이면 힘이 세 배예요. 이미 가진 유물이 또 나오면 축복 주문서 '+RAID.twin+'장으로 바뀌어요.');return L},
+    T('+'+RUP.safe+'까지는 꼭 성공해요. 그다음부터는 실패하면 내려가요: '+RUP.down.map((q,i)=>(i+1)+'단계 '+q+'%').join(' · ')+'. +'+RUP.safe+' 아래로는 안 내려가고, 유물이 깨지는 일은 없어요.');T('+'+RUP.hold+'부터는 성공하기가 점점 어려워지지만 실패해도 내려가지 않아요. +10이면 힘이 세 배, 마지막 +20이면 다섯 배예요. 이미 가진 유물이 또 나오면 축복 주문서 '+RAID.twin+'장으로 바뀌어요.');return L},
   raidDo(w){const D=this.raid_(),G=this.G,v=w.split(':'),i=+v[2];if(v[0]=='tab'){this.rdTab=v[1];return''}
     if(v[0]=='rl'&&(v[1]=='on'||v[1]=='off')){if(D.r[i]==null)return'';D.on=D.on.filter(q=>q!=i);if(v[1]=='on'){if(D.on.length>=RAID.slots)return'유물은 '+RAID.slots+'개까지 찰 수 있어요. 하나를 먼저 빼 주세요';D.on.push(i)}this.chSum();this.dirty=true;this.ding('pop');return josa(rlName(i,D.r[i]),'을','를')+(v[1]=='on'?' 찼어요':' 뺐어요')}
     if(this.gaFx||this.fuseFx||this.rdFx)return'장면이 끝나면 할 수 있어요';
@@ -6267,7 +6271,7 @@ Object.assign(World.prototype,{
       if(f.rel){D.dry=0;o.rel=f.b;if(D.r[f.b]!=null){bl+=RAID.twin;o.twin=1}else{D.r[f.b]=0;if(D.on.length<RAID.slots)D.on.push(f.b);this.chSum()}}else D.dry++;
       if(bl){D.sc[1]+=bl;o.L.push(['sc:1','×'+bl])}o.s=josa(b.n,'을','를')+' 이겼어요! 코인 +'+o.coin+', 보통 주문서 '+RAID.sc[t]+'장'+(bl?', 축복 주문서 '+bl+'장':'')+(o.rel>=0?'. 보스 유물 "'+RD_REL[o.rel][0]+'"'+(o.twin?'은 이미 있어서 축복 주문서로 바뀌었어요':'!'):'')}
     D.last=o.s;this.dirty=true;return o},
-  relicUp(i,s,risk){const D=this.raid_(),G=this.G,p=D.r[i];if(p==null||p>=RUP.max)return'';if(p>=RUP.safe&&!risk)return'';if(!D.sc[s])return'주문서가 없어요';const c=this.fgCut(RUP.cost(p,i));if(G.coin<c)return'코인이 모자라요';G.coin-=c;D.sc[s]--;D.up++;const c0='rl:'+i+':'+p,ok=R()<RUP.ok[p],n=ok?Math.min(RUP.max,p+(s?1+rdRoll(RUP.up):1)):Math.max(RUP.safe,p-1-rdRoll(RUP.down));
+  relicUp(i,s,risk){const D=this.raid_(),G=this.G,p=D.r[i];if(p==null||p>=RUP.max)return'';if(p>=RUP.safe&&p<RUP.hold&&!risk)return'';if(!D.sc[s])return'주문서가 없어요';const c=this.fgCut(RUP.cost(p,i));if(G.coin<c)return'코인이 모자라요';G.coin-=c;D.sc[s]--;D.up++;const c0='rl:'+i+':'+p,ok=R()<RUP.ok[p],n=ok?Math.min(RUP.max,p+(s?1+rdRoll(RUP.up):1)):p>=RUP.hold?p:Math.max(RUP.safe,p-1-rdRoll(RUP.down));
     D.r[i]=n;D.top=Math.max(D.top||0,n);this.chSum();this.dirty=true;const say=ok?'성공! +'+p+' → +'+n:n==p?'실패했어요. +'+p+' 그대로예요':'실패했어요. +'+p+' → +'+n;this.rlR=RD_REL[i][0]+': '+say;if(this.ga().nofx){this.ding(ok?'fgHit':'fgBad');return say}
     return this.fgScene({c:c0,to:'rl:'+i+':'+n,how:ok?'ok':n==p?'same':'down',n:ok?n:p+1,fall:n,say,top:Math.min(4,1+(n>>1)),back:'raid',what:RD_REL[i][0],sub:'유물의 힘이 처음의 '+n1(1+RUP.step*n)+'배가 됐어요'})},
   // ---- 싸움 장면 ----
