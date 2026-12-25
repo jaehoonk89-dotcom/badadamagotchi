@@ -7509,9 +7509,12 @@ const noOf=k=>k?k.no:0;
 // 자리를 떠난 아이의 장비는 가방으로 돌아간다. 모험 중인 아이는 모험이 끝난 뒤에 벗는다(sv.off).
 // rs는 '쉬는 장비' 표시: 한꺼번에 합치거나 녹일 때, 가방이 넘칠 때 휩쓸리지 않게 한다. 다시 끼면 지운다
 function letGo(S,nos){const s=S.save,run=s.run&&s.run.p||[];let n=0;nos.forEach(no=>{if(!(no>0))return;if(run.indexOf(no)>=0){if(!Array.isArray(s.off))s.off=[];if(s.off.indexOf(no)<0)s.off.push(no);return}s.it.forEach(i=>{if(i.o===no){i.o=0;i.rs=1;n++}})});return n}
-function letLate(S){const s=S.save,l=s.off;if(!Array.isArray(l)||s.run)return;delete s.off;letGo(S,l.filter(no=>s.p.indexOf(no)<0))}
+function letLate(S){const s=S.save,l=s.off;if(!Array.isArray(l))return;delete s.off;letGo(S,l.filter(no=>s.p.indexOf(no)<0))}
 // 자리를 새로 정한다. 빠진 아이의 장비를 벗기고 몇 개인지 돌려준다
-function setSeats(S,l){const was=S.save.p.filter(n=>n>0&&l.indexOf(n)<0);S.save.p=l;return letGo(S,was)}
+function setSeats(S,l){const was=S.save.p.filter(n=>n>0&&l.indexOf(n)<0);S.save.p=l;syncRun(S);return letGo(S,was)}
+// 모험 중에 자리를 바꾸면 다음 싸움부터 그 자리에 선다. 체력은 아이를 따라가고, 새로 온 아이는 떠난 아이의 체력을 이어받는다
+// 다섯 자리가 다 비어 있는 동안은 그대로 둔다(길에서 꾸리기로 데려온다)
+function syncRun(S){const r=S.save.run;if(!r||!seats(S).some(k=>k))return;const np=party(S).map(k=>k.no),op=r.p;if(np.join()==op.join())return;const hp=i=>r.h[i]==null?1:r.h[i],left=op.map((n,i)=>i).filter(i=>np.indexOf(op[i])<0);r.h=np.map(n=>{const i=op.indexOf(n);return i>=0?hp(i):left.length?hp(left.shift()):1});r.p=np}
 // 함께 가는 다섯. 아무도 놓지 않았으면 가장 어울리는 다섯을 보여만 준다(저장하지 않는다). 넷이던 옛 원정대에는 한 아이가 들어온다
 function party(S){const sv=S.save,o=seats(S),n=o.filter(k=>k).length;if(!n&&S.kids.length){const b=S.b0;if(b&&b[0]===S.kids&&b[1]==sv.st&&b[3]==S.kids.length)return b[2].slice();const l=bestTeam(S,0,1);S.b0=[S.kids,sv.st,l,S.kids.length];return l.slice()}
  if(n&&sv.p.length<5&&S.kids.length){const l=o.filter(k=>k),jobs=l.map(k=>ROLE[jobOf(k)]);S.kids.filter(k=>l.indexOf(k)<0).map(k=>[k,bareP(S,k)*(jobs.indexOf(ROLE[jobOf(k)])<0?1.3:1)]).sort((a,b)=>b[1]-a[1]).forEach(q=>{if(l.length<5)l.push(q[0])});HELP().forEach(h=>{if(l.length<5)l.push(h)});const r=seatAll(l);sv.p=r.map(k=>k.no>0?k.no:0);return r}
@@ -7986,7 +7989,7 @@ const endNode=()=>{const run=S0.save.run;run.pend=0;Q.md=null;saveIt()};
 function openNode(){const run=S0.save.run,nd=nodeOf(run),k=nd.k;if('FEB'.indexOf(k)<0){Q.md={k,nd,t:0};if(k=='C')Q.md.g=null;snd('ask');return}
  const s=run.s,zi=zOf(s);if(k=='B'&&isB(s)&&s==S0.save.st&&!run.nt&&!run.tl){run.tl=1;if(zi<7)return tale(TALE.b[zi],ZN[zi].bg,()=>fight(nd),{bz:zi});if(s==KS)return tale(TALE.king,'c2',()=>fight(nd),{kg:1});if(s==STEPS-1)return tale(TALE.fake,'c3',()=>fight(nd),{fk:1});const g=(s-37)/3;return tale([['b',TALE.gd[g]],['y',g==4?'우리는 서로를 알아볼 수 있어. 진짜 친구니까!':'비켜! 공주님을 구하러 왔어!']],bgOf(s),()=>fight(nd),{gd:g})}fight(nd)}
 const bgOf=s=>s<35?ZN[zOf(s)].bg:s==KS?'c2':s>KS?'c3':cOf(s)<3?'c0':'c1';
-SN.road=()=>{const run=S0.save.run;if(!run)return go('map');const M=road(run.s,run.sd),n=M.length,nx=nextOf(run),z=ZN[zOf(run.s)];d('bg',bgOf(run.s)+':'+(PH?'.9':'.86')+':.45');bub(8);
+SN.road=()=>{const run=S0.save.run;if(!run)return go('map');if(S0.kids.length&&!seats(S0).some(k=>k)){go('party',{pg:0,kk:null,sl:null,md:null});toast('먼저 원정대 자리를 채워 주세요');return}syncRun(S0);const M=road(run.s,run.sd),n=M.length,nx=nextOf(run),z=ZN[zOf(run.s)];d('bg',bgOf(run.s)+':'+(PH?'.9':'.86')+':.45');bub(8);
  const x0=PH?14:104,x1=PH?W-14:560,y0=PH?78:76,y1=PH?H-150:H-44,NX=(r,c)=>x0+30+(x1-x0-60)*M[r][c].x,NY=r=>y0+(y1-y0)*(r+.35)/(n-.3);
  head(run.nt?'깊은 밤 '+run.nt+'단계':stName(run.s),()=>go('map'),'w');if(PH)fitT(stSub(run.s),14,60,14,W-146,CREAM,'l');else tx(stSub(run.s),(x0+x1)/2,62,17,CREAM);
  if(Q.pk==null||nx.indexOf(Q.pk)<0)Q.pk=nx[0];
@@ -8103,12 +8106,12 @@ const nmS=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s,GR_=['새끼','어린이','�
 const dexL=()=>Q.dl||(Q.dl=S0.dexKids().map(k=>({k,j:jobOf(k),p:calc(S0,k,{its:[null,null,null,null]}).pw})).sort((a,b)=>b.p-a.p));
 // ---- 꾸리기: 자리는 비어서 시작하고, 목록의 아이를 끌어다 하나씩 채운다 ----
 // 자리에 넣기. 이미 자리에 있으면 두 자리를 바꾼다(빈자리로 옮기면 있던 곳이 빈다)
-function seatPut(i,k){const sv=S0.save,l=seats(S0).map(noOf),no=k.no>=2e6||Q.dx&&S0.dexKids&&k.key?S0.pickDex(k):k.no,a=l.indexOf(no),had=l[i];if(a>=0)l[a]=had;l[i]=no;const g=setSeats(S0,l);Q.kk=null;Q.sl=null;Q.dl=null;Q.tp=null;Q.pop=[i,Q.T];snd('friend');saveIt();const n=l.filter(x=>x>0).length;toast(a>=0?had?'자리를 바꿨어요!':'자리를 옮겼어요!':n>4?'다섯 자리를 다 채웠어요!':sv.run?'다음 모험부터 함께 가요!':SEAT[i].n+'에 섰어요! '+n+' / 5')}
-function seatOut(i){const l=seats(S0).map(noOf),no=l[i];l[i]=0;const g=setSeats(S0,l),late=(S0.save.off||[]).indexOf(no)>=0;Q.kk=null;Q.sl=null;Q.tp=null;snd('pop');saveIt();toast(late?'뺐어요. 장비는 이번 모험이 끝나면 돌아와요':g?'뺐어요. 장비 '+g+'개는 가방에 넣었어요':'자리를 비웠어요')}
+function seatPut(i,k){const sv=S0.save,l=seats(S0).map(noOf),no=k.no>=2e6||Q.dx&&S0.dexKids&&k.key?S0.pickDex(k):k.no,a=l.indexOf(no),had=l[i];if(a>=0)l[a]=had;l[i]=no;const g=setSeats(S0,l);Q.kk=null;Q.sl=null;Q.dl=null;Q.tp=null;Q.pop=[i,Q.T];snd('friend');saveIt();const n=l.filter(x=>x>0).length;toast(a>=0?had?'자리를 바꿨어요!':'자리를 옮겼어요!':n>4?'다섯 자리를 다 채웠어요!':SEAT[i].n+'에 섰어요! '+n+' / 5')}
+function seatOut(i){const l=seats(S0).map(noOf),no=l[i];l[i]=0;const g=setSeats(S0,l),late=(S0.save.off||[]).indexOf(no)>=0;Q.kk=null;Q.sl=null;Q.tp=null;snd('pop');saveIt();toast(late?'뺐어요. 장비는 다른 아이가 서면 돌아와요':g?'뺐어요. 장비 '+g+'개는 가방에 넣었어요':'자리를 비웠어요')}
 // 모두 비우기와 되돌리기. 끼고 있던 장비까지 기억했다가 그대로 돌려준다
 function seatKeep(l){Q.bk={p:l,g:S0.save.it.filter(i=>i.o&&l.indexOf(i.o)>=0).map(i=>[i.i,i.o])}}
 function seatClear(T){seatKeep(T.map(noOf));const g=setSeats(S0,[0,0,0,0,0]);Q.sl=null;snd('pop');saveIt();toast(g?'모두 비우고 장비 '+g+'개는 가방에 넣었어요':'모두 비웠어요')}
-function seatBack(){const s=S0.save,b=Q.bk;Q.bk=null;s.p=b.p;if(S0.renew)S0.renew();b.g.forEach(q=>{const i=s.it.find(i=>i.i==q[0]);if(i&&freeIt(S0,i)&&!worn(s,q[1])[i.k])wear(S0,i,q[1])});snd('friend');saveIt();toast('전의 원정대로 돌아왔어요')}
+function seatBack(){const s=S0.save,b=Q.bk;Q.bk=null;s.p=b.p;if(S0.renew)S0.renew();syncRun(S0);b.g.forEach(q=>{const i=s.it.find(i=>i.i==q[0]);if(i&&freeIt(S0,i)&&!worn(s,q[1])[i.k])wear(S0,i,q[1])});snd('friend');saveIt();toast('전의 원정대로 돌아왔어요')}
 // 자리의 아이 누르기: 한 번은 고르기, 이어서 두 번이면 빼기. 첫 번째에 자리가 바뀌었으면 먼저 되돌린다
 function seatTap(i,T,DX){const p=Q.tp;Q.tp=null;if(p&&p.i==i&&Q.T-p.T<.5){if(p.p)S0.save.p=p.p;return seatOut(i)}if(Q.kk!=null){const q=kidOf(S0,Q.kk)||DX&&(dexL().find(q=>q.k.no==Q.kk)||{}).k;if(q)return seatPut(i,q)}let w=null;if(Q.sl==i)Q.sl=null;else if(Q.sl!=null&&T[Q.sl]){w=T.map(noOf);seatPut(i,T[Q.sl])}else{Q.sl=i;snd('pop')}if(T[i])Q.tp={i,T:Q.T,p:w}}
 const seatFor=(T,j)=>{let b=0,v=-9;SEAT.forEach((s,i)=>{const x=seatFit(j,i)+(T[i]?0:9);if(x>v){v=x;b=i}});return b},SEAT_J=['지킴이 · 근접','지킴이 · 근접','치유 · 도움','원거리','원거리'];
@@ -8136,7 +8139,7 @@ SN.party=()=>{const sv=S0.save;if(!sv.seen.seat){sv.seen.seat=1;const l=seats(S0
  if(sel){const j=jobOf(sel),y=PH?by-52:by-14;pan(gx,y,gw,PH?100:118,'#1c2f60',JOB[j].c,10);tx(nmS(sel.name,PH?13:16)+' · '+ROLE_N[ROLE[j]],gx+12,y+15,13.5,'#ffffff','l');tx(why(sel.v0||sel.v),gx+12,y+34,11.5,JOB[j].c,'l');const inn=T.findIndex(t=>t&&t.no==sel.no),far=sel.no>=2e6,to=seatFor(T,j);btn(gx+8,y+48,far?gw-16:gw/2-12,46,inn>=0?'원정대에서 빼기':SEAT[to].n+'에 넣기'+(T[to]?'\n'+nmS(T[to].name,7)+' 대신':''),()=>{if(inn>=0)seatOut(inn);else seatPut(to,sel)},'go',13.5);if(!far)btn(gx+gw/2+4,y+48,gw/2-12,46,'자세히 보기',()=>go('hero',{h:sel.no,tb:0}),'',14)}
  else{btn(gx,by,52,46,'◀',()=>{Q.pg=(Q.pg+pgs-1)%pgs},pgs>1?'':'no');btn(gx+gw-52,by,52,46,'▶'+(pgs>1?'\n'+(Q.pg+1)+'/'+pgs:''),()=>{Q.pg=(Q.pg+1)%pgs},pgs>1?'':'no');const fill=()=>{bestTeam(S0,1);Q.sl=null;snd('evolve');saveIt();toast('빈자리를 채웠어요! 장비는 직접 끼워 주세요')},gear=()=>go('bag',{h:noOf(T.find(k=>k)),sf:-1,pg:0,it:null,fr:null}),free=S0.kids.length>cnt_;
   if(Q.sl!=null&&T[Q.sl])two('자리 비우기',()=>seatOut(Q.sl),'','자세히 보기',()=>go('hero',{h:T[Q.sl].no,tb:0}),'');
-  else if(Q.dp&&cnt_)two(cnt_<5&&free?'저절로 채우기':'장비 끼우기',cnt_<5&&free?fill:gear,'','떠나기!',()=>{const p=Q.dp;depart(p[0],p[1])},'go');
+  else if((Q.dp||sv.run)&&cnt_)two(cnt_<5&&free?'저절로 채우기':'장비 끼우기',cnt_<5&&free?fill:gear,'',sv.run?'이어서 가기':'떠나기!',()=>{if(sv.run)return go('road');const p=Q.dp;depart(p[0],p[1])},'go');
   else if(!cnt_&&Q.bk)two('되돌리기',seatBack,'','저절로 채우기',fill,free?'go':'no');
   else if(cnt_>4)two('모두 비우기',()=>{seatClear(T)},'','장비 끼우기',gear,'go');
   else two('모두 비우기',()=>{seatClear(T)},cnt_?'':'no','저절로 채우기',fill,free?'':'no');
