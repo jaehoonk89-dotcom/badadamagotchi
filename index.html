@@ -8921,14 +8921,14 @@ function mzScoreText(id){if(!MZ_T[id])return'';const S=mzScore(id),f=v=>String(M
 function mzNow(p){return[SEA.mzOn('m')?SEA.mzPick(p):'-',SEA.mzOn('m')?1:0,SEA.mzOn('f')?1:0].join(' ')}
 function mzDuck(k){const q=MZ_DUCK[k];return q?q.join(' '):''}
 // ---- 휴대폰판의 연주자. 처음 만진 뒤부터 소리를 내고, 화면이 꺼지거나 다른 앱으로 가면 멈춘다 ----
-// 소리 내는 길이 둘이다. web은 웹 오디오(기본), tag는 소리 파일처럼 만들어 트는 길.
+// 소리 내는 길이 둘이다. web은 웹 오디오(기본), tag는 소리 파일처럼 만들어 트는 길(아이폰의 기본, 2026-12-27).
 // 아이폰은 홈 화면 앱을 다시 켜면 웹 오디오가 '켜짐'인 채 조용해지는 일이 있어서(웹킷 291892), 돌아올 때마다 새로 열고, 두 번 막히면 tag로 바꾼다
 function mzWav(ch,rate,gain){const n=ch[0].length,c=ch.length,b=new DataView(new ArrayBuffer(44+n*c*2)),s=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};s(0,'RIFF');b.setUint32(4,36+n*c*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,c,true);b.setUint32(24,rate,true);b.setUint32(28,rate*c*2,true);b.setUint16(32,c*2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*c*2,true);let o=44;for(let i=0;i<n;i++)for(let k=0;k<c;k++){b.setInt16(o,Math.max(-1,Math.min(1,ch[k][i]*gain))*32767,true);o+=2}return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))}
 const MZ_NEXT={town:'slot',road:'slot',castle:'slot',slot:'battle'},MZ_VOL=.56;
 const MZP={at:0,c:null,buf:{},use:[],fx:{},fu:{},id:'',deck:null,tap:0,last:0,chk:0,job:'',jt:0,jf:0,pos:{},w:null,mode:'web',bad:0,old:false,q:null,me:null,pool:null,pi:0,ios:false,el:0,
   quiet(){return MZP.sil||(MZP.sil=mzWav([new Float32Array(11025)],22050,1))},
   close(){try{if(MZP.c)MZP.c.close()}catch(e){}MZP.c=MZP.deck=null;MZP.id='';MZP.last=0},
-  swap(m,keep){MZP.close();if(MZP.me)MZP.me.pause();if(MZP.q)MZP.q.pause();Object.keys(MZP.buf).forEach(k=>{if(MZP.buf[k].url)URL.revokeObjectURL(MZP.buf[k].url)});MZP.buf={};MZP.use=[];MZP.id='';MZP.bad=0;MZP.mode=m;if(keep)try{localStorage['mz-way']=m}catch(e){}},
+  swap(m,keep){MZP.close();if(MZP.me)MZP.me.pause();if(MZP.q)MZP.q.pause();Object.keys(MZP.buf).forEach(k=>{if(MZP.buf[k].url)URL.revokeObjectURL(MZP.buf[k].url)});MZP.buf={};MZP.use=[];MZP.id='';MZP.bad=0;MZP.mode=m;if(keep)try{localStorage['mz-way2']=m}catch(e){}},
   touch(e){MZP.at=Date.now();if(document.hidden)return;try{
     if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback';
     // 손가락이 닿기만 한 때는 아이폰이 소리를 허락하지 않는다. 뗄 때 연다
@@ -8942,19 +8942,25 @@ const MZP={at:0,c:null,buf:{},use:[],fx:{},fu:{},id:'',deck:null,tap:0,last:0,ch
     if(!MZP.c){const A=window.AudioContext||window.webkitAudioContext;if(!A){MZP.swap('tag');MZP.tags();return}const c=MZP.c=new A(),d=c.createDynamicsCompressor();d.threshold.value=-10;d.ratio.value=6;d.connect(c.destination);MZP.out=d;MZP.bus=c.createGain();MZP.bus.gain.value=1;MZP.bus.connect(d)}
     if(MZP.c.state!='running'){const p=MZP.c.resume();if(p&&p.catch)p.catch(()=>{})}
     if(!MZP.ck){const c=MZP.c,t=c.currentTime;MZP.ck=setTimeout(()=>{MZP.ck=0;if(document.hidden||c!=MZP.c)return;if(c.state=='running'&&c.currentTime>t){MZP.bad=0;return}if(++MZP.bad>1)MZP.swap('tag');else MZP.close()},900)}}catch(e){}},
-  tags(){if(!MZP.pool){const mk=()=>{const a=new Audio();a.setAttribute('playsinline','');a.src=MZP.quiet();const p=a.play();if(p&&p.catch)p.catch(()=>{});return a};MZP.pool=[mk(),mk(),mk(),mk()];MZP.me=mk();MZP.me.loop=true}else if(MZP.id&&MZP.me.paused){const p=MZP.me.play();if(p&&p.catch)p.catch(()=>{})}},
-  ring(k,late){if(!SFX[k])return;if(MZP.mode=='tag'){if(!MZP.pool)return;const u=MZP.fu[k]||(MZP.fu[k]=mzWav([mzFx(SFX[k],22050)],22050,1)),a=MZP.pool[MZP.pi++%4];a.src=u;const p=a.play();if(p&&p.catch)p.catch(()=>{});MZP.last=now_();return}
+  // 아이폰은 손가락이 닿은 순간에 틀어 본 소리 통로만 나중에도 소리를 내 준다. 거절당한 통로는 다음에 만질 때 다시 연다
+  open(a){const n=a.n=(a.n||0)+1,p=a.play();if(!p||!p.then){a.ok=1;return}p.then(()=>{a.ok=1}).catch(e=>{if(n!=a.n)return;if(e&&e.name=='NotAllowedError'){a.ok=0;MZP.err=e.name;if(a==MZP.me)MZP.id=''}else if(e&&e.name!='AbortError')MZP.err=e.name})},
+  tags(){if(MZP.old){MZP.old=false;MZP.stop();(MZP.pool||[]).concat(MZP.me||[]).forEach(a=>a.pause());MZP.pool=MZP.me=null}
+    if(!MZP.pool){const mk=()=>{const a=new Audio();a.setAttribute('playsinline','');a.ok=0;return a};MZP.pool=[mk(),mk(),mk(),mk(),mk(),mk()];MZP.me=mk();MZP.me.loop=true}
+    MZP.pool.concat(MZP.me).forEach(a=>{if(a.ok)return;if(a.paused)a.src=MZP.quiet();MZP.open(a)});if(MZP.id&&MZP.me.ok&&MZP.me.paused)MZP.open(MZP.me)},
+  // 쉬고 있는 통로, 없으면 가장 먼저 울린 통로
+  free(){const l=MZP.pool,q=l.filter(a=>a.ok&&(a.paused||a.ended));const a=q[0]||l.slice().sort((x,y)=>(x.at||0)-(y.at||0))[0];a.at=now_();return a},
+  ring(k,late){if(!SFX[k])return;if(MZP.mode=='tag'){if(!MZP.pool)return;const u=MZP.fu[k]||(MZP.fu[k]=mzWav([mzFx(SFX[k],22050)],22050,1)),a=MZP.free();a.src=u;MZP.open(a);MZP.last=now_();return}
     const c=MZP.c;if(!c)return;if(c.state!='running'){if(!late){const t=Date.now(),p=c.resume();if(p&&p.then)p.then(()=>{if(Date.now()-t<900)MZP.ring(k,1)}).catch(()=>{})}return}MZP.last=now_();try{let b=MZP.fx[k];if(!b){const s=mzFx(SFX[k],22050);b=MZP.fx[k]=c.createBuffer(1,s.length,22050);b.getChannelData(0).set(s)}const s=c.createBufferSource();s.buffer=b;s.connect(MZP.out);s.start();const q=MZ_DUCK[k];if(q){const g=MZP.bus.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(q[0],t,.03);g.setTargetAtTime(1,t+q[1],.35)}}catch(e){}},
   make(id){if(MZP.job){if(Date.now()-MZP.jt<15000)return;try{MZP.w.terminate()}catch(e){}MZP.w=null;MZP.jf++}const tk=MZP.jt=Date.now();MZP.job=id;const S=mzScore(id),I=MZ_K.map(k=>MZ_I[k]),done=r=>{if(MZP.jt!=tk)return;MZP.job='';if(!r)return;if(MZP.mode=='tag')MZP.buf[id]={url:mzWav(r,22050,MZ_VOL)};else{if(!MZP.c)return;const b=MZP.c.createBuffer(2,r[0].length,22050);b.getChannelData(0).set(r[0]);b.getChannelData(1).set(r[1]);MZP.buf[id]=b}MZP.use=MZP.use.filter(k=>k!=id);MZP.use.push(id);while(MZP.use.length>5){const o=MZP.use.find(k=>k!=MZP.id&&k!=id);MZP.use=MZP.use.filter(k=>k!=o);if(MZP.buf[o]&&MZP.buf[o].url)URL.revokeObjectURL(MZP.buf[o].url);delete MZP.buf[o]}},here=()=>setTimeout(()=>done(mzRender(S.ev,S.len,22050,I)),30);
     if(MZP.jf>1){here();return}try{if(!MZP.w){MZP.w=new Worker(URL.createObjectURL(new Blob([mzRender.toString()+';onmessage=e=>{const r=mzRender(...e.data);postMessage(r,[r[0].buffer,r[1].buffer])}'],{type:'text/javascript'})))}MZP.w.onmessage=e=>done(e.data);MZP.w.onerror=()=>{MZP.w=null;MZP.jf=2;here()};MZP.w.postMessage([S.ev,S.len,22050,I])}catch(e){here()}},
   stop(s){if(MZP.mode=='tag'){if(MZP.id&&MZP.me){MZP.pos[MZP.id]=MZP.me.currentTime;MZP.me.pause()}MZP.id='';return}const d=MZP.deck;if(!d)return;const t=MZP.c.currentTime,g=d.g.gain;MZP.pos[d.id]=(d.at+t-d.t)%d.len;g.cancelScheduledValues(t);g.setTargetAtTime(0,t,s/3);d.s.stop(t+s*2);MZP.deck=null;MZP.id=''},
-  play(id){if(MZP.mode=='tag'){MZP.stop();const a=MZP.me,at=MZP.pos[id]||0;a.src=MZP.buf[id].url;a.loop=true;if(at)a.onloadedmetadata=()=>{a.onloadedmetadata=null;try{a.currentTime=at}catch(e){}};const p=a.play();if(p&&p.catch)p.catch(()=>{});MZP.id=id;return}
+  play(id){if(MZP.mode=='tag'){MZP.stop();const a=MZP.me,at=MZP.pos[id]||0;a.src=MZP.buf[id].url;a.loop=true;if(at)a.onloadedmetadata=()=>{a.onloadedmetadata=null;try{a.currentTime=at}catch(e){}};MZP.id=id;MZP.open(a);return}
     const c=MZP.c,b=MZP.buf[id],old=!!MZP.deck;MZP.stop(1.1);const s=c.createBufferSource(),g=c.createGain(),at=MZP.pos[id]||0,t=c.currentTime;s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(id=='night'?MZ_VOL*.6:MZ_VOL,t,old?.4:.7);s.connect(g);g.connect(MZP.bus);s.start(t,at);MZP.deck={id,s,g,t,at,len:b.duration};MZP.id=id;MZP.use=MZP.use.filter(k=>k!=id);MZP.use.push(id)},
   // 화면을 그릴 때마다 불린다. 곡 고르기는 1초에 네 번만
-  frame(w,p,now){const c=MZP.c,tag=MZP.mode=='tag';if(tag?!MZP.pool:!c)return;if(MZP.tap){MZP.tap=0;if(now_()-MZP.last>.08&&w.mzOn('f'))MZP.ring('tap')}if(now<MZP.chk)return;MZP.chk=now+.25;const id=w.mzOn('m')?w.mzPick(p):'';if(!id){MZP.stop(.5);return}if(!tag&&c.state!='running')return;if(id==MZP.id){if(MZP.idAt==null||MZP.idOf!=id){MZP.idOf=id;MZP.idAt=now}const x=w.mzNext?w.mzNext(id):MZ_NEXT[id];if(x&&!MZP.buf[x]&&now-MZP.idAt>3)MZP.make(x);return}if(MZP.buf[id])MZP.play(id);else MZP.make(id)},
-  start(){MZP.ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;try{if(localStorage['mz-way']=='tag')MZP.mode='tag'}catch(e){}
+  frame(w,p,now){const c=MZP.c,tag=MZP.mode=='tag';if(tag?!MZP.pool||!MZP.me.ok:!c)return;if(MZP.tap){MZP.tap=0;if(now_()-MZP.last>.08&&w.mzOn('f'))MZP.ring('tap')}if(now<MZP.chk)return;MZP.chk=now+.25;const id=w.mzOn('m')?w.mzPick(p):'';if(!id){MZP.stop(.5);return}if(!tag&&c.state!='running')return;if(id==MZP.id){if(MZP.idAt==null||MZP.idOf!=id){MZP.idOf=id;MZP.idAt=now}const x=w.mzNext?w.mzNext(id):MZ_NEXT[id];if(x&&!MZP.buf[x]&&now-MZP.idAt>3)MZP.make(x);return}if(MZP.buf[id])MZP.play(id);else MZP.make(id)},
+  start(){MZP.ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;let way='';try{way=localStorage['mz-way2']||''}catch(e){}MZP.mode=way=='web'||way=='tag'?way:MZP.ios?'tag':'web';
     const on=e=>MZP.touch(e);['pointerdown','pointerup','touchend','click','keydown'].forEach(k=>addEventListener(k,on,{passive:true,capture:true}));addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))MZP.tap=1},true);
-    const hide=()=>{if(MZP.ios)MZP.old=true;if(MZP.c)MZP.c.suspend();if(MZP.q)MZP.q.pause();if(MZP.me)MZP.me.pause()};document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else{if(MZP.c&&!MZP.ios)MZP.c.resume();if(MZP.mode=='tag'&&MZP.id&&MZP.me){const p=MZP.me.play();if(p&&p.catch)p.catch(()=>{})}}});addEventListener('pagehide',hide)}
+    const hide=()=>{if(MZP.ios)MZP.old=true;if(MZP.c)MZP.c.suspend();if(MZP.q)MZP.q.pause();if(MZP.me)MZP.me.pause()};document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else{if(MZP.c&&!MZP.ios)MZP.c.resume();if(MZP.mode=='tag'&&MZP.id&&MZP.me&&!MZP.ios)MZP.open(MZP.me)}});addEventListener('pagehide',hide)}
 };
 const now_=()=>performance.now()/1000;
 // 아이마다의 능력치와 직업 스킬트리 화면(2026-12-24, 두 판 모두). 규칙은 원정대(RP.gear)와 하나로 쓴다
@@ -10545,9 +10551,11 @@ const fix=t=>String(t).replace(/바탕화면의 아이를 여기로 끌어다 �
 let toastT=0;function say(t){if(!t)return;const d=$('toast');d.textContent=fix(t);d.classList.add('on');toastT=now+3.2}
 function chime(k){MZP.ring(k)}
 // 소리가 안 날 때 까닭을 알려 준다
-function soundTest(){MZP.touch({type:'click'});const G=world.G;if(G.mute||!world.mzOn('f')){say(G.mute?'소리가 모두 꺼져 있어요. 위의 소리 모두 켜기를 눌러 주세요':'효과음이 꺼져 있어요. 위의 효과음 켜기를 눌러 주세요');return}MZP.ring('drop3');setTimeout(()=>say(MZP.mode=='tag'||MZP.c&&MZP.c.state=='running'?'소리를 냈어요! 음량을 올려도 안 들리면 옆의 안 들리면 누르기를 눌러 주세요':'휴대폰이 소리를 막고 있어요. 안 들리면 누르기를 눌러 주세요'),500)}
+// 두 번째 소리는 손을 뗀 한참 뒤에 낸다. 놀 때 나는 소리와 같은 조건이라, 이것까지 들려야 놀 때도 들린다
+function soundTwo(m){MZP.ring('drop3');setTimeout(()=>{MZP.ring('level');const l=MZP.mode=='tag'?MZP.pool.concat(MZP.me):[],n=l.filter(a=>a.ok).length;say(m+' ('+(l.length?'가 '+n+'/'+l.length:'나 '+(MZP.c?MZP.c.state=='running'?'켜짐':'막힘':'없음'))+')')},2200)}
+function soundTest(){MZP.touch({type:'click'});const G=world.G;if(G.mute||!world.mzOn('f')){say(G.mute?'소리가 모두 꺼져 있어요. 위의 소리 모두 켜기를 눌러 주세요':'효과음이 꺼져 있어요. 위의 효과음 켜기를 눌러 주세요');return}soundTwo('소리를 두 번 냈어요. 두 번 다 들렸나요?')}
 // 휴대폰이 소리를 내는 척만 할 때는 알아챌 길이 없어서, 사람이 다른 길로 바꿀 수 있게 한다
-function soundWay(){const G=world.G;if(G.mute||!world.mzOn('f'))act('sound');if(G.mute)act('sound');MZP.swap(MZP.mode=='web'?'tag':'web',1);MZP.touch({type:'click'});MZP.ring('drop3');setTimeout(()=>MZP.ring('level'),900);say('소리 내는 방법을 바꿨어요. 이제 들리나요?')}
+function soundWay(){const G=world.G;if(G.mute||!world.mzOn('f'))act('sound');if(G.mute)act('sound');MZP.swap(MZP.mode=='web'?'tag':'web',1);MZP.touch({type:'click'});soundTwo('방법을 바꿔 두 번 냈어요. 두 번 다 들렸나요?')}
 // 게임 창 위의 소리 단추
 const SPK=[['....k.....','...kk..k..','kkkkk...k.','kkkkk.k.k.','kkkkk.k.k.','kkkkk...k.','...kk..k..','....k.....'],['....k.....','...kk.....','kkkkk.k.k.','kkkkk..k..','kkkkk..k..','kkkkk.k.k.','...kk.....','....k.....']];
 function spk(){const b=$('gs'),off=world.G.mute?1:0;if(b.dataset.o==off&&b.firstChild)return;b.dataset.o=off;b.textContent='';b.append(pixIcon(SPK[off],2));b.setAttribute('aria-label',off?'소리 켜기':'소리 끄기')}
